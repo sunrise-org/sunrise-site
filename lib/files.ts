@@ -1,5 +1,4 @@
-// The shapes of Next.js's metadata files (sitemap, robots, manifest) and the text Next.js wrote for each.
-// eslint-disable-next-line @typescript-eslint/no-namespace -- Next.js's MetadataRoute shape, so routes/files kept their code
+// eslint-disable-next-line @typescript-eslint/no-namespace -- Next.js's metadata file shapes, so routes/files kept their code; below, the text it wrote
 export declare namespace MetadataRoute {
   type Sitemap = {
     url: string;
