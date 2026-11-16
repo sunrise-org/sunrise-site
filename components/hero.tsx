@@ -1,6 +1,6 @@
 import Image from "@/components/image";
 import type { CSSProperties } from "react";
-import { HorizonScene } from "@/components/horizon-scene";
+import { WindowScene } from "@/components/window-scene";
 import { AppleIcon, DownloadIcon, GitHubIcon, LinuxIcon, RustIcon, WindowsIcon } from "@/components/icons";
 import { getLauncherDownloads, getLauncherRelease, launcherBuild } from "@/components/github-releases";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale } from "@/components/i18n";
@@ -23,12 +23,12 @@ export async function Hero({ locale }: { locale: Locale }) {
   const [release, downloads] = await Promise.all([getLauncherRelease(), getLauncherDownloads()]);
   const launcher = launcherBuild(release);
   return (
-    <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
-      <HorizonScene className="absolute inset-0 -z-10" />
+    <section className="relative isolate flex min-h-[max(100svh,46rem)] flex-col overflow-hidden max-[56rem]:min-h-[max(100svh,62rem)]">
+      <WindowScene className="absolute inset-0 -z-10 [mask-image:linear-gradient(#000_88%,transparent)]" />
       <div aria-hidden className="h-18 shrink-0" />
 
-      <div className="mx-auto grid w-full max-w-6xl flex-1 content-center items-start gap-x-16 gap-y-16 px-6 pt-12 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center lg:px-10 xl:gap-x-20">
-        <div className="@container max-w-2xl">
+      <div className="mx-auto w-full max-w-7xl flex-1 px-6 pt-14 pb-10 sm:pt-24 lg:px-12">
+        <div className="@container max-w-[27rem]">
           <p className="rise flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm font-medium text-muted" style={delay(0)}>
             <span className="inline-flex items-center gap-2">
               <Image src="https://cdn.playsunrise.net/site/minecraft.webp" alt="" width={64} height={71} className="h-[18px] w-auto" />
@@ -55,7 +55,7 @@ export async function Hero({ locale }: { locale: Locale }) {
           </p>
 
           <h1
-            className="rise mt-5 font-display text-[clamp(2rem,10.4cqi,4.75rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-foreground"
+            className="rise mt-5 font-display text-[clamp(2rem,10.4cqi,3.4rem)] leading-[1.03] font-semibold tracking-[-0.035em] text-foreground"
             style={delay(80)}
           >
             <span className="sr-only">Sunrise: </span>
@@ -117,7 +117,6 @@ export async function Hero({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div aria-hidden className="h-[clamp(180px,30svh,320px)] shrink-0" />
     </section>
   );
 }
