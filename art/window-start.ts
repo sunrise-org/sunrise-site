@@ -45,3 +45,19 @@ const holdTransition = (event: Event) => {
 };
 window.addEventListener("pageswap", holdTransition);
 window.addEventListener("pagereveal", holdTransition);
+
+// The docs sidebar and article only morph between two docs pages; anywhere else they would linger as a ghost box.
+const isDocs = (url?: string | null) => {
+  try { return url ? /^\/(es\/)?docs(\/|$)/.test(new URL(url, location.href).pathname) : false; } catch { return false; }
+};
+const unnameDocs = () => {
+  for (const el of document.querySelectorAll<HTMLElement>(".docs-page > article, .docs-nav-panel")) el.style.viewTransitionName = "none";
+};
+type Activation = { activation?: { entry?: { url?: string }; from?: { url?: string } | null } | null };
+window.addEventListener("pageswap", (event) => {
+  if (!isDocs((event as Event & Activation).activation?.entry?.url)) unnameDocs();
+});
+window.addEventListener("pagereveal", () => {
+  const from = (globalThis as { navigation?: Activation }).navigation?.activation?.from?.url;
+  if (!isDocs(from)) unnameDocs();
+});

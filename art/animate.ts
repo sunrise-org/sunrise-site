@@ -1,7 +1,7 @@
 import { MOTION_KEY, motionPaused } from "../components/motion.ts";
 
-// Pixel art needs 24fps on desktop and 12fps on phones; inactive scenes schedule no frames.
-export function animatePixels(canvas: HTMLCanvasElement, draw: (time: number) => void, paused = motionPaused, maxFps = 24) {
+// Pixel art needs 24fps on desktop and 12fps on phones (the main window runs faster); inactive scenes schedule no frames.
+export function animatePixels(canvas: HTMLCanvasElement, draw: (time: number) => void, paused = motionPaused, maxFps = 24, compactFps = 12) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const compact = matchMedia("(max-width: 48rem)");
   let raf = 0, visible = false, clock = 0, previous = 0, painted = 0;
@@ -10,7 +10,7 @@ export function animatePixels(canvas: HTMLCanvasElement, draw: (time: number) =>
     if (!running()) { sync(); return; }
     if (previous) clock += Math.min(now - previous, 100);
     previous = now;
-    const interval = 1000 / Math.min(maxFps, compact.matches ? 12 : 24);
+    const interval = 1000 / (compact.matches ? Math.min(maxFps, compactFps) : maxFps);
     if (now - painted >= interval) { draw(clock); painted = now - (now - painted) % interval; }
     raf = requestAnimationFrame(tick);
   };

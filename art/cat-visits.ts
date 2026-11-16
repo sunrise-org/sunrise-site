@@ -68,9 +68,12 @@ export function startCatVisits() {
       button.addEventListener("click", async () => {
         if (popped) return; popped = true;
         const transform = getComputedStyle(node).transform;
+        const from = new DOMMatrix(transform === "none" ? undefined : transform).m42;
         flight.cancel(); node.dataset.popped = ""; announce();
-        const fall = animate(node, [{ transform }, { transform: "translateY(0) rotate(0deg)", offset: 0.8 }, { transform: "translateY(-12px) rotate(-5deg)", offset: 0.9 }, { transform: "translateY(0) rotate(0deg)" }], 850);
-        try { await fall.finished; await new Promise((resolve) => setTimeout(resolve, 1100)); } catch {}
+        // With the balloon gone, the cat drops straight off the bottom of the screen, faster as it goes.
+        const drop = 220 - from;
+        const fall = animate(node, [{ transform }, { transform: "translateY(220px) rotate(16deg)" }], Math.round(Math.sqrt(drop) * 42), "cubic-bezier(0.5, 0, 0.9, 0.5)");
+        try { await fall.finished; } catch {}
         record.finish();
       });
       flight.finished.then(() => record.finish()).catch(() => { if (!popped) record.finish(); });
@@ -92,10 +95,24 @@ export function startCatVisits() {
         if (petted) return; petted = true;
         announce(); node.dataset.petted = "";
         if (kind === "walk") {
-          movement.pause();
-          await new Promise((resolve) => setTimeout(resolve, 650));
-          delete node.dataset.petted;
-          if (!finished) sync();
+          // The walker loses its footing: a little hop, then a tumble off the card and down out of sight.
+          const box = sprite.getBoundingClientRect(), layerBox = layer.getBoundingClientRect();
+          movement.cancel();
+          const faller = document.createElement("div");
+          faller.className = "cat-visitor cat-visitor--fall";
+          Object.assign(faller.style, { left: `${box.left - layerBox.left}px`, top: `${box.top - layerBox.top}px` });
+          const falling = sprite.cloneNode() as HTMLElement;
+          falling.style.animation = "none";
+          faller.append(falling); layer.append(faller); node.style.visibility = "hidden";
+          const drop = innerHeight - box.top + 80;
+          const tumble = animate(faller, [
+            { transform: "translate(0, 0) rotate(0deg)", easing: "ease-out" },
+            { transform: "translate(8px, -16px) rotate(-10deg)", offset: 0.16, easing: "cubic-bezier(0.5, 0, 0.9, 0.5)" },
+            { transform: `translate(26px, ${drop}px) rotate(80deg)` },
+          ], Math.round(380 + Math.sqrt(drop) * 34));
+          try { await tumble.finished; } catch {}
+          faller.remove();
+          record.finish();
           return;
         }
         const transform = getComputedStyle(button).transform;

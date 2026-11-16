@@ -78,7 +78,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <nav aria-label={t.start}>
             <Heading>{t.start}</Heading>
             <ul className="mt-4 space-y-3 text-sm text-muted">
-              {[{href:"/download",text:header.download},{href:"/docs",text:header.nav.docs},{href:"/mods",text:header.nav.mods},{href:"/releases",text:header.nav.releases},{href:"/faq",text:header.nav.faq}].map(({href,text}) => (
+              {[{href:"/download",text:header.download},{href:"/docs",text:header.nav.docs},{href:"/mods",text:header.nav.mods},{href:"/releases",text:header.nav.releases},{href:"/news",text:header.nav.news},{href:"/faq",text:header.nav.faq}].map(({href,text}) => (
                 <li key={href}><Link href={localePath(locale, href)} className="hover:text-foreground">{text}</Link></li>
               ))}
             </ul>

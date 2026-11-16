@@ -21,6 +21,7 @@ const NAV: { key: NavKey; href: string }[] = [
   { key: "docs", href: "/docs" },
   { key: "development", href: "/development" },
   { key: "releases", href: "/releases" },
+  { key: "news", href: "/news" },
   { key: "faq", href: "/faq" },
 ];
 
@@ -197,7 +198,7 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
       </div>
 
       {menuOpen && (
-        <nav id="mobile-menu" aria-label={t.mainNav} className="mx-auto max-h-[calc(100dvh-6rem)] w-full overflow-y-auto px-6 pt-2 pb-6 lg:hidden">
+        <nav id="mobile-menu" aria-label={t.mainNav} className="mobile-menu mx-auto max-h-[calc(100dvh-6rem)] w-full overflow-y-auto px-6 pt-2 pb-6 lg:hidden">
           <ul className="grid gap-0.5">
             {nav.map((item) => (
               <li key={item.href}>
