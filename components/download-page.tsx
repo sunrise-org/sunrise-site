@@ -1,7 +1,7 @@
 import Link from "@/components/link";
 import type { ReactNode } from "react";
 import { getLauncherRelease, type LauncherRelease, type ReleaseAsset } from "@/components/github-releases";
-import { HorizonScene } from "@/components/horizon-scene";
+import { WindowScene } from "@/components/window-scene";
 import { AppleIcon, DownloadIcon, ExternalLinkIcon, LinuxIcon, WindowsIcon } from "@/components/icons";
 import { GITHUB_URL } from "@/components/links";
 
@@ -120,14 +120,15 @@ export async function DownloadPage() {
   const launcher = await getLauncherRelease();
   return (
     <main>
-      <section className="relative isolate overflow-hidden">
-        <HorizonScene className="absolute inset-0 -z-10" wideSun={{ x: 0.74, scale: 1.5, rise: 0.6 }} />
+      <section className="relative isolate min-h-[max(70svh,40rem)] overflow-hidden max-[56rem]:min-h-[max(100svh,52rem)]">
+        <WindowScene className="absolute inset-0 -z-10 [mask-image:linear-gradient(#000_88%,transparent)]" />
         <div aria-hidden className="h-18" />
         <div className="mx-auto w-full max-w-6xl px-6 pt-14 pb-16 lg:px-10 lg:pt-24">
-          <h1 className="font-display text-[clamp(2.5rem,7vw,4.5rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-foreground">
-            Download Sunrise
+          <h1 className="font-display text-[clamp(2.25rem,9vw,3.6rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-foreground">
+            <span className="block">Download</span>
+            <span className="block pb-1 text-accent">Sunrise.</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+          <p className="mt-6 max-w-[25rem] text-lg leading-relaxed text-muted">
             The launcher installs the game, keeps it up to date and prepares it from your own copy of Minecraft: Java Edition 26.3.{" "}
             <Link href="/docs/install" className="text-accent-ink underline decoration-accent/40 underline-offset-4">
               How to install

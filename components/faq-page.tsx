@@ -1,4 +1,5 @@
 import Link from "@/components/link";
+import { PixelCritter } from "@/components/pixel-critter";
 import type { ReactNode } from "react";
 import { GAME_REF, GAME_REPO, GAME_URL } from "@/components/game-repo";
 import { getMessages, rich, type Locale } from "@/components/i18n";
@@ -56,8 +57,9 @@ export function FaqPage({ locale }: { locale: Locale }) {
         </h1>
         <p className="mt-6 text-lg text-white/70">{t.lead}</p>
 
-        {items.map((item) => (
-          <section key={item.q} className="glass-panel soft-press mt-6 rounded-2xl border border-line/60 px-6 py-6 first-of-type:mt-12 sm:px-8 sm:py-7">
+        {items.map((item, i) => (
+          <section key={item.q} className="glass-panel soft-press relative mt-6 rounded-2xl border border-line/60 px-6 py-6 first-of-type:mt-20 sm:px-8 sm:py-7">
+            {i === 0 && <PixelCritter kind="tabby" start="sleep" seed={8} scale={2.5} className="absolute right-6 bottom-[calc(100%-4px)]" />}
             <h2 className="font-display text-[1.45rem] leading-tight font-semibold tracking-[-0.02em] text-white">{item.q}</h2>
             <p className="mt-4">
               {rich(item.a, {

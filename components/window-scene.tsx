@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { startWindowScene } from "@/art/window-scene.ts";
+import { motionPaused } from "@/components/motion";
 
 // The home hero's window (art/window-scene.ts): a still picture first, then the live scene drawn over it.
 export function WindowScene({ className }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (!ref.current) return;
-    return startWindowScene(ref.current, { paused: () => document.documentElement.dataset.motion === "paused" });
+    return startWindowScene(ref.current, { paused: motionPaused });
   }, []);
   return (
     <div aria-hidden className={`pointer-events-none overflow-hidden ${className ?? ""}`}>

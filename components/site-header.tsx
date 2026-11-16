@@ -17,13 +17,11 @@ import { liveReleaseIds, useLive } from "@/lib/live";
 type NavKey = keyof Messages["header"]["nav"];
 
 const NAV: { key: NavKey; href: string }[] = [
-  { key: "about", href: "/#about" },
-  { key: "team", href: "/team" },
   { key: "mods", href: "/mods" },
-  { key: "releases", href: "/releases" },
   { key: "docs", href: "/docs" },
   { key: "development", href: "/development" },
-  { key: "faq", href: "/faq" },
+  { key: "releases", href: "/releases" },
+  { key: "community", href: "/#community" },
 ];
 
 const NAV_LINK = "nav-link inline-flex items-center gap-1.5 transition-colors hover:text-foreground";

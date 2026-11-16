@@ -68,6 +68,55 @@ export const ACTIONS: Action[] = [
     ],
   },
   {
+    name: "watch a bird", from: "sit", loud: true,
+    keys: [
+      { at: 0, pose: {} },
+      { at: 260, pose: { earNear: 0, earFar: 0, headY: -0.4 } },
+      { at: 700, pose: { headY: -1.6, headX: 0.6, tilt: -0.32, tailCurl: 0.6 } },
+      ...[0, 1, 2].flatMap((i) => [
+        { at: 1300 + i * 260, pose: { headY: -1.6, headX: 0.6, tilt: -0.32, tailCurl: 0.6, mouth: 0.3, tailSway: 0.5 } },
+        { at: 1430 + i * 260, pose: { headY: -1.6, headX: 0.6, tilt: -0.32, tailCurl: 0.6, mouth: 0, tailSway: -0.3 } },
+      ]),
+      { at: 2400, pose: { headY: -1.2, headX: 1.2, tilt: -0.1, tailCurl: 0.5 } },
+      { at: 3300, pose: { headY: -1.2, headX: 1.2, tilt: -0.1, tailCurl: 0.5 } },
+      { at: 3900, pose: {} },
+    ],
+  },
+  {
+    name: "groom chest", from: "sit", loud: true,
+    keys: [
+      { at: 0, pose: {} },
+      { at: 400, pose: { headY: 2.6, headX: -1, tilt: 0.65, lean: 0.3 } },
+      ...[0, 1, 2, 3, 4].flatMap((i) => [
+        { at: 600 + i * 340, pose: { headY: 2.6, headX: -1, tilt: 0.65, lean: 0.3, tongue: 1, eyes: 0 } },
+        { at: 770 + i * 340, pose: { headY: 3.1, headX: -1.2, tilt: 0.72, lean: 0.3, tongue: 0, eyes: 0 } },
+      ]),
+      { at: 2500, pose: { headY: 1, tilt: 0.2, eyes: 0.6 } },
+      { at: 2900, pose: {} },
+    ],
+  },
+  {
+    name: "big stretch", from: "sit", loud: true,
+    keys: [
+      { at: 0, pose: {} },
+      { at: 500, pose: { lean: 1.4, crouch: 0.3, headY: 1 } },
+      { at: 1200, pose: { lean: 2.4, crouch: 0.6, headY: 2.2, headX: 1.5, tilt: -0.2, eyes: 0, mouth: 0.5, earNear: 0.6, earFar: 0.6, tailCurl: 0.9 } },
+      { at: 1900, pose: { lean: 2.4, crouch: 0.6, headY: 2.2, headX: 1.5, tilt: -0.2, eyes: 0, mouth: 0.8, earNear: 0.7, earFar: 0.7, tailCurl: 1 } },
+      { at: 2500, pose: { lean: 0.8, crouch: 0.2, headY: 0.4, eyes: 0.4 } },
+      { at: 3000, pose: {} },
+    ],
+  },
+  {
+    name: "dream", from: "sleep", loud: false,
+    keys: [
+      { at: 0, pose: {} },
+      { at: 120, pose: { earFar: 0.8 } },
+      { at: 260, pose: { earFar: 0.1, mouth: 0.15 } },
+      { at: 420, pose: { earFar: 0.7, mouth: 0 } },
+      { at: 900, pose: {} },
+    ],
+  },
+  {
     name: "lie down", from: "sit", to: "loaf", loud: true,
     keys: [
       { at: 0, pose: {} },
@@ -108,7 +157,7 @@ export type Temperament = {
 // The Siamese is curious and alert; the tabby is sleepy and slow.
 export const SIAMESE_WAYS: Temperament = {
   coat: SIAMESE,
-  weights: { "look at you": 3, "head tilt": 3, "ear flick": 4, "tail flick": 3, "lick paw": 1, yawn: 0.6, "lie down": 0.35, "doze off": 0.4, "slow blink": 1, "wake and sit up": 1.2 },
+  weights: { "look at you": 3, "head tilt": 3, "ear flick": 4, "tail flick": 3, "lick paw": 1, yawn: 0.6, "lie down": 0.35, "doze off": 0.4, "slow blink": 1, "wake and sit up": 1.2, "watch a bird": 3, "groom chest": 1, "big stretch": 0.8, dream: 1 },
   rest: [2500, 6500],
   pace: 1,
   blinkEvery: [2500, 5500],
@@ -117,7 +166,7 @@ export const SIAMESE_WAYS: Temperament = {
 
 export const TABBY_WAYS: Temperament = {
   coat: TABBY,
-  weights: { yawn: 2.5, "lick paw": 2, "lie down": 1.8, "doze off": 2.5, "look at you": 1, "ear flick": 2, "tail flick": 1, "head tilt": 0.4, "slow blink": 2, "wake and sit up": 0.5 },
+  weights: { yawn: 2.5, "lick paw": 2, "lie down": 1.8, "doze off": 2.5, "look at you": 1, "ear flick": 2, "tail flick": 1, "head tilt": 0.4, "slow blink": 2, "wake and sit up": 0.5, "watch a bird": 0.6, "groom chest": 2, "big stretch": 1.6, dream: 2.5 },
   rest: [4500, 11000],
   pace: 1.3,
   blinkEvery: [4000, 8000],

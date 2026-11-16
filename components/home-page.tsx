@@ -3,6 +3,7 @@ import { Community } from "@/components/community";
 import { Contributors } from "@/components/contributors";
 import { getReleases } from "@/components/github-releases";
 import { Hero } from "@/components/hero";
+import { HomeRoadmap } from "@/components/home-roadmap";
 import { getMessages, type Locale } from "@/components/i18n";
 import { JsonLd } from "@/components/json-ld";
 import { DOWNLOAD_URL, GITHUB_URL, UPSTREAM_URL } from "@/components/links";
@@ -89,6 +90,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
       />
       <Hero locale={locale} />
       <About locale={locale} />
+      <HomeRoadmap locale={locale} />
       <Community locale={locale} />
       <Contributors locale={locale} />
       <Parity locale={locale} />

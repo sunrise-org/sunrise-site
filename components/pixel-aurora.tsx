@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { motionPaused } from "@/components/motion";
 
 const RAMP = ["#2c2427", "#1e0e20", "#281126", "#34142c", "#421631", "#541a36", "#6a1f3b", "#83263f", "#9e3044", "#bb3d48"];
 
@@ -197,6 +198,10 @@ export function PixelAurora({ className = "", moonTop = 32 }: { className?: stri
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (now - last < 31) return;
+      if (motionPaused()) {
+        last = now;
+        return;
+      }
       time += last ? Math.min(now - last, 100) / 1000 : 0;
       last = now;
       draw();

@@ -279,20 +279,39 @@ function paintRoom(L: Layout) {
   px.rect(mx + 7, sill - 6, 2, 4, hex("#d2c3b2"));
   px.rect(mx, sill - 8, 7, 1, hex("#fff8ea"));
   px.rect(mx + 1, sill - 7, 4, 1, hex("#6b4330"));
-  const pot = wx + ww - 64;
+  // A potted plant between the cats and the books: stems from the soil, leaves on their ends, one short vine over the sill.
+  const pot = bx - 15, STEM = hex("#4f7b36"), LEAF = hex("#6f9b4a"), LEAF_LIT = hex("#9cc766"), LEAF_DARK = hex("#4c7334");
+  const leaf = (x: number, y: number, dir: number, lit: boolean) => {
+    x = Math.round(x);
+    y = Math.round(y);
+    px.rect(x - 1, y, 3, 2, lit ? LEAF_LIT : LEAF);
+    px.set(x + dir * 2, y, lit ? LEAF_LIT : LEAF);
+    px.set(x - dir, y + 1, LEAF_DARK);
+    px.set(x + dir, y - 1, lit ? hex("#cde59a") : LEAF_LIT);
+  };
+  const line = (x0: number, y0: number, x1: number, y1: number) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) px.set(lerp(x0, x1, i / n), lerp(y0, y1, i / n), STEM);
+  };
+  const soil = sill - 10;
+  const sprigs: [number, number, number][] = [[-5, -13, -1], [-1, -18, -1], [3, -20, 1], [7, -16, 1], [10, -11, 1], [-7, -7, -1]];
+  for (const [dx, dy, dir] of sprigs) {
+    const ex = pot + 6 + dx, ey = soil + dy;
+    line(pot + 6, soil, ex, ey);
+    leaf(ex, ey - 1, dir, ex > pot + 6);
+    leaf(lerp(pot + 6, ex, 0.55) - dir, lerp(soil, ey, 0.55), -dir, ex > pot + 6);
+  }
   px.rect(pot, sill - 9, 12, 9, hex("#c87d55"));
   px.rect(pot + 9, sill - 9, 3, 9, hex("#e9a27a"));
-  px.rect(pot - 1, sill - 10, 14, 2, hex("#d98e64"));
-  const leaf = (x: number, y: number, c: RGB) => {
-    px.rect(x, y, 4, 3, c);
-    px.rect(x + 1, y - 1, 2, 1, c);
-    px.set(x + 3, y, mix(c, hex("#e8f2b4"), 0.6));
-  };
-  const leaves: [number, number][] = [[1, -15], [6, -19], [10, -14], [-3, -12], [13, -10], [3, -23], [-5, -6], [8, -26], [14, -18]];
-  leaves.forEach(([lx, ly], i) => leaf(pot + lx, sill + ly, i % 3 ? hex("#6f9b4a") : hex("#8fbf5f")));
-  for (let i = 0; i < 14; i++) px.set(pot + 13 + Math.round(Math.sin(i * 0.5)), sill - 3 + i, hex("#4f7b36"));
-  leaf(pot + 13, sill + 4, hex("#6f9b4a"));
-  leaf(pot + 12, sill + 9, hex("#8fbf5f"));
+  px.rect(pot + 1, sill - 2, 10, 1, hex("#a9603f"));
+  px.rect(pot - 1, sill - 11, 14, 2, hex("#d98e64"));
+  px.rect(pot + 10, sill - 11, 3, 2, hex("#f1b48a"));
+  // the vine: over the rim, along the pot's side and a little way down the sill's front
+  const vine: [number, number][] = [[pot + 12, sill - 10], [pot + 14, sill - 6], [pot + 15, sill - 1], [pot + 15, sill + 3], [pot + 14, sill + 7]];
+  for (let i = 1; i < vine.length; i++) line(vine[i - 1][0], vine[i - 1][1], vine[i][0], vine[i][1]);
+  leaf(pot + 16, sill - 5, 1, true);
+  leaf(pot + 17, sill + 2, 1, false);
+  leaf(pot + 13, sill + 6, -1, false);
   return px;
 }
 
@@ -441,14 +460,17 @@ export function startWindowScene(canvas: HTMLCanvasElement, opts: { paused?: () 
     canvas.width = scene.layout.w;
     canvas.height = scene.layout.h;
   };
-  let raf = 0, visible = true, last = 0;
+  // The scene's own clock only runs while it is shown and not paused, so nothing jumps when it resumes.
+  let raf = 0, visible = true, last = 0, prev = 0;
   const draw = (t: number) => g.putImageData(scene.render(t).image(), 0, 0);
   const loop = (t: number) => {
     const paused = opts.paused?.() ?? false;
     scene.stage.paused = paused;
-    if (!paused) last = t;
+    if (!paused && prev) last += Math.min(t - prev, 100);
+    prev = t;
     draw(last);
     raf = visible && !document.hidden ? requestAnimationFrame(loop) : 0;
+    if (!raf) prev = 0;
   };
   const wake = () => {
     if (!raf && visible && !document.hidden && !still) raf = requestAnimationFrame(loop);

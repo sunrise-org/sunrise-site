@@ -1387,3 +1387,10 @@ select optgroup {
     to { opacity: 0; }
   }
 }
+
+/* The footer's "Pause animations": every CSS animation and transition holds where it is. */
+:root[data-motion="paused"] *,
+:root[data-motion="paused"] *::before,
+:root[data-motion="paused"] *::after {
+  animation-play-state: paused !important;
+}

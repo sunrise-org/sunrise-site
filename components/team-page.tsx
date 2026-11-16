@@ -1,4 +1,5 @@
 import Image from "@/components/image";
+import { PixelCritter } from "@/components/pixel-critter";
 import Link from "@/components/link";
 import { getSitePulls } from "@/components/contributors";
 import { GitHubIcon } from "@/components/icons";
@@ -44,7 +45,9 @@ export async function TeamPage() {
         , made to ease development and to ship features that are still in development. These are the people who make it.
       </p>
 
-      <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="relative mt-24">
+        <PixelCritter kind="siamese" seed={2} scale={2.5} className="absolute right-6 bottom-[calc(100%-4px)]" />
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {TEAM.map(({ login, name }) => (
           <li key={name}>
             {login ? (
@@ -62,7 +65,8 @@ export async function TeamPage() {
             )}
           </li>
         ))}
-      </ul>
+        </ul>
+      </div>
 
       <h2 className="mt-24 font-display text-[clamp(1.6rem,3vw,2.25rem)] font-semibold tracking-[-0.03em] text-foreground">This site</h2>
       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-pretty text-muted">

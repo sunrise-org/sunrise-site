@@ -1,3 +1,4 @@
+import { DocsPath } from "@/components/docs-path";
 import Link from "@/components/link";
 import type { ReactNode } from "react";
 import type { Doc } from "@/components/docs-data";
@@ -27,16 +28,10 @@ function PagerLink({ doc, rel }: { doc: Doc | null; rel: "prev" | "next" }) {
   );
 }
 
-const START_HERE = [
-  { href: "/docs/install", title: "Play", text: "Install the launcher and start your first world." },
-  { href: "/docs/make-a-mod", title: "Make a mod", text: "Set up the tool and build a block in ten minutes." },
-  { href: "/docs/apis", title: "Use the APIs", text: "Formats, launcher commands and server APIs." },
-];
-
 export function DocView({ doc, prev, next, children }: { doc: Doc; prev: Doc | null; next: Doc | null; children?: ReactNode }) {
   const headings = doc.headings.filter((h) => h.level === 2);
   const toc = doc.slug === "index"
-    ? [{ id: "modding-cookbook", text: "Modding cookbook" }, ...headings, { id: "docs-team", text: "Meet the Sunrise team" }]
+    ? [{ id: "docs-path", text: "Pick where to start" }, ...headings, { id: "docs-team", text: "Meet the Sunrise team" }]
     : headings;
   const showToc = toc.length >= 4;
   return (
@@ -64,39 +59,7 @@ export function DocView({ doc, prev, next, children }: { doc: Doc; prev: Doc | n
           </p>
         )}
 
-        {doc.slug === "index" && (
-          <>
-            <nav aria-label="Start here" className="docs-cards mt-8 grid gap-3 sm:grid-cols-3">
-              {START_HERE.map(({ href, title, text }) => (
-                <Link key={href} href={href} className="glass-panel soft-press rounded-xl border border-line p-4 focus-visible:outline-2 focus-visible:outline-accent">
-                  <span className="block font-display text-lg font-semibold">{title}</span>
-                  <span className="mt-1 block text-sm leading-relaxed text-muted">{text}</span>
-                </Link>
-              ))}
-            </nav>
-            <section className="mt-10" aria-labelledby="modding-cookbook">
-              <h2 id="modding-cookbook" className="scroll-mt-28 font-display text-2xl font-semibold">Modding cookbook</h2>
-              <p className="mt-2 text-muted">Pick something to make. Each recipe takes you from the files to a game you can try.</p>
-              <div className="docs-cards mt-4 grid gap-3 sm:grid-cols-2">
-                <Link href="/docs/build-your-first-block" className="glass-panel glass-sky soft-press rounded-xl border border-line p-5 focus-visible:outline-2 focus-visible:outline-accent">
-                  <span className="text-xs font-medium text-accent-ink">DATA & ASSETS</span>
-                  <span className="mt-2 block font-display text-xl font-semibold">A block that glows and drops</span>
-                  <span className="mt-2 block text-sm leading-relaxed text-muted">Build Glowing Amethyst with a model, a recipe, and a pickaxe drop.</span>
-                </Link>
-                <Link href="/docs/mod-code" className="glass-panel soft-press rounded-xl border border-line p-5 focus-visible:outline-2 focus-visible:outline-accent">
-                  <span className="text-xs font-medium text-accent-ink">RUST CODE</span>
-                  <span className="mt-2 block font-display text-xl font-semibold">Greet a player when they join</span>
-                  <span className="mt-2 block text-sm leading-relaxed text-muted">Add one Rust file to the same mod: a hook that sends a welcome message.</span>
-                </Link>
-                <Link href="/docs/modding" className="glass-panel soft-press rounded-xl border border-line p-5 focus-visible:outline-2 focus-visible:outline-accent sm:col-span-2">
-                  <span className="text-xs font-medium text-accent-ink">REFERENCE BOOK</span>
-                  <span className="mt-2 block font-display text-xl font-semibold">Everything the mod API can do</span>
-                  <span className="mt-2 block text-sm leading-relaxed text-muted">Ari’s own guide and reference: hooks, Parts, attachments, injections, the manifest and the registry.</span>
-                </Link>
-              </div>
-            </section>
-          </>
-        )}
+        {doc.slug === "index" && <DocsPath />}
 
         {showToc && (
           <details className="group mt-7 rounded-xl border border-line bg-surface/80 min-[80rem]:hidden">

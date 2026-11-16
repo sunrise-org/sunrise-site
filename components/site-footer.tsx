@@ -11,12 +11,15 @@ import { gameBlob } from "@/components/game-repo";
 import { getMessages, LOCALES, rich, type Locale } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
 import { LanguageSwitch } from "@/components/language-switch";
+import { MotionToggle } from "@/components/motion-toggle";
 import { GITHUB_URL, UPSTREAM_URL } from "@/components/links";
 import { profileUrl, TEAM } from "@/components/team";
 
 const LEGAL = [{ href: "/privacy", key: "privacy" }] as const;
 
 const MORE = [
+  { href: "/#about", key: "about" },
+  { href: "/team", key: "team" },
   { href: "/faq", key: "faq" },
   { href: "/development", key: "development" },
   { href: "/modding-team", key: "moddingTeam" },
@@ -118,6 +121,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <p className="mt-3">
               {rich(t.licences, {
                 mit: out(gameBlob("LICENSE")),
+                polyform: out("https://polyformproject.org/licenses/shield/1.0.0"),
                 ofl: out("https://openfontlicense.org"),
               })}
             </p>
@@ -162,6 +166,11 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           </p>
           {/* One line on every width, so the language links add no height (horizon-site#29). */}
           <div className="flex items-center gap-4">
+            <MotionToggle
+              pause={t.motionPause}
+              play={t.motionPlay}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+            />
             <LanguageSwitch
               languages={LOCALES.filter((l) => l !== locale).map((l) => ({
                 locale: l,

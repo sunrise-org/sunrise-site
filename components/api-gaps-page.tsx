@@ -1,4 +1,5 @@
 import { ApiGapsEvidence } from "@/components/api-gaps-evidence";
+import { PixelCritter } from "@/components/pixel-critter";
 import { ApiGapsFilter } from "@/components/api-gaps-filter";
 import { Ext, RichText } from "@/components/api-gaps-rich";
 import { Synced } from "@/components/api-gaps-synced";
@@ -155,7 +156,9 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
           <h2 id="project" className={H2}>
             The project
           </h2>
-          <ul className="mt-5 overflow-hidden rounded-2xl border border-line">
+          <div className="relative mt-5">
+            <PixelCritter kind="crab" seed={6} className="absolute right-6 bottom-[calc(100%-3px)]" />
+            <ul className="overflow-hidden rounded-2xl border border-line">
             {PROJECT.map((row) => {
               const detail = row.detail
                 .replace("{covered}", String(counts.Covered))
@@ -181,7 +184,8 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          </div>
         </section>
 
         <h2 id="mod-api" className={`${H2} mt-16`}>{curated.title}</h2>
@@ -191,7 +195,7 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
           {" · "}
           {sync.commit ? (
             <>
-              Horizon main <Ext href={commitUrl(sync.commit)}>{shortCommit(sync.commit)}</Ext>, synced <Synced iso={sync.syncedAt} />
+              arismoko/horizon main <Ext href={commitUrl(sync.commit)}>{shortCommit(sync.commit)}</Ext>, synced <Synced iso={sync.syncedAt} />
               {stale ? " (GitHub could not be reached just now)" : sync.refsFresh ? "" : " (issue and pull request states are as reviewed: GitHub would not list them just now)"}
             </>
           ) : (

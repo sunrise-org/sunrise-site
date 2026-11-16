@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { getReleases, RELEASES_URL } from "@/components/github-releases";
 import { GAME_REPO } from "@/components/game-repo";
-import { HorizonScene } from "@/components/horizon-scene";
+import { WindowScene } from "@/components/window-scene";
 import { getMessages, NUMBER_LOCALE, type Locale } from "@/components/i18n";
 import { GitHubIcon } from "@/components/icons";
 import { ReleasesLive } from "@/components/releases-live";
@@ -24,12 +24,12 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
 
   return (
     <main>
-      <section className="relative isolate flex min-h-[85svh] flex-col overflow-hidden">
-        <HorizonScene className="absolute inset-0 -z-10" wideSun={{ x: 0.74, scale: 1.5, rise: 0.6 }} />
+      <section className="relative isolate flex min-h-[max(85svh,44rem)] flex-col overflow-hidden max-[56rem]:min-h-[max(100svh,58rem)]">
+        <WindowScene className="absolute inset-0 -z-10 [mask-image:linear-gradient(#000_88%,transparent)]" />
         <div aria-hidden className="h-18 shrink-0" />
 
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pt-12 pb-10 lg:px-10 lg:pt-28">
-          <div className="max-w-2xl">
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pt-12 pb-10 max-[56rem]:justify-start lg:px-10 lg:pt-28">
+          <div className="@container max-w-[25rem]">
             <p className="rise flex items-center text-sm font-medium text-muted" style={delay(0)}>
               {t.eyebrow}
               <Dot />
@@ -39,7 +39,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
               </span>
             </p>
             <h1
-              className="rise mt-5 font-display text-[clamp(2.5rem,7vw,4.75rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-foreground"
+              className="rise mt-5 font-display text-[clamp(2.25rem,10.4cqi,3.6rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-foreground"
               style={delay(80)}
             >
               <span className="block">{t.title}</span>

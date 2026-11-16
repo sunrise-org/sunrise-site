@@ -9,13 +9,11 @@
   },
   "header": {
     "nav": {
-      "about": "Qué es",
-      "team": "Equipo",
       "mods": "Mods",
-      "releases": "Versiones",
       "docs": "Docs",
       "development": "Desarrollo",
-      "faq": "FAQ"
+      "releases": "Versiones",
+      "community": "Comunidad"
     },
     "mainNav": "Principal",
     "download": "Descargar",
@@ -29,7 +27,7 @@
     "whoTitle": "Quién lo hace",
     "who": "Sunrise lo hace su equipo: <members>Sunrise</members>, con <team>todas las personas que contribuyen</team>. Parte de <horizon>Horizon</horizon>, fundado por Ludovic Marie, y de los contribuidores de horizon-rust. Este sitio lo hacen <umut>Umut</umut> y <xmilon>Xmilon</xmilon> y lo aloja <umut>Umut</umut>. Escríbenos en <github>GitHub</github>. Sunrise no contiene código, recursos ni datos de Minecraft, y este sitio no ofrece archivos del juego: necesitas tu propia copia legal de Minecraft: Java Edition. Minecraft es una marca de Mojang Synergies AB.",
     "licencesTitle": "Licencias",
-    "licences": "El código de Sunrise está bajo la <mit>licencia MIT</mit>, como el de Horizon. Las fuentes son Fraunces, Inter y Geist Mono, con Bricolage Grotesque en las tarjetas para compartir, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
+    "licences": "El código de Sunrise está bajo la <mit>licencia MIT</mit>, como el de Horizon; el código propio de Sunrise está pasando a <polyform>PolyForm Shield 1.0.0</polyform>. Las fuentes son Fraunces, Inter y Geist Mono, con Bricolage Grotesque en las tarjetas para compartir, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
     "privacyTitle": "Privacidad",
     "privacy": "Este sitio no usa cookies para los visitantes y no tiene analíticas ni rastreadores. Abrir una versión guarda un hash con clave de tu dirección IP, y compartir una captura de rendimiento guarda el archivo que subes; las descargas vienen de GitHub, bajo la <github>declaración de privacidad de GitHub</github>. El launcher no envía nada salvo que lo permitas: <telemetry>qué puede enviar y cómo borrarlo</telemetry>.",
     "legal": {
@@ -37,11 +35,15 @@
     },
     "linksLabel": "Más",
     "links": {
+      "about": "Qué es",
+      "team": "Equipo",
       "faq": "FAQ",
       "development": "Desarrollo",
       "moddingTeam": "Equipo de mods"
     },
-    "madeInRust": "Hecho en abierto, en Rust."
+    "madeInRust": "Hecho en abierto, en Rust.",
+    "motionPause": "Pausar animaciones",
+    "motionPlay": "Reanudar animaciones"
   },
   "notFound": {
     "title": "No hay nada",
@@ -95,6 +97,31 @@
         "title": "Equipo"
       },
       "panelCaption": "Una prueba diferencial, ilustrada"
+    },
+    "roadmap": {
+      "eyebrow": "Hacia dónde va",
+      "title": "Publicado, en curso, después.",
+      "lead": "Sunrise publica lo que funciona y dice claramente lo que aún no. La página de Desarrollo tiene cada parte, y cada capacidad de la API de mods, con su estado.",
+      "link": "Abrir Desarrollo",
+      "shipped": "Publicado",
+      "progress": "En curso",
+      "planned": "Previsto",
+      "items": {
+        "shipped": [
+          "El launcher, en Windows, macOS y Linux",
+          "Mods de contenido y mods nativos en Rust",
+          "Un perfilador integrado que puedes compartir"
+        ],
+        "progress": [
+          "Paridad con vanilla en 26.3, primero redstone",
+          "La API de mods nativa",
+          "Mods de Forge con una capa de compatibilidad",
+          "Más de una versión del juego"
+        ],
+        "planned": [
+          "Mods de Fabric, después de Forge"
+        ]
+      }
     },
     "community": {
       "eyebrow": "Comunidad",
