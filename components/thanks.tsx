@@ -1,11 +1,11 @@
 import Link from "@/components/link";
 import { getMessages, type Locale } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
-import { NEOFORGE_URL, PROFILER_HELPER_URL, UPSTREAM_URL } from "@/components/links";
+import { NEOFORGE_URL, PROFILER_HELPER_URL } from "@/components/links";
 import { SunriseTeam } from "@/components/sunrise-team";
 
 const CARDS = [
-  { key: "horizon", href: UPSTREAM_URL },
+  { key: "horizon", href: null },
   { key: "neoforge", href: NEOFORGE_URL },
   { key: "modders", href: "/modding-team" },
   { key: "profiler", href: PROFILER_HELPER_URL },
@@ -39,7 +39,7 @@ export function Thanks({ locale }: { locale: Locale }) {
         <ul className="reveal mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CARDS.map(({ key, href }) => {
             const card = t.cards[key];
-            const external = href.startsWith("http");
+            const external = !!href?.startsWith("http");
             const inner = (
               <>
                 <span aria-hidden className="thanks-burst">
@@ -56,7 +56,12 @@ export function Thanks({ locale }: { locale: Locale }) {
             const className = "thanks-card glass-panel soft-press relative block h-full rounded-2xl border border-line/60 p-5 focus-visible:outline-2 focus-visible:outline-accent";
             return (
               <li key={key}>
-                {external ? (
+                {!href ? (
+                  // a note of thanks, not a link
+                  <div className={className}>
+                    {inner}
+                  </div>
+                ) : external ? (
                   <a href={href} target="_blank" rel="noreferrer" className={className}>
                     {inner}
                   </a>
