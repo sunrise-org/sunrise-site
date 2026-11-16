@@ -205,34 +205,21 @@ function paintTown(L: Layout, seed = 11) {
 function paintRoom(L: Layout) {
   const px = new Pixels(L.w, L.h);
   const { wx, wy, ww } = L;
-  const floor = Math.round(L.sill + (L.h - L.sill) * 0.62);
-  // a warm plaster wall, a shade lighter toward the window, a skirting board and a plank floor
-  for (let y = 0; y < floor; y++) for (let x = 0; x < L.w; x++) px.set(x, y, mix(WALL, hex("#3a2e30"), clamp(1 - Math.abs(x - wx) / (L.w * 0.6)) * 0.35));
-  px.rect(0, floor - 3, L.w, 3, hex("#3c2e2c"));
-  px.rect(0, floor - 3, L.w, 1, hex("#4e3c36"));
-  for (let y = floor; y < L.h; y++) for (let x = 0; x < L.w; x++) {
-    const plank = (y - floor) % 5 === 4 ? hex("#2a201f") : (x + ((y - floor) / 5 | 0) * 23) % 37 === 0 ? hex("#2e2321") : hex("#3a2c28");
-    px.set(x, y, plank);
-  }
-  // the morning light: a soft glow on the wall beside the window, and the two panes landing on the floor as warm patches
-  for (let y = 0; y < floor - 3; y++) for (let x = 0; x < wx; x++) {
-    const d = Math.hypot((x - wx) / 90, (y - (wy + L.wh * 0.5)) / (L.wh * 0.9));
-    if (d < 1) px.set(x, y, mix(mix(WALL, hex("#3a2e30"), 0.35), hex("#5a4440"), (1 - d) * 0.35));
-  }
-  const mull = wx + Math.round(ww * 0.36), depth = L.h - floor;
-  const panes: [number, number][] = [[wx + 2, mull - 3], [mull + 3, wx + ww - 2]];
-  for (const [a, b] of panes) {
-    for (let y = floor; y < L.h; y++) {
-      const k = (y - floor) / depth, off = 40 + k * 70;
-      for (let x = Math.round(a - off); x < Math.round(b - off); x++) {
-        const o = (y * L.w + x) * 4, base: RGB = [px.data[o], px.data[o + 1], px.data[o + 2]];
-        px.set(x, y, mix(base, hex("#f2b98a"), 0.22 + k * 0.08));
-      }
+  // a warm plaster wall, a shade lighter toward the window; no floor, so the wall fades into the page below
+  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) px.set(x, y, mix(WALL, hex("#3a2e30"), clamp(1 - Math.abs(x - wx) / (L.w * 0.6)) * 0.35));
+  // the morning light through the panes, falling on the wall to the left in soft bands
+  const bands = [mix(WALL, WALL_LIT, 0.55), mix(WALL_LIT, hex("#4a3a37"), 0.35), mix(WALL_LIT, hex("#574440"), 0.6)];
+  for (let y = wy + 4; y < L.h; y++) {
+    const spread = (y - wy) * 0.85, reach = 54 + spread * 0.6;
+    for (let x = Math.round(wx - reach); x < wx; x++) {
+      const k = clamp(1 - (wx - x) / reach) * clamp(1.15 - (y - wy) / (L.h - wy));
+      const under = y > L.sill ? clamp((wx - x) / 24) : 1;
+      if (k * under > 0.12) px.set(x, y, bands[k * under > 0.62 ? 2 : k * under > 0.34 ? 1 : 0]);
     }
   }
   const { wh, sill } = L;
   px.erase(wx, wy, ww, wh);
-  const rail = wy + Math.round(wh * 0.14);
+  const mull = wx + Math.round(ww * 0.36), rail = wy + Math.round(wh * 0.14);
   px.rect(wx - 6, wy - 6, ww + 12, 6, FRAME);
   px.rect(wx - 6, wy, 6, wh, FRAME);
   px.rect(wx + ww, wy, 6, wh, FRAME);
