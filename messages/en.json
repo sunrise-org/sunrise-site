@@ -35,7 +35,7 @@
     "whoTitle": "Who makes it",
     "who": "Sunrise is made by its team: <members>Sunrise</members>, with <team>everyone who contributes</team>. It builds on <horizon>Horizon</horizon>, founded by Ludovic Marie, and the horizon-rust contributors. This site is made by <umut>Umut</umut> and <xmilon>Xmilon</xmilon>, and hosted by <umut>Umut</umut>. Reach us on <github>GitHub</github>. Sunrise contains no Minecraft code, assets or data, and this site offers no game files: you need your own legally obtained copy of Minecraft: Java Edition. Minecraft is a trademark of Mojang Synergies AB.",
     "licencesTitle": "Licences",
-    "licences": "Sunrise's code is under <polyform>PolyForm Shield 1.0.0</polyform>. The fonts are Inter, Geist and Geist Mono, with Bricolage Grotesque on share cards, under the <ofl>SIL Open Font License</ofl>. Every asset on this site is listed in LEGAL.md.",
+    "licences": "Sunrise's code is under <polyform>PolyForm Shield 1.0.0</polyform>; code that came from Horizon keeps its <mit>MIT notices</mit>. The fonts are Inter, Geist and Geist Mono, with Bricolage Grotesque on share cards, under the <ofl>SIL Open Font License</ofl>. Every asset on this site is listed in LEGAL.md.",
     "privacyTitle": "Privacy",
     "privacy": "This site sets no cookies for visitors and has no analytics or trackers. Opening a release stores a keyed hash of your IP address, and sharing a performance capture stores the file you upload; downloads come from GitHub, under <github>GitHub's privacy statement</github>. The launcher sends nothing unless you allow it: <telemetry>what it can send, and how to delete it</telemetry>.",
     "legal": {

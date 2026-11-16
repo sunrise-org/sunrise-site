@@ -4,7 +4,7 @@ import {
   GitHubIcon,
   SunriseMark,
 } from "@/components/icons";
-import { gameBlob, GAME_LICENSE_URL } from "@/components/game-repo";
+import { gameBlob, GAME_LICENSE_URL, GAME_URL } from "@/components/game-repo";
 import { getMessages, LOCALES, rich, type Locale } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
 import { LanguageSwitch } from "@/components/language-switch";
@@ -106,7 +106,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               })}</p>
             </section>
             <div className="space-y-6">
-              <section><Heading>{t.licencesTitle}</Heading><p className="mt-3 max-w-[62ch]">{rich(t.licences,{polyform:out(GAME_LICENSE_URL),ofl:out("https://openfontlicense.org")})}</p></section>
+              <section><Heading>{t.licencesTitle}</Heading><p className="mt-3 max-w-[62ch]">{rich(t.licences,{polyform:out(GAME_LICENSE_URL),mit:out(`${GAME_URL}/blob/main/LICENSES/MIT-Horizon.txt`),ofl:out("https://openfontlicense.org")})}</p></section>
               <section><Heading>{t.privacyTitle}</Heading><p className="mt-3 max-w-[62ch]">{rich(t.privacy,{github:out(GITHUB_PRIVACY_URL),telemetry:out(gameBlob("docs/telemetry.md"))})}</p></section>
             </div>
           </div>
