@@ -6,6 +6,7 @@ import { TeamPullsSection } from "@/components/api-gaps-team-prs";
 import type { TeamPulls } from "@/lib/api-gaps/team-prs-parse";
 import { TEAM_QUERY } from "@/lib/api-gaps/team-prs";
 import { curated } from "@/lib/api-gaps/capabilities";
+import { PROJECT, type ProjectState } from "@/lib/api-gaps/project";
 import { drifted, driftOf } from "@/lib/api-gaps/drift";
 import external from "@/lib/api-gaps/external.json";
 import { LIVE_GROUPS, summarize } from "@/lib/api-gaps/groups";
@@ -21,6 +22,11 @@ const BAR: Record<Status, string> = {
   "Not applicable": "bg-white/35",
 };
 const CARD = "rounded-2xl border border-white/10 bg-white/[0.035]";
+const STATE: Record<ProjectState, string> = {
+  Shipped: "text-[#4cb782] border-[#4cb782]/30 bg-[#4cb782]/10",
+  "In progress": "text-[#f2c94c] border-[#f2c94c]/30 bg-[#f2c94c]/10",
+  Planned: "text-accent border-accent/30 bg-accent/10",
+};
 const H2 = "font-display text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-white";
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -135,9 +141,51 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
   return (
     <main>
       <article className="mx-auto w-full max-w-5xl px-6 pt-32 pb-20 text-[16px] leading-relaxed text-pretty text-white/70 sm:pt-40 sm:pb-28 lg:px-10">
-        <p className="text-sm font-medium text-white/60">{curated.eyebrow}</p>
-        <h1 className="mt-4 font-display text-[clamp(2.25rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-white">{curated.title}</h1>
-        <p className="mt-6 max-w-3xl text-lg text-white/70">{curated.lede}</p>
+        <p className="text-sm font-medium text-white/60">Development</p>
+        <h1 className="mt-4 font-display text-[clamp(2.25rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-white">
+          <span className="block">What works,</span>
+          <span className="block pb-1 text-accent">and what&apos;s next.</span>
+        </h1>
+        <p className="mt-6 max-w-3xl text-lg text-white/70">
+          Where Sunrise stands today: what has shipped, what is being built and what comes later, then every capability of the
+          native mod API, row by row.
+        </p>
+
+        <section aria-labelledby="project" className="mt-12">
+          <h2 id="project" className={H2}>
+            The project
+          </h2>
+          <ul className="mt-5 overflow-hidden rounded-2xl border border-line">
+            {PROJECT.map((row) => {
+              const detail = row.detail
+                .replace("{covered}", String(counts.Covered))
+                .replace("{total}", String(total - counts["Not applicable"]))
+                .replace("{partial}", String(counts.Partial));
+              return (
+                <li key={row.area} className="grid gap-x-6 gap-y-1 border-b border-line bg-surface px-5 py-4 last:border-b-0 sm:grid-cols-[14rem_7.5rem_1fr]">
+                  <span className="font-medium text-foreground">{row.area}</span>
+                  <span>
+                    <span className={`inline-flex rounded-md border px-2 py-0.5 font-mono text-[11.5px] ${STATE[row.state]}`}>{row.state}</span>
+                  </span>
+                  <span className="text-[15px] text-muted">
+                    {detail}
+                    {row.href && (
+                      <>
+                        {" "}
+                        <a href={row.href} className="sun-link text-accent-ink">
+                          {row.link}
+                        </a>
+                      </>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <h2 id="mod-api" className={`${H2} mt-16`}>{curated.title}</h2>
+        <p className="mt-4 max-w-3xl text-white/70">{curated.lede}</p>
         <p className="mt-5 text-sm text-white/55">
           Statuses reviewed {reviewedOn} against <Ext href={commitUrl(curated.reviewed.commit)}>{shortCommit(curated.reviewed.commit)}</Ext>
           {" · "}

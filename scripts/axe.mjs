@@ -22,7 +22,7 @@ export const AXE_PAGES = [
   "/modding-team",
   "/faq",
   "/privacy",
-  "/api-gaps",
+  "/development",
   "/perf",
   "/hub/sign-in",
   "/no-such-page",

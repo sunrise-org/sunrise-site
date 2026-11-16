@@ -65,10 +65,12 @@ export function FaqPage({ locale }: { locale: Locale }) {
                 releases: inSite("/releases"),
                 source: out(`${GAME_URL}/tree/${GAME_REF}`),
                 mods: inSite("/mods"),
-                apigaps: inSite("/api-gaps"),
+                apigaps: inSite("/development"),
                 issues: out(`${GAME_URL}/issues`),
                 board: out(BOARD_URL),
                 privacy: inSite("/privacy"),
+                licence: out("https://polyformproject.org/licenses/shield/1.0.0"),
+                docs: inSite("/docs/make-a-mod"),
               })}
             </p>
           </section>

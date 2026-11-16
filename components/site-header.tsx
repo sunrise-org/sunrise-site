@@ -22,7 +22,7 @@ const NAV: { key: NavKey; href: string }[] = [
   { key: "mods", href: "/mods" },
   { key: "releases", href: "/releases" },
   { key: "docs", href: "/docs" },
-  { key: "apiGaps", href: "/api-gaps" },
+  { key: "development", href: "/development" },
   { key: "faq", href: "/faq" },
 ];
 

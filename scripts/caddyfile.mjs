@@ -82,7 +82,10 @@ export const NEXT_REDIRECTS = [
   ["/staff/setup", "/hub/setup"],
 ];
 
-export const REDIRECTS = [...NEXT_REDIRECTS, ...DOC_REDIRECTS];
+// Pages Sunrise renamed after the move to Astro.
+export const SITE_REDIRECTS = [["/api-gaps", "/development"]];
+
+export const REDIRECTS = [...NEXT_REDIRECTS, ...SITE_REDIRECTS, ...DOC_REDIRECTS];
 
 // A redirect must not hide a page that exists, and must land on one.
 export function checkRedirects(dist, redirects = REDIRECTS) {

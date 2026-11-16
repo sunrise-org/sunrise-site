@@ -6,7 +6,7 @@ import type { Messages } from "@/components/i18n";
 import { format, rich } from "@/components/i18n-text";
 import { ClaudeIcon, ExternalLinkIcon } from "@/components/icons";
 import { MOD_API_REPO_URL } from "@/components/links";
-import { avatarUrl, memberOf, ORIGINAL_SITE_MAKER, profileUrl, SITE_MAKERS, SITE_REPO } from "@/components/team";
+import { avatarUrl, memberOf, profileUrl, SITE_MAKERS, SITE_REPO } from "@/components/team";
 import { liveContributors, useLive } from "@/lib/live";
 
 const FEATURED = 6;
@@ -46,7 +46,6 @@ export function ContributorsLive({
       avatar: avatarUrl(login),
       url: profileUrl(login),
     })),
-    { ...ORIGINAL_SITE_MAKER, detail: t.originalSite },
   ];
 
   return (

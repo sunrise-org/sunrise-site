@@ -2,8 +2,8 @@
 import type { Curated } from "./types";
 
 export const curated: Curated = {
-  "eyebrow": "Horizon / Native mod API",
-  "title": "Native mod API gaps",
+  "eyebrow": "Development / Native mod API",
+  "title": "The native mod API",
   "lede": "Find which capabilities are on main, which have work in review, and where to start investigating a gap. Coverage describes the specific seam in each row. It does not certify end-to-end behavior or full NeoForge parity.",
   "reviewed": {
     "date": "2026-11-10",

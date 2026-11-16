@@ -1,7 +1,7 @@
 // The link-preview tags of sample pages, here and on another deployment: node scripts/compare-heads.mjs <base> <reference base>; exits 1 on a difference.
 const [base = "http://127.0.0.1:39801", reference = "https://playsunrise.net"] = process.argv.slice(2);
 
-export const SAMPLE = ["/", "/es", "/docs", "/docs/install", "/docs/faq", "/docs/hosting", "/docs/modding/how-to/content-mods", "/releases", "/es/releases", "/mods", "/es/mods", "/faq", "/es/faq", "/team", "/modding-team", "/privacy", "/perf", "/api-gaps", "/launcher", "/hub/team", "/apply", "/mods/submit"];
+export const SAMPLE = ["/", "/es", "/docs", "/docs/install", "/docs/faq", "/docs/hosting", "/docs/modding/how-to/content-mods", "/releases", "/es/releases", "/mods", "/es/mods", "/faq", "/es/faq", "/team", "/modding-team", "/privacy", "/perf", "/development", "/launcher", "/hub/team", "/apply", "/mods/submit"];
 
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 

@@ -22,7 +22,7 @@ Sunrise keeps Horizon's rule: wherever vanilla has a feature, vanilla is the spe
 
 ## Who makes Sunrise
 
-Sunrise is made by its team: **Umut, Xmilon, Juan Luci, Ari, levzzz, Isloka** and others, with every contributor who sends a pull request.
+Sunrise is made by its team: **Umut, Xmilon, Ari and Isloka**, with every contributor who sends a pull request.
 
 - **Ari** leads the mod API, which came to Sunrise from [arismoko/horizon](https://github.com/arismoko/horizon). The modding guides here follow it.
 - **This website** is made by **Xmilon and Umut**.

@@ -1,4 +1,4 @@
-import Image from "@/components/image";
+import { HarnessPanel } from "@/components/harness-panel";
 import Link from "@/components/link";
 import { ChipIcon, CodeIcon, DriveIcon, ExternalLinkIcon, SunriseLogo } from "@/components/icons";
 import { getMessages, type Locale } from "@/components/i18n";
@@ -41,6 +41,7 @@ export function About({ locale }: { locale: Locale }) {
               className="mt-5 font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-foreground"
             >
               {t.title}
+              <span className="block text-accent">{t.titleAccent}</span>
             </h2>
           </div>
 
@@ -96,15 +97,9 @@ export function About({ locale }: { locale: Locale }) {
           </div>
 
           <div
-            className="reveal relative mt-10 h-[15rem] overflow-hidden [clip-path:inset(0_round_1rem)] sm:h-[17rem] lg:col-span-1 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:h-auto"
+            className="reveal relative mt-10 self-start lg:col-span-1 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:mt-0"
           >
-            <Image
-              src="https://cdn.playsunrise.net/site/about-wallpaper.jpg"
-              alt={t.imageAlt}
-              fill
-              sizes="(min-width: 1024px) 39rem, 100vw"
-              className="-scale-x-100 object-cover object-[30%_center]"
-            />
+            <HarnessPanel caption={t.panelCaption} />
           </div>
         </div>
 
