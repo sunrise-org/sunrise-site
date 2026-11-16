@@ -369,9 +369,18 @@ export class WindowScene {
     }
     px.over(this.room);
     paintCurtain(px, L, s);
-    const siamese = this.cats[0], tabby = this.cats[1];
-    drawCat(px, siamese.ways.coat, siamese.pose(t), L.wx + Math.round(L.ww * (L.phone ? 0.08 : 0.14)), L.sill - CAT_H + 1);
-    drawCat(px, tabby.ways.coat, tabby.pose(t), L.wx + Math.round(L.ww * (L.phone ? 0.38 : 0.42)), L.sill - CAT_H + 1);
+    // The cats sit on the sill itself (their outline's last row on the sill's top edge), each with a soft shadow.
+    const spots = [L.wx + Math.round(L.ww * (L.phone ? 0.08 : 0.14)), L.wx + Math.round(L.ww * (L.phone ? 0.38 : 0.42))];
+    this.cats.forEach((cat, i) => {
+      const pose = cat.pose(t), x = spots[i];
+      const from = x + 6, to = x + (pose.crouch > 0.5 ? 38 : 30);
+      for (let sx = from; sx < to; sx++) {
+        const edge = Math.min(sx - from, to - 1 - sx);
+        px.set(sx, L.sill, hex("#2a1d18"), edge < 2 ? 0.25 : 0.5);
+        px.set(sx, L.sill + 1, hex("#2a1d18"), edge < 3 ? 0.12 : 0.3);
+      }
+      drawCat(px, cat.ways.coat, pose, x, L.sill - CAT_H + 2);
+    });
     // Steam from the mug, and a little dust in the light.
     const mx = L.wx + 12;
     this.steam.forEach((p, i) => {
