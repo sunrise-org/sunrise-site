@@ -7,7 +7,7 @@ import { cached } from "@/lib/cache";
 
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
-const DEFAULT_FOOTER = "Free · Public source · Launcher coming soon";
+const DEFAULT_FOOTER = "Free · Public source · Get the launcher";
 const MAX_ICON_BYTES = 512 * 1024;
 const ALLOWED_ICON_HOSTS = new Set([
   "sunrise-org.github.io",
