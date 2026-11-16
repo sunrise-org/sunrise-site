@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
+import sharp from "sharp";
 import { SITE_HOST } from "@/components/site";
 import { cached } from "@/lib/cache";
 
@@ -18,11 +19,29 @@ const ALLOWED_ICON_HOSTS = new Set([
 
 let assets: Promise<[Buffer, Buffer, string]> | null = null;
 
+// The site's own sunrise, flattened for the card: sky, sun and ridges, the two cats watching it, then the grass.
+async function sunriseBackdrop() {
+  const art = (name: string) => join(process.cwd(), "public/art", name);
+  const layer = (name: string) => sharp(art(`dawn-${name}-desktop.webp`)).resize(OG_WIDTH, OG_HEIGHT, { fit: "cover", position: "top" }).png().toBuffer();
+  const [sky, sun, terrain, grass, cats] = await Promise.all([
+    layer("sky"),
+    layer("sun"),
+    layer("terrain"),
+    layer("grass"),
+    sharp(art("dawn-cats.webp")).resize(420, 168, { kernel: "nearest" }).blur(0.6).png().toBuffer(),
+  ]);
+  const png = await sharp(sky)
+    .composite([{ input: sun }, { input: terrain }, { input: cats, left: OG_WIDTH - 470, top: OG_HEIGHT - 282 }, { input: grass }])
+    .png()
+    .toBuffer();
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
+
 function loadAssets() {
   assets ??= Promise.all([
     readFile(join(process.cwd(), "assets/fonts/BricolageGrotesque-SemiBold.ttf")),
     readFile(join(process.cwd(), "assets/fonts/BricolageGrotesque-Medium.ttf")),
-    readFile(join(process.cwd(), "public/about-wallpaper.jpg")).then((jpg) => `data:image/jpeg;base64,${jpg.toString("base64")}`),
+    sunriseBackdrop(),
   ]);
   return assets;
 }
@@ -133,7 +152,7 @@ export async function ogCard({ kicker, title, accent, footer = DEFAULT_FOOTER, i
 
   const svg = await satori(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#100a1f", color: "#ffffff", fontFamily: "Bricolage" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#2c2427", color: "#fbf1e6", fontFamily: "Bricolage" }}>
         <div
           style={{
             position: "absolute",
@@ -146,7 +165,7 @@ export async function ogCard({ kicker, title, accent, footer = DEFAULT_FOOTER, i
             backgroundRepeat: "no-repeat",
           }}
         />
-        <div style={{ position: "absolute", top: 0, left: 0, width: OG_WIDTH, height: OG_HEIGHT, background: "rgba(16, 10, 31, 0.8)" }} />
+        <div style={{ position: "absolute", top: 0, left: 0, width: OG_WIDTH, height: OG_HEIGHT, backgroundImage: "linear-gradient(90deg, rgba(30, 24, 28, 0.86) 0%, rgba(30, 24, 28, 0.72) 52%, rgba(30, 24, 28, 0.18) 100%)" }} />
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", boxSizing: "border-box", width: "100%", height: "100%", padding: "64px 72px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <svg width={64} height={64} viewBox="0 0 16 16">
@@ -168,21 +187,21 @@ export async function ogCard({ kicker, title, accent, footer = DEFAULT_FOOTER, i
                   width: 128,
                   height: 128,
                   borderRadius: 24,
-                  border: "2px solid rgba(255, 255, 255, 0.2)",
-                  backgroundColor: "rgba(34, 26, 58, 0.8)",
+                  border: "2px solid rgba(251, 241, 230, 0.2)",
+                  backgroundColor: "rgba(54, 44, 47, 0.9)",
                   objectFit: "cover",
                 }}
               />
             ) : null}
             <div style={{ display: "flex", flexDirection: "column", maxWidth: iconData ? 840 : 1000 }}>
-              <span style={{ fontSize: 30, fontWeight: 500, color: "rgba(255, 255, 255, 0.7)" }}>{kicker}</span>
+              <span style={{ fontSize: 30, fontWeight: 500, color: "rgba(251, 241, 230, 0.75)" }}>{kicker}</span>
               <div style={{ display: "flex", flexDirection: "column", marginTop: 18, fontSize, fontWeight: 600, lineHeight: 1.04, letterSpacing: -fontSize * 0.035 }}>
                 <span>{title}</span>
-                {accent ? <span style={{ color: "#ff8fc4" }}>{accent}</span> : null}
+                {accent ? <span style={{ color: "#f4b98c" }}>{accent}</span> : null}
               </div>
             </div>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, fontWeight: 500, color: "rgba(255, 255, 255, 0.6)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, fontWeight: 500, color: "rgba(251, 241, 230, 0.7)" }}>
             <span>{footer}</span>
             <span>{SITE_HOST}</span>
           </div>

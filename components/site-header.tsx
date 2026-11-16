@@ -11,7 +11,7 @@ import type { Messages } from "@/components/i18n";
 import { format, localePath, type Locale } from "@/components/i18n-text";
 import { LauncherLink } from "@/components/launcher-download";
 import { DISCORD_URL, GITHUB_URL } from "@/components/links";
-import { useUnseenCount } from "@/components/release-seen";
+import { useUnseenBadge, useUnseenCount } from "@/components/release-seen";
 import { liveReleaseIds, useLive } from "@/lib/live";
 
 type NavKey = keyof Messages["header"]["nav"];
@@ -21,6 +21,7 @@ const NAV: { key: NavKey; href: string }[] = [
   { key: "docs", href: "/docs" },
   { key: "development", href: "/development" },
   { key: "releases", href: "/releases" },
+  { key: "news", href: "/news" },
   { key: "faq", href: "/faq" },
 ];
 
@@ -57,6 +58,7 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
     () => false,
   );
   const unseen = useUnseenCount(releaseIds);
+  useUnseenBadge(releaseIds);
   const isCurrent = (href: string) => !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`));
   const [menuOpen, setMenuOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -139,15 +141,13 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
               className={isCurrent(item.href) ? `${NAV_LINK} text-foreground` : NAV_LINK}
             >
               {t.nav[item.key]}
-              {item.key === "releases" && unseen > 0 && (
+              {item.key === "releases" && (
                 <>
                   <span
                     aria-hidden
-                    className="-ml-0.5 inline-flex h-4 min-w-4 -translate-y-2 items-center justify-center self-start rounded-full bg-lavender px-1 text-[10px] leading-none font-semibold text-foreground tabular-nums shadow-[0_0_10px_rgba(242,166,94,0.7)]"
-                  >
-                    {unseen > 9 ? "9+" : unseen}
-                  </span>
-                  <span className="sr-only">{format(t.unseen, { n: unseen })}</span>
+                    className="unseen-badge -ml-0.5 h-4 min-w-4 -translate-y-2 items-center justify-center self-start rounded-full bg-lavender px-1 text-[10px] leading-none font-semibold text-foreground tabular-nums shadow-[0_0_10px_rgba(242,166,94,0.7)]"
+                  />
+                  {unseen > 0 && <span className="sr-only">{format(t.unseen, { n: unseen })}</span>}
                 </>
               )}
             </Link>
@@ -197,7 +197,7 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
       </div>
 
       {menuOpen && (
-        <nav id="mobile-menu" aria-label={t.mainNav} className="mx-auto max-h-[calc(100dvh-6rem)] w-full overflow-y-auto px-6 pt-2 pb-6 lg:hidden">
+        <nav id="mobile-menu" aria-label={t.mainNav} className="mobile-menu mx-auto max-h-[calc(100dvh-6rem)] w-full overflow-y-auto px-6 pt-2 pb-6 lg:hidden">
           <ul className="grid gap-0.5">
             {nav.map((item) => (
               <li key={item.href}>

@@ -11,7 +11,7 @@
       "wake": "Despertar al gato dormido",
       "pop": "Explotar el globo del gato",
       "reply": "¡Fss! Estaba durmiendo.",
-      "replyAwake": "¡Fss! Ahora no."
+      "replyAwake": "¡MIAUU!"
     },
     "skip": "Saltar al contenido"
   },
@@ -21,6 +21,7 @@
       "docs": "Docs",
       "development": "Desarrollo",
       "releases": "Versiones",
+      "news": "Noticias",
       "faq": "Preguntas"
     },
     "mainNav": "Principal",
@@ -85,7 +86,6 @@
       "titleAccent": "Vanilla por fuera.",
       "fork": "Sunrise es un fork de <upstream>Horizon</upstream> con nueva dirección: ahora lo lleva su propio equipo, sobre el juego de Horizon. Sin anuncios, tienda ni ingresos personales: Sunrise está hecho para jugadores.",
       "lead": "Sunrise es Minecraft: Java Edition 26.3 rehecho como un programa nativo en Rust. Por dentro, un motor nuevo; por fuera, el juego que ya conoces, comprobado pieza a pieza con las mismas entradas que vanilla hasta que las salidas coinciden.",
-      "contributors": "Ver colaboradores",
       "points": {
         "copy": {
           "title": "Tu propia copia",
@@ -100,17 +100,19 @@
           "body": "El código de Sunrise es público bajo PolyForm Shield 1.0.0. No contiene código, recursos ni datos de Minecraft; esos pertenecen a Mojang y Microsoft bajo el EULA de Minecraft."
         }
       },
-      "credits": {
-        "title": "Créditos",
-        "built": "Sunrise se construye sobre <horizon>Horizon</horizon>, de los colaboradores de horizon-rust.",
-        "api": "La API de mods nativa sigue el diseño y la documentación de <neoforge>NeoForge</neoforge>, con agradecimiento.",
-        "modders": "<ari>Ari (arismoko)</ari>, <xmilon>Xmilon</xmilon> y <levzzz>levzzz</levzzz> construyen la API de mods con <team>el equipo de mods</team>, en <repo>arismoko/horizon</repo>.",
-        "profiler": "Perfilador: con la ayuda de <gigger>gigger</gigger>"
-      },
-      "team": {
-        "title": "Equipo"
-      },
       "panelCaption": "Una prueba diferencial, ilustrada"
+    },
+    "modCode": {
+      "eyebrow": "Crea un mod",
+      "title": "Un hook,",
+      "titleAccent": "unas líneas de Rust.",
+      "lead": "Un mod de Sunrise es una carpeta mientras trabajas y un archivo .hmod cuando lo compartes: bloques, objetos y recetas como datos, y el comportamiento en Rust. Este saluda a cada jugador que entra.",
+      "point1": "Hooks tipados, inspirados en los eventos de NeoForge.",
+      "point2": "Los mods solo de datos no necesitan código.",
+      "point3": "Publícalo en la lista de mods, revisado antes de salir.",
+      "start": "Guía rápida de mods",
+      "browse": "Ver mods",
+      "caption": "De la guía: añade código a tu mod"
     },
     "roadmap": {
       "eyebrow": "Hacia dónde va",
@@ -240,6 +242,34 @@
         "blocks": {
           "name": "Comportamiento y ticks de bloques",
           "detail": "Las actualizaciones de bloques, los ticks aleatorios, la redstone, los dispensadores (6000 casos), los crafters (4000 crafteos), la eliminación de entidades de bloque (los contenedores sueltan su contenido, 4000 casos), la clasificación de cofres de los gólems de cobre y la familia del sculk (435 escenarios, incluidos los avisos del chillador y la invocación del warden) coinciden con vanilla."
+        }
+      }
+    },
+    "thanks": {
+      "eyebrow": "Gracias",
+      "title": "Hecho con ayuda.",
+      "lead": "Sunrise es obra de muchas manos. Pasa el ratón por una tarjeta para dar las gracias.",
+      "team": "El equipo",
+      "cards": {
+        "horizon": {
+          "title": "El equipo de Horizon",
+          "body": "Gracias a todos los que construyeron Horizon antes que nosotros."
+        },
+        "neoforge": {
+          "title": "NeoForge",
+          "body": "La API de mods nativa sigue su diseño y su documentación."
+        },
+        "modders": {
+          "title": "El equipo de mods",
+          "body": "Ari, Xmilon y levzzz construyen la API de mods y sus guías."
+        },
+        "profiler": {
+          "title": "gigger",
+          "body": "Ayudó a construir el perfilador."
+        },
+        "everyone": {
+          "title": "Cada colaborador",
+          "body": "Todos los que han enviado código, un informe de fallo o una idea."
         }
       }
     }

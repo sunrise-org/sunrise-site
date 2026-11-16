@@ -5,6 +5,7 @@ import { languageAlternates, LOCALES } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
 import { getMods } from "@/components/mods-data";
 import { absolute } from "@/components/site";
+import { getNews } from "@/lib/news";
 
 const newest = (dates: (string | undefined)[]) => dates.filter((d): d is string => Boolean(d)).sort().at(-1);
 
@@ -25,7 +26,7 @@ function inEveryLanguage(path: string, entry: Omit<Entry, "url">): Entry[] {
 const KEY_DOCS = new Set(["index", "install", "faq", "multiplayer", "hosting"]);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [docs, releases, mods] = await Promise.all([getDocs(), getReleases(), getMods()]);
+  const [docs, releases, mods, news] = await Promise.all([getDocs(), getReleases(), getMods(), getNews()]);
   const released = releases?.[0]?.published;
   const modsUpdated = newest((mods ?? []).map((p) => p.versions[0]?.published));
 
@@ -36,6 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absolute("/download"), changeFrequency: "daily", priority: 0.9 },
     { url: absolute("/team"), changeFrequency: "weekly", priority: 0.6 },
     { url: absolute("/development"), changeFrequency: "daily", priority: 0.7 },
+    { url: absolute("/news"), lastModified: news[0]?.date, changeFrequency: "weekly", priority: 0.7 },
+    ...news.map((post) => ({ url: absolute(`/news/${post.slug}`), lastModified: post.date, changeFrequency: "monthly" as const, priority: 0.5 })),
     ...docs.map((doc) => ({
       url: absolute(doc.path),
       changeFrequency: "weekly" as const,

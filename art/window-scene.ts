@@ -325,24 +325,27 @@ function paintCurtain(px: Pixels, L: Layout, t: number) {
   px.rect(x0 - 12, top - 4, 3, 4, hex("#9a8270"));
   for (let i = 1; i < w; i += 5) px.rect(x0 + i, top - 3, 2, 4, hex("#b39a82"));
   const folds = 3;
+  const bands = [LINEN_SHADE, mix(LINEN, LINEN_SHADE, 0.45), LINEN];
   for (let y = 0; y < len; y++) {
     const k = y / len;
     const gather = lerp(0.8, 1, clamp(k * 2.5) ** 0.6);
     const sway = Math.sin(t * 0.5 + k * 2.2) * 1.8 * k * k;
-    const width = Math.round(w * gather);
-    const left = x0 + Math.round((w - width) / 2 + sway);
-    for (let i = 0; i < width; i++) {
-      const u = i / width;
-      const phase = u * folds * Math.PI * 2;
-      const ridge = Math.cos(phase) * 0.5 + 0.5;
-      let c = ridge > 0.72 ? LINEN : ridge > 0.3 ? mix(LINEN, LINEN_SHADE, 0.45) : LINEN_SHADE;
+    // Sub-pixel placement: the folds are dithered between their shades and the edges blend, so the cloth glides.
+    const width = w * gather, leftF = x0 + (w - width) / 2 + sway;
+    for (let x = Math.floor(leftF); x < Math.ceil(leftF + width); x++) {
+      const cover = clamp(Math.min(x + 1, leftF + width) - Math.max(x, leftF));
+      if (cover <= 0) continue;
+      const u = clamp((x + 0.5 - leftF) / width);
+      const ridge = Math.cos(u * folds * Math.PI * 2) * 0.5 + 0.5, d = BAYER4[(y & 3) * 4 + (x & 3)] * 0.08 - 0.04;
+      let c = bands[ridge + d > 0.72 ? 2 : ridge + d > 0.3 ? 1 : 0];
       if (u > 0.84) c = mix(c, LINEN_LIT, clamp((u - 0.84) / 0.16) * 0.9);
       if (y < 3) c = mix(c, LINEN_SHADE, 0.4);
-      px.set(left + i, top + y, c);
+      px.set(x, top + y, c, cover);
     }
+    const left = Math.round(leftF);
     // the hem: each fold hangs a little lower, and the hem is a darker, heavier band
     if (k > 0.94) {
-      for (let i = 0; i < width; i++) {
+      for (let i = 0; i < Math.round(width); i++) {
         const u = i / width, drop = Math.round((Math.cos(u * folds * Math.PI * 2) * 0.5 + 0.5) * 2);
         px.set(left + i, top + y + drop, mix(LINEN_SHADE, hex("#7d6d61"), 0.55));
       }
@@ -484,7 +487,7 @@ export function startWindowScene(canvas: HTMLCanvasElement, opts: { paused?: () 
     });
   };
   size();
-  const clock = animatePixels(canvas, (time) => g.putImageData(scene.render(time).image(), 0, 0), opts.paused);
+  const clock = animatePixels(canvas, (time) => g.putImageData(scene.render(time).image(), 0, 0), opts.paused, 30, 20);
   const timers = new Map<HTMLButtonElement, ReturnType<typeof setTimeout>>();
   const react = (event: Event) => {
     const button = event.currentTarget as HTMLButtonElement, index = Number(button.dataset.windowCat);

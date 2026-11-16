@@ -1,11 +1,8 @@
 import { HarnessPanel } from "@/components/harness-panel";
-import Link from "@/components/link";
-import { ChipIcon, CodeIcon, DriveIcon, ExternalLinkIcon, SunriseLogo } from "@/components/icons";
+import { ChipIcon, CodeIcon, DriveIcon, SunriseLogo } from "@/components/icons";
 import { getMessages, type Locale } from "@/components/i18n";
 import { rich } from "@/components/i18n-text";
-import { CONTRIBUTORS_URL, MOD_API_AUTHOR_URL, MOD_API_REPO_URL, NEOFORGE_URL, PROFILER_HELPER_URL, UPSTREAM_URL } from "@/components/links";
-import { SunriseTeam } from "@/components/sunrise-team";
-import { profileUrl } from "@/components/team";
+import { UPSTREAM_URL } from "@/components/links";
 
 const POINTS = [
   { icon: DriveIcon, key: "copy" },
@@ -13,20 +10,9 @@ const POINTS = [
   { icon: CodeIcon, key: "open" },
 ] as const;
 
-const CREDIT_LINK = "underline decoration-white/25 underline-offset-4 transition-colors hover:text-white";
-
 export function About({ locale }: { locale: Locale }) {
   const { common, home } = getMessages(locale);
   const t = home.about;
-  const out = (href: string) =>
-    function OutLink(text: string) {
-      return (
-        <a href={href} target="_blank" rel="noreferrer" className={CREDIT_LINK}>
-          {text}
-          <span className="sr-only"> {common.newTab}</span>
-        </a>
-      );
-    };
   return (
     <section id="about" aria-labelledby="about-title" className="scroll-mt-14 pt-8 pb-8">
       <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
@@ -59,41 +45,6 @@ export function About({ locale }: { locale: Locale }) {
                 ),
               })}
             </p>
-            <div className="mt-6">
-              <h3 className="text-[14px] font-medium text-white/70">{t.team.title}</h3>
-              <SunriseTeam newTab={common.newTab} />
-            </div>
-            <div className="mt-6 text-[14px] leading-relaxed text-white/50">
-              <h3 className="font-medium text-white/70">{t.credits.title}</h3>
-              <ul className="mt-2 space-y-1">
-                <li>{rich(t.credits.built, { horizon: out(UPSTREAM_URL) })}</li>
-                <li>{rich(t.credits.api, { neoforge: out(NEOFORGE_URL) })}</li>
-                <li>
-                  {rich(t.credits.modders, {
-                    ari: out(MOD_API_AUTHOR_URL),
-                    xmilon: out(profileUrl("Xmilon")),
-                    levzzz: out(profileUrl("levzzz5154")),
-                    team: (text) => (
-                      <Link href="/modding-team" className={CREDIT_LINK}>
-                        {text}
-                      </Link>
-                    ),
-                    repo: out(MOD_API_REPO_URL),
-                  })}
-                </li>
-                <li>{rich(t.credits.profiler, { gigger: out(PROFILER_HELPER_URL) })}</li>
-              </ul>
-            </div>
-            <a
-              href={CONTRIBUTORS_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-medium text-accent-ink underline decoration-accent-ink/40 underline-offset-4 transition-colors hover:text-[#fbe2c4] hover:decoration-[#fbe2c4]"
-            >
-              {t.contributors}
-              <ExternalLinkIcon className="size-4" />
-              <span className="sr-only">{common.newTab}</span>
-            </a>
           </div>
 
           <div

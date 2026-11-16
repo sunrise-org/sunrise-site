@@ -6,8 +6,10 @@ import { Hero } from "@/components/hero";
 import { HomeRoadmap } from "@/components/home-roadmap";
 import { getMessages, type Locale } from "@/components/i18n";
 import { JsonLd } from "@/components/json-ld";
+import { ModCode } from "@/components/mod-code";
 import { DOWNLOAD_URL, GITHUB_URL, UPSTREAM_URL } from "@/components/links";
 import { Parity } from "@/components/parity";
+import { Thanks } from "@/components/thanks";
 import {
   absolute,
   ALTERNATE_NAMES,
@@ -90,10 +92,12 @@ export async function HomePage({ locale }: { locale: Locale }) {
       />
       <Hero locale={locale} />
       <About locale={locale} />
+      <ModCode locale={locale} />
       <HomeRoadmap locale={locale} />
       <Community locale={locale} />
       <Contributors locale={locale} />
       <Parity locale={locale} />
+      <Thanks locale={locale} />
     </main>
   );
 }

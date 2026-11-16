@@ -104,19 +104,26 @@ function layout(p: Pose, coat: Coat) {
   let hindFar: Seg | null = null, hindNear: Seg | null = null;
   if (p.walk >= 0) {
     const bob = Math.cos(p.walk * 2) * 0.4;
-    Object.assign(haunch, { x: 17, y: GY - 12 + bob, rx: 8, ry: 5 });
-    Object.assign(chest, { x: 27, y: GY - 12.5 + bob, rx: 6, ry: 5 });
-    Object.assign(head, { x: 34, y: GY - 20 + bob });
-    Object.assign(neck, { ax: 28, ay: GY - 15 + bob, bx: 33, by: GY - 18 + bob, r: 3 });
-    const leg = (x: number, phase: number, r: number): Seg => ({ ax: x, ay: GY - 10 + bob, bx: x - Math.cos(phase) * 5, by: GY - 1 - Math.max(0, Math.sin(phase)) * 3, r });
-    Object.assign(farLeg, leg(26, p.walk + Math.PI, 1.2));
-    Object.assign(nearLeg, leg(29, p.walk, 1.5));
-    hindFar = leg(17, p.walk, 1.2);
-    hindNear = leg(14, p.walk + Math.PI, 1.5);
+    // A relaxed walk: a level back, the head carried just above the shoulders, short strides on sturdy legs.
+    Object.assign(haunch, { x: 18, y: GY - 13 + bob, rx: 7.5, ry: 4.6 });
+    Object.assign(chest, { x: 27, y: GY - 13 + bob, rx: 6, ry: 4.8 });
+    Object.assign(head, { x: 33, y: GY - 18.5 + bob });
+    Object.assign(neck, { ax: 29, ay: GY - 14.5 + bob, bx: 32, by: GY - 17 + bob, r: 3.3 });
+    const leg = (x: number, phase: number, r: number): Seg => ({ ax: x, ay: GY - 11.5 + bob, bx: x - Math.cos(phase) * 3.6, by: GY - 1 - Math.max(0, Math.sin(phase)) * 2.2, r });
+    Object.assign(farLeg, leg(26.5, p.walk + Math.PI, 1.45));
+    Object.assign(nearLeg, leg(28.5, p.walk, 1.65));
+    hindFar = leg(18.5, p.walk, 1.45);
+    hindNear = leg(16, p.walk + Math.PI, 1.65);
   }
   const sway = p.tailSway, curl = p.tailCurl, wrap = p.tailWrap;
-  const tail = [
-    [haunch.x - haunch.rx * 0.75, p.walk >= 0 ? haunch.y : GY - 2.5],
+  // Walking, the tail is carried up in a loose S; sitting, it lies along the ground and curls.
+  const tail = p.walk >= 0 ? [
+    [haunch.x - haunch.rx * 0.8, haunch.y - 1],
+    [haunch.x - haunch.rx - 4, haunch.y - 3],
+    [haunch.x - haunch.rx - 4 + sway * 2, haunch.y - 10],
+    [haunch.x - haunch.rx - 1 + sway * 3, haunch.y - 13],
+  ] : [
+    [haunch.x - haunch.rx * 0.75, GY - 2.5],
     [lerp(haunch.x - haunch.rx - 4, haunch.x + 2, wrap), lerp(GY - 0.5, GY + 0.6, wrap)],
     [lerp(3 + sway * 2, chest.x + 2, wrap), lerp(GY - 5 - curl * 7, GY + 0.4, wrap)],
     [lerp(4.5 + sway * 4.5, chest.x + 7, wrap), lerp(GY - 9 - curl * 6, GY - 1.2, wrap)],
@@ -204,7 +211,7 @@ export function drawCat(out: Pixels, coat: Coat, p: Pose, ox: number, oy: number
         if (r === R.Tail) mark = Math.sin(tailT[y * CAT_W + x] * Math.PI * 9) > 0.35 ? 1 : 0;
         else if (r === R.Haunch || r === R.Chest) mark = Math.sin(px * 1.05 + py * 0.32) > 0.62 && py < GY - 3 ? 1 : 0;
         else if (r === R.Head) mark = hy < -1.6 && Math.abs(Math.sin(hx * 1.6)) > 0.75 ? 1 : 0;
-        else if (r === R.FarLeg || r === R.NearLeg) mark = Math.sin(py * 1.7) > 0.7 ? 0.8 : 0;
+        else if (r === R.FarLeg || r === R.NearLeg) mark = p.walk >= 0 ? 0 : Math.sin(py * 1.7) > 0.7 ? 0.8 : 0;
         if (r === R.Muzzle || (r === R.Chest && px > L.chest.x + 1.2 && py > L.chest.y - 3)) c = coat.cream;
       }
       if (coat.pattern === "points") c = mark > 0.62 ? coat.mark : mark > 0.36 ? mix(c, coat.mark, 0.5) : c;
@@ -226,7 +233,9 @@ export function drawCat(out: Pixels, coat: Coat, p: Pose, ox: number, oy: number
       const r = at(x, y);
       if (r === R.None) continue;
       const g = GROUP[r];
-      const front = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].some((n) => n !== R.None && GROUP[n] > g);
+      // While walking, legs grow out of the body without a seam at the hip or shoulder.
+      const seamless = p.walk >= 0 && (r === R.Haunch || r === R.Chest);
+      const front = !seamless && [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].some((n) => n !== R.None && GROUP[n] > g);
       if (front) put(x, y, mix(coat.outline, coat.shade, 0.35));
     }
   }

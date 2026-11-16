@@ -75,3 +75,14 @@ test("a click during another action starts from the visible pose", () => {
   const after = cat.pose(900);
   for (const key of ["headX", "headY", "tilt", "crouch", "turn"] as const) assert.equal(after[key], before[key], key);
 });
+
+test("clicking an awake cat makes it meow, not hiss", () => {
+  const cat = new Cat(SIAMESE_WAYS, new Stage(), rng(4), "sit");
+  cat.react(0);
+  const loud = cat.pose(500);
+  assert.ok(loud.mouth > 0.8, "the meow opens its mouth wide");
+  assert.equal(loud.anger, 0, "no angry brows for a meow");
+  assert.equal(cat.doing, "meow");
+  cat.pose(4000);
+  assert.equal(cat.state, "sit");
+});

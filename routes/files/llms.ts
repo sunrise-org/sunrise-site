@@ -6,6 +6,7 @@ const PAGES = [
   ["Download and releases", "/releases", "every release with its notes and downloads: the mod SDK now, game and launcher releases to come"],
   ["Mods", "/mods", "mods, modpacks and resource packs made for Sunrise, each reviewed before it was listed"],
   ["Team", "/team", "who makes Sunrise and this site"],
+  ["News", "/news", "launches and big additions to Sunrise, newest first, with an RSS feed at /news/feed.xml"],
 ];
 
 export async function llmsTxt() {

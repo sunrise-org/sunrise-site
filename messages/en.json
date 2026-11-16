@@ -11,7 +11,7 @@
       "wake": "Wake the sleepy tabby",
       "pop": "Pop the cat’s balloon",
       "reply": "Hss! I was sleeping.",
-      "replyAwake": "Hss! Not now."
+      "replyAwake": "MEOWW!"
     },
     "skip": "Skip to content"
   },
@@ -21,6 +21,7 @@
       "docs": "Docs",
       "development": "Development",
       "releases": "Releases",
+      "news": "News",
       "faq": "FAQ"
     },
     "mainNav": "Main",
@@ -85,7 +86,6 @@
       "titleAccent": "Vanilla on top.",
       "fork": "Sunrise is a fork of <upstream>Horizon</upstream> under new management: its own team runs it now, on top of Horizon's game. No ads, no shop, and no personal revenue: Sunrise is made for players.",
       "lead": "Sunrise is Minecraft: Java Edition 26.3 rebuilt as a native Rust program. Underneath sits a new engine; on top, the game you already know, held piece by piece to the same inputs as vanilla until the outputs match.",
-      "contributors": "Visit contributors",
       "points": {
         "copy": {
           "title": "Your own copy",
@@ -100,17 +100,19 @@
           "body": "Sunrise's code is public under PolyForm Shield 1.0.0. It contains no Minecraft code, assets or data; those belong to Mojang and Microsoft under the Minecraft EULA."
         }
       },
-      "credits": {
-        "title": "Credits",
-        "built": "Sunrise is built on <horizon>Horizon</horizon> by the horizon-rust contributors.",
-        "api": "The native mod API follows <neoforge>NeoForge</neoforge>'s design and docs, with thanks.",
-        "modders": "<ari>Ari (arismoko)</ari>, <xmilon>Xmilon</xmilon> and <levzzz>levzzz</levzzz> build the mod API with <team>the modding team</team>, in <repo>arismoko/horizon</repo>.",
-        "profiler": "Profiler: with help from <gigger>gigger</gigger>"
-      },
-      "team": {
-        "title": "Team"
-      },
       "panelCaption": "A differential harness, illustrated"
+    },
+    "modCode": {
+      "eyebrow": "Make a mod",
+      "title": "A hook,",
+      "titleAccent": "a few lines of Rust.",
+      "lead": "A Sunrise mod is one folder while you work and one .hmod file when you share it: blocks, items and recipes as plain data, behaviour as Rust. This one greets every player who joins.",
+      "point1": "Typed hooks, modelled on NeoForge's events.",
+      "point2": "Data-only mods need no code at all.",
+      "point3": "Publish to the mod list, reviewed before it goes live.",
+      "start": "Modding quickstart",
+      "browse": "Browse mods",
+      "caption": "From the guide: add code to your mod"
     },
     "roadmap": {
       "eyebrow": "Where it is going",
@@ -240,6 +242,34 @@
         "blocks": {
           "name": "Block behaviours and ticking",
           "detail": "Block updates, random ticks, redstone, dispensers (6,000 cases), crafters (4,000 crafts), block entity removal (containers spill, 4,000 cases), copper golem chest sorting and the sculk family (435 scenarios: shrieker warnings and warden summoning included) match vanilla."
+        }
+      }
+    },
+    "thanks": {
+      "eyebrow": "Thank you",
+      "title": "Made with help.",
+      "lead": "Sunrise is the work of many hands. Hover a card to say thanks.",
+      "team": "The team",
+      "cards": {
+        "horizon": {
+          "title": "The Horizon team",
+          "body": "Thank you to everyone who built Horizon before us."
+        },
+        "neoforge": {
+          "title": "NeoForge",
+          "body": "The native mod API follows its design and docs."
+        },
+        "modders": {
+          "title": "The modding team",
+          "body": "Ari, Xmilon and levzzz build the mod API and its guides."
+        },
+        "profiler": {
+          "title": "gigger",
+          "body": "Helped build the profiler."
+        },
+        "everyone": {
+          "title": "Every contributor",
+          "body": "Everyone who has sent code, a bug report or an idea."
         }
       }
     }
