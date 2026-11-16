@@ -10,7 +10,8 @@
       "pet": "Acariciar al gato",
       "wake": "Despertar al gato dormido",
       "pop": "Explotar el globo del gato",
-      "reply": "¡Fss! Estaba durmiendo."
+      "reply": "¡Fss! Estaba durmiendo.",
+      "replyAwake": "¡Fss! Ahora no."
     },
     "skip": "Saltar al contenido"
   },
@@ -81,7 +82,7 @@
       "eyebrow": "Qué es",
       "title": "Rust por dentro.",
       "titleAccent": "Vanilla por fuera.",
-      "fork": "Sunrise es un fork de la comunidad de <upstream>Horizon</upstream>, hecho para facilitar el desarrollo y publicar funciones que aún están en desarrollo. Sin anuncios, tienda ni ingresos personales: Sunrise está hecho para jugadores.",
+      "fork": "Sunrise es un fork de <upstream>Horizon</upstream> con nueva dirección: ahora lo lleva su propio equipo, sobre el juego de Horizon. Sin anuncios, tienda ni ingresos personales: Sunrise está hecho para jugadores.",
       "lead": "Sunrise es Minecraft: Java Edition 26.3 rehecho como un programa nativo en Rust. Por dentro, un motor nuevo; por fuera, el juego que ya conoces, comprobado pieza a pieza con las mismas entradas que vanilla hasta que las salidas coinciden.",
       "contributors": "Ver colaboradores",
       "points": {

@@ -35,12 +35,12 @@ export function TeamPage() {
         The <span className="text-accent">team</span>
       </h1>
       <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted">
-        Sunrise is a community fork of{" "}
+        Sunrise is a fork of{" "}
         <a href={UPSTREAM_URL} target="_blank" rel="noreferrer" className="sun-link text-accent-ink">
           Horizon
           {NEW_TAB}
         </a>
-        , made to ease development and to ship features that are still in development. These are the people who make it.
+        {" "}under new management, run by its own team with no monetary goal. These are the people who make it.
       </p>
 
       <div className="relative mt-24">

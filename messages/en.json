@@ -10,7 +10,8 @@
       "pet": "Pet the cat",
       "wake": "Wake the sleepy tabby",
       "pop": "Pop the cat’s balloon",
-      "reply": "Hss! I was sleeping."
+      "reply": "Hss! I was sleeping.",
+      "replyAwake": "Hss! Not now."
     },
     "skip": "Skip to content"
   },
@@ -81,7 +82,7 @@
       "eyebrow": "What it is",
       "title": "Rust underneath.",
       "titleAccent": "Vanilla on top.",
-      "fork": "Sunrise is a community fork of <upstream>Horizon</upstream>, made to ease development and to ship features that are still in development. No ads, no shop, and no personal revenue: Sunrise is made for players.",
+      "fork": "Sunrise is a fork of <upstream>Horizon</upstream> under new management: its own team runs it now, on top of Horizon's game. No ads, no shop, and no personal revenue: Sunrise is made for players.",
       "lead": "Sunrise is Minecraft: Java Edition 26.3 rebuilt as a native Rust program. Underneath sits a new engine; on top, the game you already know, held piece by piece to the same inputs as vanilla until the outputs match.",
       "contributors": "Visit contributors",
       "points": {

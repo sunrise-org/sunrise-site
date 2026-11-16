@@ -203,6 +203,7 @@ export function roomScene(kind: RoomKind) {
   return {
     w: ROOM_W, h: ROOM_H, stage,
     react(index: number, time: number) { (index === 0 ? cat : visitor)?.react(time); },
+    asleep(index: number) { return (index === 0 ? cat : visitor)?.state === "sleep"; },
     render(t: number) {
       frame.data.set(base.data);
       if (cat) {

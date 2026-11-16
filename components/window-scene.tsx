@@ -11,7 +11,7 @@ export function WindowScene({ className, locale = "en" }: { className?: string; 
       </picture>
       <canvas data-window-scene aria-hidden />
       {[0, 1].map((i) => <button key={i} type="button" data-window-cat={i} className="window-cat-hit" aria-label={i === 0 ? t.pet : t.wake}>
-        <span className="cat-reply" aria-hidden>{t.reply}</span>
+        <span className="cat-reply" aria-hidden data-asleep={t.reply} data-awake={t.replyAwake}>{t.reply}</span>
       </button>)}
     </div>
   );

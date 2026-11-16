@@ -1,4 +1,4 @@
-import { startWindowScene } from "./window-scene.ts";
+import { sayReply, startWindowScene } from "./window-scene.ts";
 import { motionPaused, setMotionPaused, storedMotionPaused } from "../components/motion";
 import { roomScene, type RoomKind } from "./room-scene.ts";
 import { animatePixels } from "./animate.ts";
@@ -26,6 +26,7 @@ for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-r
   const timers = new Map<HTMLButtonElement, ReturnType<typeof setTimeout>>();
   for (const button of canvas.parentElement!.querySelectorAll<HTMLButtonElement>("[data-room-cat]")) {
     button.addEventListener("click", () => {
+      sayReply(button, scene.asleep(Number(button.dataset.roomCat)));
       if (!motionPaused() && !matchMedia("(prefers-reduced-motion: reduce)").matches) scene.react(Number(button.dataset.roomCat), clock.time);
       button.dataset.reacting = "";
       clearTimeout(timers.get(button));

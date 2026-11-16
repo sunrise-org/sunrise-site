@@ -23,7 +23,7 @@ export async function llmsTxt() {
     "- It reads the same worlds, plays by the same rules and generates the same terrain as the Java game. Differential harnesses feed the same inputs to Sunrise and to vanilla and compare the results.",
     "- Forge, NeoForge, Fabric and Quilt mods do not run in it. It has its own mod system, and the launcher can carry over the content of some Java mods.",
     "- Players sign in with a Microsoft account that owns Java Edition, and it joins servers that check accounts (online mode) as vanilla does. Vanilla 26.3 clients can join a Sunrise server.",
-    `- It is a community fork of Horizon (${UPSTREAM_URL}), founded by Ludovic Marie. Sunrise is made by its own team, to ease development and to ship features that are still in development. Source code: ${GITHUB_URL}.${DISCORD_URL ? ` Community: ${DISCORD_URL}.` : ""}`,
+    `- It is a fork of Horizon (${UPSTREAM_URL}), founded by Ludovic Marie, under new management: it is run by its own team with no monetary goal; it adds the typed mod API, Java mod compatibility layers, more than one game version and a built-in profiler, some still in development. Source code: ${GITHUB_URL}.${DISCORD_URL ? ` Community: ${DISCORD_URL}.` : ""}`,
     "",
     "## Pages",
     "",

@@ -457,6 +457,12 @@ export class WindowScene {
   }
 }
 
+// The reply under a clicked cat: grumpy about being woken, or just grumpy.
+export function sayReply(button: HTMLElement, asleep: boolean) {
+  const reply = button.querySelector<HTMLElement>(".cat-reply");
+  if (reply) reply.textContent = (asleep ? reply.dataset.asleep : reply.dataset.awake) ?? reply.textContent;
+}
+
 // Runs the scene on a canvas sized to its box; returns a function that stops it.
 export function startWindowScene(canvas: HTMLCanvasElement, opts: { paused?: () => boolean } = {}) {
   const g = canvas.getContext("2d");
@@ -482,6 +488,7 @@ export function startWindowScene(canvas: HTMLCanvasElement, opts: { paused?: () 
   const timers = new Map<HTMLButtonElement, ReturnType<typeof setTimeout>>();
   const react = (event: Event) => {
     const button = event.currentTarget as HTMLButtonElement, index = Number(button.dataset.windowCat);
+    sayReply(button, scene.cats[index].state === "sleep");
     if (!motionPaused() && !matchMedia("(prefers-reduced-motion: reduce)").matches) scene.cats[index].react(clock.time);
     button.dataset.reacting = "";
     clearTimeout(timers.get(button));
