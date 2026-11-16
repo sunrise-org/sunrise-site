@@ -62,8 +62,8 @@ function paintSky(L: Layout) {
 }
 
 const HAZE = hex("#c3c9de");
-const WALLS = ["#ecdcc4", "#e6c58f", "#e8c6b6", "#eedfaa", "#dccfc0"].map(hex);
-const ROOFS = ["#b4603f", "#a6563a", "#c27650", "#9c5a44"].map(hex);
+const WALLS = ["#ecdcc4", "#e6c58f", "#e8c6b6", "#eedfaa", "#dccfc0", "#cfd8dc", "#d3d8b8", "#e3a97c", "#f1ebe0", "#d9b8c4"].map(hex);
+const ROOFS = ["#b4603f", "#a6563a", "#c27650", "#9c5a44", "#8a5a4e", "#c4824e"].map(hex);
 const SHUTTERS = ["#5e806c", "#5c7590", "#8a5a4a"].map(hex);
 const SLATE = hex("#5c6476");
 const CYPRESS = hex("#3f5a4c");
@@ -75,34 +75,65 @@ function house(px: Pixels, r: () => number, x: number, base: number, scale: numb
   const bw = Math.round((10 + r() * 8) * scale) | 1, bh = Math.round((7 + r() * 6) * scale);
   const top = base - bh, pitch = Math.round(bw * 0.62);
   const veil = (c: RGB) => mix(c, HAZE, haze);
-  const wall = WALLS[Math.floor(r() * WALLS.length)], roof = ROOFS[Math.floor(r() * ROOFS.length)];
-  const timbered = scale > 0.9 && r() < 0.35;
-  for (let i = 0; i < bw; i++) for (let y = top; y < base + 6; y++) px.set(x + i, y, veil(i >= bw - 2 ? mix(wall, hex("#fff3dc"), 0.45) : wall));
+  const near = scale > 0.9;
+  // each house its own shade of its colour, and its own wear
+  const wall = mix(WALLS[Math.floor(r() * WALLS.length)], r() < 0.5 ? hex("#ffffff") : hex("#6b5446"), r() * 0.12);
+  const roof = ROOFS[Math.floor(r() * ROOFS.length)];
+  const plinth = mix(wall, hex("#6b5446"), 0.35), quoin = mix(wall, hex("#fff6e6"), 0.4), sunSide = mix(wall, hex("#fff3dc"), 0.45);
+  const quoins = near && r() < 0.4, timbered = near && !quoins && r() < 0.3;
+  for (let i = 0; i < bw; i++) {
+    for (let y = top; y <= base; y++) {
+      let c = i >= bw - 2 ? sunSide : wall;
+      if (y >= base - 1) c = plinth;
+      else if (quoins && (i === 0 || i === bw - 3) && (y - top) % 4 < 2) c = quoin;
+      else if (((x + i) * 7 + y * 13) % 23 === 0) c = mix(c, hex("#6b5446"), 0.12);
+      px.set(x + i, y, veil(c));
+    }
+  }
   if (timbered) {
     for (let y = top; y < base; y += 4) px.rect(x, y, bw, 1, veil(hex("#6b4a3a")));
     for (let i = 0; i < bw; i += 4) px.rect(x + i, top, 1, bh, veil(hex("#6b4a3a")));
   }
-  // the roof: steep, one eave pixel past the walls, tile courses, the sun on its right slope
+  // ivy up one corner of some houses
+  if (near && r() < 0.25) {
+    const ix = r() < 0.5 ? x : x + bw - 3, ih = 3 + Math.floor(r() * (bh - 2));
+    for (let y = 0; y < ih; y++) for (let i = 0; i < 3; i++) if (((i + y) * 5) % 7 < 4) px.set(ix + i, base - 1 - y, veil(y % 3 ? hex("#5f7f45") : hex("#86a35a")));
+  }
+  // the roof: steep, one eave past the walls, tiles in a few shades, a little moss, the sun on its right slope
   const side = r() < 0.55;
   const rise = side ? Math.max(3, Math.round(pitch * 0.55)) : pitch;
+  const shades = [roof, mix(roof, hex("#000000"), 0.1), mix(roof, hex("#ffd0a0"), 0.12), mix(roof, hex("#7a8a5a"), 0.18)];
   for (let k = 0; k <= rise; k++) {
     const half = side ? Math.round(bw / 2 + 1 - k * 0.6) : Math.round(((pitch - k) / pitch) * (bw / 2 + 1));
     for (let i = -half; i <= half; i++) {
-      const course = k % 2 === 0 && Math.abs(i) < half ? mix(roof, hex("#000000"), 0.12) : roof;
+      const pick = (((x + i) * 31 + (top - k) * 17) >>> 0) % 11;
+      let c = shades[pick < 6 ? 0 : pick < 8 ? 1 : pick < 10 ? 2 : 3];
+      if (k % 2 === 0 && Math.abs(i) < half) c = mix(c, hex("#000000"), 0.12);
       const lit = side ? k < rise / 2 && i > half - 2 : i > 0;
-      px.set(x + Math.floor(bw / 2) + i, top - k, veil(lit ? mix(course, hex("#ffb98a"), 0.28) : course));
+      px.set(x + Math.floor(bw / 2) + i, top - k, veil(lit ? mix(c, hex("#ffb98a"), 0.28) : c));
     }
   }
   for (let i = -1; i <= bw; i++) px.set(x + i, top, veil(mix(roof, hex("#000000"), 0.3)));
-  // windows with shutters, warm inside
+  // windows with light frames and shutters, some warm inside, some with a flower box
   const shutter = SHUTTERS[Math.floor(r() * SHUTTERS.length)];
+  const flowers = [hex("#d9566a"), hex("#f2c14e"), hex("#e889b0")][Math.floor(r() * 3)];
   for (let wy = top + 2; wy < base - 2; wy += 4) {
     for (let wx = x + 2; wx < x + bw - 3; wx += 4) {
       if (r() < 0.25) continue;
       px.set(wx, wy, veil(r() < 0.35 ? hex("#ffd99a") : hex("#4a4d62")));
       px.set(wx, wy + 1, veil(hex("#4a4d62")));
-      if (scale > 0.9) { px.set(wx - 1, wy, veil(shutter)); px.set(wx - 1, wy + 1, veil(shutter)); px.set(wx + 1, wy, veil(shutter)); px.set(wx + 1, wy + 1, veil(shutter)); }
+      if (near) {
+        px.set(wx - 1, wy, veil(shutter)); px.set(wx - 1, wy + 1, veil(shutter)); px.set(wx + 1, wy, veil(shutter)); px.set(wx + 1, wy + 1, veil(shutter));
+        if (r() < 0.3) { px.set(wx - 1, wy + 2, veil(flowers)); px.set(wx, wy + 2, veil(hex("#5f7f45"))); px.set(wx + 1, wy + 2, veil(flowers)); }
+      }
     }
+  }
+  // a door on the nearest houses
+  if (near && bw > 9) {
+    const dx = x + Math.round(bw * (0.3 + r() * 0.3));
+    px.rect(dx, base - 4, 2, 3, veil([hex("#6b4a3a"), hex("#4f6a7a"), hex("#7a3e34")][Math.floor(r() * 3)]));
+    px.set(dx, base - 5, veil(quoin));
+    px.set(dx + 1, base - 5, veil(quoin));
   }
   if (r() < 0.3) {
     const cx = x + Math.round(bw * 0.7), cy = top - Math.round(rise * 0.6);
