@@ -72,8 +72,8 @@ scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), per
   releases list and its view counts, the header's new-release dot, the launcher download links, the mods list and its
   ratings, and the contributors. In the browser, `components/github-api.ts` and `mods-data.ts` read through the site
   service (`/api/github/…`, `/api/registry/index.json`, `/api/mods/ratings`), which caches and allowlists them.
-- Pages are rebuilt with each image. A mod published after the build has no page or share card until the next build;
-  the list and the launcher show it at once.
+- Pages are rebuilt with each image, and every hour (`.github/workflows/site-web.yml`). A mod published after a build
+  has no page or share card until the next one; the list and the launcher show it at once.
 
 ## Data
 
@@ -91,9 +91,11 @@ At build time the loaders read GitHub (`GITHUB_TOKEN`, a read-only token, lifts 
   `'wasm-unsafe-eval'` and `connect-src` to 127.0.0.1 and localhost (`horizon-perf open`). Astro 7's own CSP option
   (stable since 6.0) writes a `<meta>` tag, which can't set `frame-ancestors`, and hashes inline scripts the site no
   longer has, so it isn't used.
-- next.config.ts's redirects (308), its private headers for the staff pages, `/apply` and `/launcher`, and its
+- next.config.ts's redirects (308), and 308s for the 156 docs URLs sunrise-site main renamed or retired
+  (`scripts/doc-redirects.json`; the build fails if one would hide a page or lands on none); its private headers for the staff pages, `/apply` and `/launcher`, and its
   frame headers for the mod forms; no trailing slashes.
-- `/api/*`, `/staff/api/*`, `/data/*` and `/api-gaps/evidence.json` go to the site service (`SITE_SERVICE`).
+- `/api/*`, `/staff/api/*`, `/data/*` and `/api-gaps/evidence.json` go to the site service (`SITE_SERVICE`), with
+  bodies over 80 MB refused first.
 - `/perf/c/<id>` serves `perf/c.html`, which reads the id from the address; `/opengraph-image`, `/og/docs/<slug>` and
   `/mods/<id>/opengraph-image` serve the prerendered PNGs.
 
