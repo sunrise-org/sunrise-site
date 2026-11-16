@@ -1,0 +1,18 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": [".astro/types.d.ts", "src/env.d.ts", "**/*.ts", "**/*.tsx", "**/*.mts", "**/*.mjs"],
+  "exclude": ["node_modules", "dist", "lib/perf/generated/horizon_perf.js"]
+}

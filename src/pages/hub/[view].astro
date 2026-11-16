@@ -1,0 +1,15 @@
+---
+import Page from "@/src/layouts/Page.astro";
+import * as route from "@/routes/hub-view";
+import { routeElement, routeMetadata, routeParams } from "@/lib/route";
+import { renderPage } from "@/lib/render";
+
+export async function getStaticPaths() {
+  return (await routeParams(route)).map((p) => ({ params: { view: p.view } }));
+}
+const params = { view: Astro.params.view! };
+const metadata = await routeMetadata(route, params);
+const body = await renderPage(routeElement(route, params), Astro.url.pathname, "en");
+---
+
+<Page locale="en" metadata={metadata} body={body} />

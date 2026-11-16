@@ -1,0 +1,11 @@
+---
+import { createElement } from "react";
+import Page from "@/src/layouts/Page.astro";
+import NotFound from "@/routes/not-found";
+import { renderPage } from "@/lib/render";
+
+// Caddy serves this file for every address with no page, with status 404.
+const body = await renderPage(createElement(NotFound), "/404");
+---
+
+<Page locale="en" metadata={{ robots: { index: false } }} body={body} />

@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { caddyfile, contentSecurityPolicy, inlineScriptHashes, REDIRECTS, SERVICE_PATHS } from "./caddyfile.mjs";
+
+test("only inline scripts a browser runs are hashed", () => {
+  const html = `<script src="/a.js"></script><script type="application/ld+json">{"a":1}</script><script>run()</script><script type="module">go()</script>`;
+  assert.equal(inlineScriptHashes(html).length, 2);
+});
+
+test("scripts never get 'unsafe-inline'; only the perf viewer may compile wasm and reach the local capture server", () => {
+  const site = contentSecurityPolicy([]);
+  const perf = contentSecurityPolicy(["'sha256-x'"], { perf: true });
+  assert.match(site, /script-src 'self'(;|$)/);
+  assert.doesNotMatch(site, /script-src[^;]*unsafe/);
+  assert.doesNotMatch(site, /wasm-unsafe-eval|127\.0\.0\.1/);
+  assert.match(perf, /script-src 'self' 'wasm-unsafe-eval' 'sha256-x'/);
+  assert.match(perf, /connect-src 'self' http:\/\/127\.0\.0\.1:\* http:\/\/localhost:\*/);
+  for (const policy of [site, perf]) {
+    assert.match(policy, /frame-ancestors 'none'/);
+    assert.match(policy, /img-src 'self' data: blob: https:\/\/cdn\.playsunrise\.net/);
+    assert.match(policy, /font-src 'self'/);
+  }
+});
+
+test("the Caddyfile keeps Next.js's redirects as 308s and hands the server routes to the site service", () => {
+  const file = caddyfile({ service: "site-api:8080" });
+  for (const [from, to] of REDIRECTS) assert.ok(file.includes(`redir ${from} ${to}{query} 308`), from);
+  assert.ok(file.includes(`@service path ${SERVICE_PATHS.join(" ")}`));
+  assert.ok(file.includes("reverse_proxy site-api:8080"));
+  assert.ok(file.includes("rewrite @shared /perf/c.html"));
+  assert.ok(file.includes("try_files {path}.html {path}"));
+  assert.ok(file.includes('respond "ok" 200'));
+});

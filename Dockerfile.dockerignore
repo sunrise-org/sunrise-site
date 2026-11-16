@@ -1,0 +1,7 @@
+*
+!frontend/site/
+frontend/site/node_modules
+frontend/site/dist
+frontend/site/.astro
+frontend/site/Caddyfile
+frontend/site/screens

@@ -1,0 +1,123 @@
+# playsunrise.net
+
+Sunrise's public site: [Astro](https://astro.build) prerenders every page to static files, React islands refresh the
+live parts in the browser, and Caddy serves the files. Every route the old Next.js server answered (Kira's feeds,
+`/api/revalidate`, perf captures, release views, the registry and staff passthroughs) is the Rust `site` service in
+[`services/site`](../../services/site/README.md). The site was designed and built by Anthony S of
+[DezerX](https://dezerx.com) for Horizon and carried on by Sunrise; this is the same site, on a different stack.
+
+Until umceko runs the cutover below, playsunrise.net keeps deploying from `sunrise-org/sunrise-site`.
+
+## Working on it
+
+Node 24 or newer.
+
+```sh
+npm ci
+GITHUB_TOKEN=$(gh auth token) npm run build   # dist/ and the Caddyfile; the token only lifts GitHub's rate limit
+npm run dev                                    # http://localhost:4321, without the site service's routes
+npm run lint && npm run typecheck && npm test
+```
+
+To see the built site as production serves it, run Caddy on `dist/` with the generated Caddyfile and the site service
+beside it (`services/site/README.md` has the service's own command):
+
+```sh
+docker run --rm --network host -v "$PWD/dist:/srv/site:ro" -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
+  -e SITE_SERVICE=127.0.0.1:8080 caddy:2.11.9-alpine
+```
+
+Then, against that address:
+
+```sh
+node scripts/axe.mjs http://127.0.0.1:8080                      # axe, script errors, CSP refusals, unhydrated islands, other hosts
+node scripts/screens.mjs http://127.0.0.1:8080 screens astro     # the main pages, desktop and phone
+node scripts/compare-heads.mjs http://127.0.0.1:8080 https://playsunrise.net   # link-preview tags against another deployment
+```
+
+## Layout
+
+```
+src/pages/          Astro routes: one small file per page, which renders a module from routes/
+src/layouts/        Document.astro (<html>, <head> from the page's metadata), Page.astro and PerfPage.astro (their client script)
+src/content.config.ts   the docs collection: content/docs/**/*.md as written
+routes/             the Next.js pages as they were (metadata, generateStaticParams, the page component), and routes/files/ (sitemap, robots, manifest, llms.txt)
+components/         every section, page part and data loader, as on the Next.js site
+perf/               the perf viewer (/perf and /perf/c/<id>)
+lib/                helpers: head.ts (metadata to <head> tags in Next.js's order), render.ts, live.ts, cache.ts, navigation.ts
+islands/            how client components become islands (below)
+content/docs/       the player docs and the modding book copy, with nav.json
+messages/           the site's text, en and es
+styles/             globals.css (Tailwind 4), docs.css, launcher.css
+public/             images, icons, the perf reader's wasm and fonts
+scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), perf-assets.mjs, the docs sync
+```
+
+## How a page is made
+
+- Each `src/pages/*.astro` file calls its `routes/` module for the page's metadata and component, and `lib/render.ts`
+  prerenders the component with React's `prerender` (every Suspense boundary inline, so no inline scripts) inside the
+  header and footer. `lib/head.ts` writes the `<head>` tags in the order Next.js wrote them, so link previews read the
+  same tags; `scripts/compare-heads.mjs` checks that against a deployment.
+- **Client components keep their `"use client"` line.** During the server render, `islands/vite-plugin.mjs` wraps each
+  of their component exports (`islands/server.tsx`): one used outside another client component is prerendered as a
+  root of its own inside `<sunrise-island>`, with its props as JSON. Server-rendered children travel as
+  `<sunrise-slot>` HTML. `islands/client.tsx`, the page's one external script, hydrates each island with the same
+  props and `useId` prefix. The perf viewer's islands load only on its pages (`PerfPage.astro`), with its CSS.
+  The perf viewer, the staff dashboards, the launcher and the mod forms are such islands (Astro's own `client:*`
+  directives would leave inline scripts, which the CSP refuses).
+- Props must be JSON (Dates are fine); a function or a Map passed from a server component to a client component fails
+  the build with the prop's name.
+- **Live data.** `lib/live.ts`'s `useLive` renders the prerendered value, then what the site service has now: the
+  releases list and its view counts, the header's new-release dot, the launcher download links, the mods list and its
+  ratings, and the contributors. In the browser, `components/github-api.ts` and `mods-data.ts` read through the site
+  service (`/api/github/…`, `/api/registry/index.json`, `/api/mods/ratings`), which caches and allowlists them.
+- Pages are rebuilt with each image. A mod published after the build has no page or share card until the next build;
+  the list and the launcher show it at once.
+
+## Data
+
+At build time the loaders read GitHub (`GITHUB_TOKEN`, a read-only token, lifts the limit), the mod registry's index
+(`MODS_INDEX_URL` points a build elsewhere) and the game's branch (`GAME_REPO`, `GAME_REF`; README parity numbers,
+`docs/api/*.md`). `lib/cache.ts` reads each once per build. A source that fails shows its page's fallback, as before.
+
+## Caddy
+
+`scripts/caddyfile.mjs` writes the Caddyfile from `dist/` at build time:
+
+- **CSP:** hash-based. Pages carry no inline script (the build checks every HTML file and hashes any it finds), so
+  `script-src` is `'self'`; `style-src` keeps `'unsafe-inline'` for React's style attributes. Images may come from
+  `cdn.playsunrise.net`, the only other host a page loads; avatars come through `/api/image`. The perf pages add
+  `'wasm-unsafe-eval'` and `connect-src` to 127.0.0.1 and localhost (`horizon-perf open`). Astro 7's own CSP option
+  (stable since 6.0) writes a `<meta>` tag, which can't set `frame-ancestors`, and hashes inline scripts the site no
+  longer has, so it isn't used.
+- next.config.ts's redirects (308), its private headers for the staff pages, `/apply` and `/launcher`, and its
+  frame headers for the mod forms; no trailing slashes.
+- `/api/*`, `/staff/api/*`, `/data/*` and `/api-gaps/evidence.json` go to the site service (`SITE_SERVICE`).
+- `/perf/c/<id>` serves `perf/c.html`, which reads the id from the address; `/opengraph-image`, `/og/docs/<slug>` and
+  `/mods/<id>/opengraph-image` serve the prerendered PNGs.
+
+## Rules the site keeps
+
+- The disclaimer, "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.", is
+  under the headline, in the phone menu, the footer and the 404 page.
+- No Minecraft logo or wordmark; "Minecraft" appears only descriptively. No game files are offered or linked.
+- Parity is worded as what the harnesses compare, never as a percentage.
+- No cookies, analytics, trackers, third-party fonts or scripts: the fonts are bundled (`@fontsource-variable`), Astro's
+  telemetry is off in every script, and pages load nothing from another host but the CDN's images.
+- Motion stops under `prefers-reduced-motion`; nothing hijacks the scroll.
+- The site has one (dark) colour scheme; `scripts/axe.mjs` runs with the browser set to dark and to light.
+
+## Text and translations
+
+The header's, footer's and translated pages' text lives in `messages/<lang>.json` (`en.json` is the reference; `es.json`
+must have every key, `tsc` checks it), read through `components/i18n.ts`. Spanish pages are `src/pages/es/*.astro`
+rendering the same component with `locale="es"`; a page joins a language through `TRANSLATED_PATHS`
+(`components/i18n-text.ts`), which drives the header, the footer's language links, hreflang and the sitemap.
+Machine translations start unreviewed: `npm run i18n:unreviewed -- es` lists them.
+
+## Licences
+
+The site's code is under [PolyForm Shield 1.0.0](../LICENSE), and the code that came from Horizon's site keeps Horizon's
+MIT licence ([LICENSES/MIT-Horizon.txt](../LICENSES/MIT-Horizon.txt)); see [LICENSING.md](../LICENSING.md). Every asset is
+listed in [LEGAL.md](../LEGAL.md).
