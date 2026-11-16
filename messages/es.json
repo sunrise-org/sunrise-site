@@ -159,7 +159,7 @@
       "title": "Hecho por {n} personas.",
       "claude": "…y<claude/>Claude también",
       "titleFallback": "Hecho por sus colaboradores.",
-      "lead": "Colaboradores de {repo}, incluido el trabajo anterior al fork. Los recuentos suman ambos repositorios y pueden incluir historial compartido. Más commits primero.",
+      "lead": "Todos los que tienen commits en {repo}, contando el trabajo de antes del fork. Primero los que más.",
       "all": "Todos los colaboradores en GitHub",
       "oneCommit": "1 commit",
       "commits": "{n} commits",
@@ -448,7 +448,7 @@
       },
       {
         "q": "¿Cómo informo de un fallo o colaboro?",
-        "a": "Abre una incidencia en <issues>{repo}</issues>: cuenta qué hiciste, qué esperabas y qué ocurrió, y adjunta el registro del juego si lo tienes. Para el trabajo de la API de mods, el <board>tablero del proyecto</board> sigue las brechas abiertas."
+        "a": "Abre una incidencia en <issues>{repo}</issues>: cuenta qué hiciste, qué esperabas y qué ocurrió, y adjunta el registro del juego si lo tienes. Para el trabajo de la API de mods, <board>las incidencias de Sunrise</board> siguen las brechas abiertas."
       },
       {
         "q": "¿Qué datos guarda este sitio?",

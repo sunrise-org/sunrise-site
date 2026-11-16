@@ -5,7 +5,7 @@ Send data between your mod's server half and its client half: a message to a pla
 Every recipe here needs the Rust part of a mod: start with `cargo horizon-mod new my_mod --template native`, or add code to a mod you have ([Add code to your mod](/docs/mod-code)).
 
 > [!NOTE] Checked against the mod API at `de8b4e2`
-> Checked against the mod API at [arismoko/horizon `de8b4e2`](https://github.com/arismoko/horizon/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust examples below were compile-checked against horizon-mod-api, with the final command methods added to the mana example's `Hooks` implementation. They were not tried in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust examples below were compile-checked against horizon-mod-api, with the final command methods added to the mana example's `Hooks` implementation. They were not tried in game.
 
 ## Before you start: one mod, two sides
 

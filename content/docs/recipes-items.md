@@ -271,4 +271,4 @@ Use `Text::translate("tooltip.my_mod.wand", vec![])` and a line in `en_us.json` 
 - More gaps: [Development: items](/development#items).
 
 > [!NOTE]
-> Checked against the mod API at [arismoko/horizon `de8b4e2`](https://github.com/arismoko/horizon/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The wand and its tooltip method were compile-checked together against `horizon-mod-api`. These recipes were not tried in the game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The wand and its tooltip method were compile-checked together against `horizon-mod-api`. These recipes were not tried in the game.

@@ -12,16 +12,16 @@ export const curated: Curated = {
   "docs": "NeoForge 26.1 docs and 26.3 release notes",
   "hub": [
     {
-      "text": "Horizon repository",
-      "href": "https://github.com/arismoko/horizon"
+      "text": "Sunrise repository",
+      "href": "https://github.com/sunrise-org/sunrise"
     },
     {
       "text": "Modding book",
-      "href": "https://arismoko.github.io/horizon/"
+      "href": "/docs/modding"
     },
     {
       "text": "Up for grabs",
-      "href": "https://github.com/users/arismoko/projects/1/views/2"
+      "href": "https://github.com/sunrise-org/sunrise/issues"
     },
     {
       "text": "Project tracker",
@@ -49,7 +49,7 @@ export const curated: Curated = {
       "Open issues with a public design or implementation outline, no public claim and no linked PR in the ",
       {
         "text": "Up for grabs board snapshot",
-        "href": "https://github.com/users/arismoko/projects/1/views/2"
+        "href": "https://github.com/sunrise-org/sunrise/issues"
       },
       "."
     ],

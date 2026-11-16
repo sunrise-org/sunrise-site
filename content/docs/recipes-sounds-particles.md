@@ -3,7 +3,7 @@
 Add your own sounds, play them for everyone or for one player, and spawn particles: vanilla's or your own. Sound and texture files go in `assets/`, the code in `src/lib.rs`, all in the same `.hmod` with one `horizon-mod.toml`.
 
 > [!NOTE] Checked against `de8b4e2`
-> Checked against the mod API at [arismoko/horizon `de8b4e2`](https://github.com/arismoko/horizon/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The block sound and particle examples and the client sound and particle fragments were compiled together against `horizon-mod-api`, with one mod registration impl.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The block sound and particle examples and the client sound and particle fragments were compiled together against `horizon-mod-api`, with one mod registration impl.
 
 ## Who hears it: server or client
 

@@ -5,7 +5,7 @@ Copy-paste world generation: an ore, taking a vanilla feature out, changing a bi
 World generation uses **vanilla 26.3's worldgen files** and **NeoForge's biome modifier files**, inside your mod's folder and its one `.hmod`, with one `horizon-mod.toml`. A dimension of your own takes a few lines of Rust in the same mod.
 
 > [!NOTE] Source check
-> Checked against the mod API at [arismoko/horizon `de8b4e2`](https://github.com/arismoko/horizon/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The dimension registration Rust snippet was compile-checked against `horizon-mod-api`; the JSON examples were checked against the source, not run in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The dimension registration Rust snippet was compile-checked against `horizon-mod-api`; the JSON examples were checked against the source, not run in game.
 
 ## How worldgen files work
 

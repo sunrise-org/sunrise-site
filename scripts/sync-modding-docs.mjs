@@ -82,6 +82,8 @@ const GAME = "https://github.com/sunrise-org/sunrise";
 const EVERYWHERE = [
   [/--git https:\/\/github\.com\/arismoko\/horizon cargo-horizon-mod/g, `--git ${GAME} cargo-horizon-mod`],
   [/https:\/\/github\.com\/arismoko\/horizon\/releases\/download\/sdk-/g, `${GAME}/releases/download/sdk-`],
+  [/https:\/\/github\.com\/arismoko\/horizon\/blob\/main\/docs\//g, `${GAME}/blob/main/docs/`],
+  [/\(https:\/\/github\.com\/arismoko\/horizon\)/g, `(${GAME})`],
   [/at your `horizon` commit on \[GitHub\]\(https:\/\/github\.com\/arismoko\/horizon\)/g, `at your \`horizon\` commit on [GitHub](${GAME})`],
 ];
 

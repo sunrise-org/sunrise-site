@@ -181,4 +181,4 @@ If the commands you register depend on a setting that changes, call `host.comman
 - Gaps: [Development: commands](/development#commands).
 
 > [!NOTE]
-> Checked against the mod API at [arismoko/horizon `de8b4e2`](https://github.com/arismoko/horizon/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The hello, healing and mob-spawning Rust snippets were compile-checked against `horizon-mod-api`; they were not tested in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The hello, healing and mob-spawning Rust snippets were compile-checked against `horizon-mod-api`; they were not tested in game.

@@ -5,7 +5,7 @@ A mob of your own, what it drops, where it spawns, and how to spawn one from cod
 > [!NOTE] Start with a vanilla mob
 > A content-defined mob is a **copy of a vanilla mob** under its own id, with its own stats, sounds and drops. Code can add goals or register a renderer for its own model and texture; a Java-style class of your own is not there yet.
 >
-> Checked against the mod API at [arismoko/horizon `de8b4e2`](https://github.com/arismoko/horizon/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust registration, entity Part and spawn examples were compile-checked against `horizon-mod-api`; they were not run in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust registration, entity Part and spawn examples were compile-checked against `horizon-mod-api`; they were not run in game.
 
 ## A mob of your own
 

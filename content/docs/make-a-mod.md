@@ -128,4 +128,4 @@ Run them inside your mod's folder.
 - `cargo horizon-mod update` repins a native mod to the current Nightly build. Use `--horizon <build>` to select a build.
 
 > [!NOTE] Which build these guides follow
-> These guides were checked against the mod API at [arismoko/horizon `de8b4e2`](https://github.com/arismoko/horizon/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The templates and commands on these pages were compared with that source but not run; the Rust greeting in [Add code to your mod](/docs/mod-code) was compile-checked against `horizon-mod-api`.
+> These guides were checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The templates and commands on these pages were compared with that source but not run; the Rust greeting in [Add code to your mod](/docs/mod-code) was compile-checked against `horizon-mod-api`.

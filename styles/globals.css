@@ -1033,7 +1033,17 @@ select optgroup {
   @keyframes meadow-wind { 0%,100% { transform: skewX(-.65deg) translateX(-.2%); } 50% { transform: skewX(.65deg) translateX(.2%); } }
 }
 .dawn-shade {
-  background: linear-gradient(180deg, #241d2273, #241d2299 50%, #1e1c2047);
+  /* A darker band behind the reading column keeps text readable; the sun and the cats stay bright at the edges. */
+  background:
+    linear-gradient(90deg, transparent 3%, #1e181c8c 20%, #1e181c8c 80%, transparent 97%),
+    linear-gradient(180deg, #241d2273, #241d2299 50%, #1e1c2047);
+}
+@media (max-width: 48rem) {
+  .dawn-shade {
+    background:
+      linear-gradient(180deg, #1e181c40 0%, #1e181c8c 32%, #1e181c8c 80%, transparent 96%),
+      linear-gradient(180deg, #241d2273, #241d2299 50%, #1e1c2047);
+  }
 }
 
 /* Scenes fade into the page instead of ending on a hard edge. */
@@ -1393,8 +1403,9 @@ select optgroup {
 .docs-nav-panel { view-transition-name: docs-sidebar; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: page-leave 100ms ease-out both; }
-  ::view-transition-new(root) { animation: page-arrive 180ms ease-out both; }
+  /* The old page stays put under the new one, so nothing dark ever shows between them. */
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { animation: page-arrive 220ms ease-out both; }
   ::view-transition-old(docs-article) { animation: page-leave 100ms ease-out both; }
   ::view-transition-new(docs-article) { animation: docs-arrive 200ms ease-out both; }
   ::view-transition-group(site-header), ::view-transition-group(docs-sidebar) { animation-duration: 0s; }

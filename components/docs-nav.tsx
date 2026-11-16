@@ -198,7 +198,7 @@ function DocsNavView({ groups, index, pathname }: DocsNavProps & { pathname: str
                 {group.book && !shown[i - 1]?.book && (
                   <div className="docs-book-divider">
                     <p className="docs-book-title">Reference book</p>
-                    <p className="docs-part-blurb">Ari&rsquo;s complete mod API book, copied from arismoko/horizon.</p>
+                    <p className="docs-part-blurb">Ari&rsquo;s complete mod API book.</p>
                   </div>
                 )}
                 <NavGroup group={group} pathname={pathname} />

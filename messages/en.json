@@ -159,7 +159,7 @@
       "title": "Built by {n} people.",
       "claude": "…and<claude/>Claude too",
       "titleFallback": "Built by its contributors.",
-      "lead": "Contributors to {repo}, including work from before the fork. Counts are summed across both repositories and can include shared history. Most commits first.",
+      "lead": "Everyone with commits in {repo}, counting the work from before the fork. Most commits first.",
       "all": "All contributors on GitHub",
       "oneCommit": "1 commit",
       "commits": "{n} commits",
@@ -448,7 +448,7 @@
       },
       {
         "q": "How do I report a bug or contribute?",
-        "a": "Open an issue on <issues>{repo}</issues>: say what you did, what you expected and what happened, and attach the game's log if you have it. For the mod API work, the <board>project board</board> tracks the open gaps."
+        "a": "Open an issue on <issues>{repo}</issues>: say what you did, what you expected and what happened, and attach the game's log if you have it. For the mod API work, <board>Sunrise's issues</board> track the open gaps."
       },
       {
         "q": "What data does this site keep?",

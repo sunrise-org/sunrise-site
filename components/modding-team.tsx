@@ -1,7 +1,7 @@
+import { GAME_URL } from "@/components/game-repo";
 import Image from "@/components/image";
 import Link from "@/components/link";
 import { ExternalLinkIcon, GitHubIcon } from "@/components/icons";
-import { MOD_API_REPO_URL } from "@/components/links";
 import { avatarUrl, memberOf, profileUrl } from "@/components/team";
 
 // Who builds the mod API. Names come from the shared roster (components/team.ts), so a rename happens in one place.
@@ -50,8 +50,8 @@ export function ModdingTeamPage() {
 
       <p className="mt-12 text-[15px] leading-relaxed text-muted">
         With every modding contributor to{" "}
-        <a href={`${MOD_API_REPO_URL}/graphs/contributors`} target="_blank" rel="noreferrer" className="sun-link inline-flex items-center gap-1 text-accent-ink">
-          arismoko/horizon
+        <a href={`${GAME_URL}/graphs/contributors`} target="_blank" rel="noreferrer" className="sun-link inline-flex items-center gap-1 text-accent-ink">
+          sunrise-org/sunrise
           <ExternalLinkIcon className="size-3.5" />
           <span className="sr-only"> (opens in a new tab)</span>
         </a>

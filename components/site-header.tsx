@@ -143,7 +143,7 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
                 <>
                   <span
                     aria-hidden
-                    className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-lavender px-1 text-[10px] leading-none font-semibold text-foreground tabular-nums shadow-[0_0_10px_rgba(242,166,94,0.7)]"
+                    className="-ml-0.5 inline-flex h-4 min-w-4 -translate-y-2 items-center justify-center self-start rounded-full bg-lavender px-1 text-[10px] leading-none font-semibold text-foreground tabular-nums shadow-[0_0_10px_rgba(242,166,94,0.7)]"
                   >
                     {unseen > 9 ? "9+" : unseen}
                   </span>

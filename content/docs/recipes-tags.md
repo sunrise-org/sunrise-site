@@ -5,7 +5,7 @@ Copy-paste tags: put your blocks and items in vanilla's tags, make tags of your 
 A **tag** is a named list of blocks, items, fluids or biomes. Vanilla uses them everywhere: which pickaxe mines what, what counts as a log, which biomes a village spawns in. Tags are **vanilla 26.3 data pack files**, inside your mod's folder and its one `.hmod`.
 
 > [!NOTE] Checked against `de8b4e2`
-> Checked against the mod API at [arismoko/horizon `de8b4e2`](https://github.com/arismoko/horizon/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. Rust snippets were compile-checked against `horizon-mod-api`; they were not tried in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. Rust snippets were compile-checked against `horizon-mod-api`; they were not tried in game.
 
 ## Where tag files go
 

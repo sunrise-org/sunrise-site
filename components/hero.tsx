@@ -28,8 +28,8 @@ export async function Hero({ locale }: { locale: Locale }) {
       <div aria-hidden className="h-18 shrink-0" />
 
       <div className="pointer-events-none relative z-10 mx-auto w-full max-w-7xl flex-1 px-6 pt-14 pb-10 sm:pt-24 lg:px-12">
-        <div className="@container pointer-events-auto max-w-[27rem]">
-          <p className="rise flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm font-medium text-muted" style={delay(0)}>
+        <div className="@container pointer-events-auto relative isolate max-w-[27rem] text-center before:absolute before:-inset-x-16 before:-inset-y-12 before:-z-10 before:bg-[radial-gradient(closest-side,#1e181cc4,#1e181c8c_55%,transparent)]">
+          <p className="rise flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-sm font-medium text-muted" style={delay(0)}>
             <span className="inline-flex items-center gap-2">
               <Image src="https://cdn.playsunrise.net/site/minecraft.webp" alt="" width={64} height={71} className="h-[18px] w-auto" />
               Minecraft: Java Edition 26.3
@@ -63,11 +63,11 @@ export async function Hero({ locale }: { locale: Locale }) {
             <span className="text-accent block pb-1">{t.titleAccent}</span>
           </h1>
 
-          <p className="rise mt-6 max-w-xl text-lg leading-relaxed text-muted" style={delay(160)}>
+          <p className="rise mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted" style={delay(160)}>
             {t.lead}
           </p>
 
-          <div className="rise mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style={delay(240)}>
+          <div className="rise mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center" style={delay(240)}>
             <LauncherLink
               build={launcher}
               className="sun-button soft-press inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-brand px-5 text-[15px] font-medium text-white hover:bg-brand-hover"
@@ -86,7 +86,7 @@ export async function Hero({ locale }: { locale: Locale }) {
 
           <p className="rise mt-5 text-sm font-medium leading-relaxed text-accent-ink" style={delay(280)}>{t.promise}</p>
 
-          <div className="rise mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-muted" style={delay(300)}>
+          <div className="rise mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm text-muted" style={delay(300)}>
             <span className="flex items-center gap-4">
               <LauncherLink build={launcher} os="windows" className="inline-flex items-center gap-2 text-muted transition-colors hover:text-foreground">
                 <WindowsIcon className="size-3.5" />
@@ -101,6 +101,7 @@ export async function Hero({ locale }: { locale: Locale }) {
                 Linux
               </LauncherLink>
             </span>
+            {(launcher || downloads !== null) && (
             <span className="basis-full whitespace-nowrap sm:basis-auto">
               <Dot className="mr-2 hidden sm:inline" />
               <LauncherMeta build={launcher} label={t.launcher} dot={<Dot />} />
@@ -115,8 +116,9 @@ export async function Hero({ locale }: { locale: Locale }) {
                 </>
               )}
             </span>
+            )}
           </div>
-          <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted">{footer.disclaimer}</p>
+          <p className="mx-auto mt-4 max-w-sm text-xs leading-relaxed text-muted">{footer.disclaimer}</p>
         </div>
       </div>
       <div aria-hidden className="h-[min(90vw,26rem)] shrink-0 min-[56.001rem]:hidden" />

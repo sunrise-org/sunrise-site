@@ -5,7 +5,7 @@ Copy-paste drops: a block that drops itself, an ore with Fortune and Silk Touch,
 Loot tables are **vanilla 26.3 data pack files** in `data/my_mod/loot_table/`, inside your mod's folder and its one `.hmod`. The path gives the table's id: `data/my_mod/loot_table/blocks/ruby_block.json` is `my_mod:blocks/ruby_block`.
 
 > [!NOTE] Checked against `de8b4e2`
-> Checked against the mod API at [arismoko/horizon `de8b4e2`](https://github.com/arismoko/horizon/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The three Rust examples below were compile-checked together against `horizon-mod-api`; they were not tried in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The three Rust examples below were compile-checked together against `horizon-mod-api`; they were not tried in game.
 
 ## How loot files work
 

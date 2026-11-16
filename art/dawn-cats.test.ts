@@ -14,3 +14,8 @@ test("the watching cats stay in a tiny transparent canvas and move between idle 
   }
   assert.ok(moved);
 });
+
+test("the watching cats' tails keep moving within a few seconds", () => {
+  const render = dawnCats(), first = render(0).data.slice();
+  assert.ok(render(1500).data.some((value, i) => value !== first[i]));
+});

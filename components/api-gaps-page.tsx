@@ -199,7 +199,7 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
           {" · "}
           {sync.commit ? (
             <>
-              arismoko/horizon main <Ext href={commitUrl(sync.commit)}>{shortCommit(sync.commit)}</Ext>, synced <Synced iso={sync.syncedAt} />
+              mod API main <Ext href={commitUrl(sync.commit)}>{shortCommit(sync.commit)}</Ext>, synced <Synced iso={sync.syncedAt} />
               {stale ? " (GitHub could not be reached just now)" : sync.refsFresh ? "" : " (issue and pull request states are as reviewed: GitHub would not list them just now)"}
             </>
           ) : (
@@ -210,14 +210,14 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
         </p>
 
         <aside className="mt-8 flex flex-col gap-4 rounded-2xl border border-[#fbe2c4]/30 bg-[#fbe2c4]/[0.08] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <p className="text-lg font-medium text-white">Want to help? Pick something from the project board and open a PR.</p>
+          <p className="text-lg font-medium text-white">Want to help? Pick an open issue and send a pull request.</p>
           <a
             href={BOARD_URL}
             target="_blank"
             rel="noreferrer"
             className="inline-flex shrink-0 items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#241d20] transition-colors hover:bg-[#fff0e2]"
           >
-            Open the project board<span className="sr-only"> (opens in a new tab)</span>
+            Open Sunrise's issues<span className="sr-only"> (opens in a new tab)</span>
           </a>
         </aside>
 

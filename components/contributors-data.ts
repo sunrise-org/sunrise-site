@@ -1,11 +1,11 @@
 import { githubFetch } from "@/components/github-api";
-import { MOD_API_REPO } from "@/components/links";
+import { GAME_REPO } from "@/components/game-repo";
 import { cached } from "@/lib/cache";
 import { mergeContributors, type GitHubContributor, type Contributor } from "./contributors-logic.ts";
 export type { Contributor } from "./contributors-logic.ts";
 
-// Include Horizon's inherited history alongside new contributions to Ari's fork.
-export const REPOS = [MOD_API_REPO, "horizon-rust/horizon"] as const;
+// Sunrise's repository holds the whole history, Horizon's and Ari's mod API work included, so it alone counts everyone.
+export const REPOS = [GAME_REPO] as const;
 
 async function getContributorsUncached(): Promise<Contributor[] | null> {
   try {

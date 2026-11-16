@@ -5,7 +5,7 @@ Copy-paste blocks, from a plain cube to one that answers a right click. Replace 
 Block declarations here are files in `data/my_mod/horizon/block/`. Each **copies a vanilla block** (its `template`) and changes what differs. Your `horizon-mod.toml` needs `capabilities = ["registries"]` and `side = "both"` for content shared by the server and its clients.
 
 > [!NOTE]
-> Checked against the mod API at [arismoko/horizon `de8b4e2`](https://github.com/arismoko/horizon/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The bell's Rust example was compile-checked against `horizon-mod-api`; these recipes were not run in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The bell's Rust example was compile-checked against `horizon-mod-api`; these recipes were not run in game.
 
 ## A plain block
 

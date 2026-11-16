@@ -52,7 +52,7 @@ export function DocView({ doc, prev, next, children }: { doc: Doc; prev: Doc | n
           <p className="mt-5 flex flex-wrap items-center gap-2 text-[13px] text-muted">
             <a href={doc.sourceUrl} target="_blank" rel="noreferrer" className="docs-source soft-press inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 hover:text-foreground">
               <GitHubIcon className="size-3.5" />
-              From the modding book of arismoko/horizon
+              From Sunrise's modding book
               <code className="font-mono text-[12px] text-accent-ink">{doc.sourceUrl.match(/blob\/([0-9a-f]{7})/)?.[1]}</code>
               <ExternalLinkIcon className="size-3" />
             </a>
@@ -102,7 +102,7 @@ export function DocView({ doc, prev, next, children }: { doc: Doc; prev: Doc | n
             </>
           )}
           Spotted something wrong?{" "}
-          <a href={`${doc.sourceUrl?.includes("arismoko/horizon") ? "https://github.com/arismoko/horizon" : GAME_URL}/issues`} className="text-muted underline underline-offset-4 hover:text-foreground">
+          <a href={`${GAME_URL}/issues`} className="text-muted underline underline-offset-4 hover:text-foreground">
             Open an issue
           </a>{" "}
           {DISCORD_URL && (
