@@ -5,7 +5,7 @@ import { cached } from "@/lib/cache";
 
 // In the browser both come through the site service, which caches them; MODS_INDEX_URL points a build at another index.
 const browser = typeof window !== "undefined";
-const INDEX_URL = browser ? "/api/registry/index.json" : process.env.MODS_INDEX_URL?.trim() || "https://sunrise-org.github.io/horizon-mods/index.json";
+const INDEX_URL = browser ? "/api/registry/index.json" : process.env.MODS_INDEX_URL?.trim() || "https://sunrise-org.github.io/sunrise-mods/index.json";
 function ratingsUrl() {
   if (browser) return "/api/mods/ratings";
   const upstream = process.env.REGISTRY_UPSTREAM;
@@ -74,7 +74,7 @@ export type Submission = { number: number; title: string; state: string; merged:
  */
 async function getSubmissionsUncached(login: string): Promise<Submission[] | null> {
   const marker = `<!-- submitted-by: ${login.toLowerCase()} -->`;
-  const query = `repo:sunrise-org/horizon-mods is:pr in:body "submitted-by: ${login}"`;
+  const query = `repo:sunrise-org/sunrise-mods is:pr in:body "submitted-by: ${login}"`;
   try {
     const res = await githubFetch(`/search/issues?q=${encodeURIComponent(query)}&sort=created&order=desc&per_page=50`);
     if (!res.ok) throw new Error(`GitHub responded ${res.status} ${res.statusText}`);
@@ -100,7 +100,7 @@ export const getSubmissions = cached("getSubmissions", getSubmissionsUncached);
 
 async function getModPolicyUncached(): Promise<string | null> {
   try {
-    const res = await fetch(await rawMainUrl("sunrise-org/horizon-mods", "MOD-POLICY.md"), { signal: AbortSignal.timeout(15_000) });
+    const res = await fetch(await rawMainUrl("sunrise-org/sunrise-mods", "MOD-POLICY.md"), { signal: AbortSignal.timeout(15_000) });
     if (!res.ok) throw new Error(`GitHub responded ${res.status} ${res.statusText}`);
     const text = await res.text();
     return text;
