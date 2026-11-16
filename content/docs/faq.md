@@ -8,7 +8,7 @@ Yes. Sunrise contains no Minecraft code, assets or data. It builds its game file
 
 ## Is Sunrise official?
 
-No. It is not an official Minecraft product, and it is not approved by or associated with Mojang or Microsoft. It is open source, under the MIT licence.
+No. It is not an official Minecraft product, and it is not approved by or associated with Mojang or Microsoft. It is open source, under the PolyForm Shield 1.0.0 licence.
 
 ## Is Sunrise the same as Minecraft Rust Edition?
 

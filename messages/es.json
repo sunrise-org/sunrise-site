@@ -29,7 +29,7 @@
     "whoTitle": "Quién lo hace",
     "who": "Sunrise lo hace su equipo: <members>Sunrise</members>, con <team>todas las personas que contribuyen</team>. Parte de <horizon>Horizon</horizon>, fundado por Ludovic Marie, y de los contribuidores de horizon-rust. Este sitio lo hacen <umut>Umut</umut> y <xmilon>Xmilon</xmilon>, lo aloja <umut>Umut</umut> y parte del sitio de Horizon, de <anthony>Anthony S</anthony>. Escríbenos en <github>GitHub</github>. Sunrise no contiene código, recursos ni datos de Minecraft, y este sitio no ofrece archivos del juego: necesitas tu propia copia legal de Minecraft: Java Edition. Minecraft es una marca de Mojang Synergies AB.",
     "licencesTitle": "Licencias",
-    "licences": "El código de Sunrise está bajo la <mit>licencia MIT</mit>, como el de Horizon. Las fuentes son Geist, Geist Mono y Sora, con Bricolage Grotesque en las tarjetas para compartir, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
+    "licences": "El código de Sunrise está bajo la licencia <shield>PolyForm Shield 1.0.0</shield>; el código que vino de Horizon conserva sus <mit>avisos MIT</mit>. Las fuentes son Geist, Geist Mono y Sora, con Bricolage Grotesque en las tarjetas para compartir, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
     "privacyTitle": "Privacidad",
     "privacy": "Este sitio no usa cookies para los visitantes y no tiene analíticas ni rastreadores. Abrir una versión guarda un hash con clave de tu dirección IP, y compartir una captura de rendimiento guarda el archivo que subes; las descargas vienen de GitHub, bajo la <github>declaración de privacidad de GitHub</github>. El launcher no envía nada salvo que lo permitas: <telemetry>qué puede enviar y cómo borrarlo</telemetry>.",
     "legal": {
@@ -81,7 +81,7 @@
         },
         "open": {
           "title": "Código abierto",
-          "body": "El código de Sunrise es MIT. No contiene código, recursos ni datos de Minecraft; esos pertenecen a Mojang y Microsoft bajo el EULA de Minecraft."
+          "body": "El código de Sunrise está bajo PolyForm Shield 1.0.0. No contiene código, recursos ni datos de Minecraft; esos pertenecen a Mojang y Microsoft bajo el EULA de Minecraft."
         }
       },
       "credits": {
@@ -399,7 +399,7 @@
       },
       {
         "q": "¿Es seguro y dónde está el código?",
-        "a": "El código es abierto, con licencia MIT, y público: <source>{repo}</source>, rama {ref}. El launcher y el juego se descargan de las páginas de versiones de GitHub, donde puedes ver lo que instalas. Sunrise es un proyecto joven, así que trátalo como cualquier programa que no has escrito tú y descárgalo solo desde <releases>Versiones</releases>."
+        "a": "El código es abierto, con licencia PolyForm Shield 1.0.0, y público: <source>{repo}</source>, rama {ref}. El launcher y el juego se descargan de las páginas de versiones de GitHub, donde puedes ver lo que instalas. Sunrise es un proyecto joven, así que trátalo como cualquier programa que no has escrito tú y descárgalo solo desde <releases>Versiones</releases>."
       },
       {
         "q": "¿Qué mods funcionan?",

@@ -74,7 +74,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               screenshot: SCREENSHOTS,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               isAccessibleForFree: true,
-              license: "https://opensource.org/license/mit",
+              license: { "@type": "CreativeWork", name: "PolyForm Shield 1.0.0", identifier: "PolyForm-Shield-1.0.0", url: "https://polyformproject.org/licenses/shield/1.0.0/" },
               author: AUTHOR,
               isBasedOn: {
                 "@type": "SoftwareApplication",

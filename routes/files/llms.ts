@@ -16,7 +16,7 @@ export async function llmsTxt() {
   const lines = [
     "# Sunrise",
     "",
-    "> Sunrise is Minecraft: Java Edition 26.3 rewritten from scratch in Rust, sometimes called Minecraft Rust Edition. It is free, open source under the MIT licence, and unofficial: it is not approved by or associated with Mojang or Microsoft.",
+    "> Sunrise is Minecraft: Java Edition 26.3 rewritten from scratch in Rust, sometimes called Minecraft Rust Edition. It is free, open source under the PolyForm Shield 1.0.0 licence (SPDX PolyForm-Shield-1.0.0), and unofficial: it is not approved by or associated with Mojang or Microsoft.",
     "",
     "- There is no game or launcher release yet. The Sunrise launcher, for Windows x64 and ARM64, macOS on Apple Silicon and Intel, and Linux x86-64, is coming; mod authors can already build against the mod SDK.",
     "- It contains no Minecraft code, assets or data. It builds its game files from the player's own legally obtained copy of Minecraft: Java Edition 26.3, on their computer.",
