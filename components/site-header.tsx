@@ -99,7 +99,7 @@ function SiteHeaderView({ locale, t, releaseIds: prerendered = NO_IDS, launcher 
                 <>
                   <span
                     aria-hidden
-                    className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-lavender px-1 text-[10px] leading-none font-semibold text-foreground tabular-nums shadow-[0_0_10px_rgba(255,90,168,0.7)]"
+                    className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-lavender px-1 text-[10px] leading-none font-semibold text-foreground tabular-nums shadow-[0_0_10px_rgba(242,166,94,0.7)]"
                   >
                     {unseen > 9 ? "9+" : unseen}
                   </span>

@@ -87,7 +87,7 @@ export function About({ locale }: { locale: Locale }) {
               href={CONTRIBUTORS_URL}
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-medium text-accent-ink underline decoration-accent-ink/40 underline-offset-4 transition-colors hover:text-[#ffd2e4] hover:decoration-[#ffd2e4]"
+              className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-medium text-accent-ink underline decoration-accent-ink/40 underline-offset-4 transition-colors hover:text-[#fbe2c4] hover:decoration-[#fbe2c4]"
             >
               {t.contributors}
               <ExternalLinkIcon className="size-4" />

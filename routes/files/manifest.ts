@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SITE_DESCRIPTION,
     start_url: "/",
     display: "browser",
-    background_color: "#170c19",
-    theme_color: "#170c19",
+    background_color: "#2c2427",
+    theme_color: "#2c2427",
     icons: [
       { src: "/icon.svg", type: "image/svg+xml", sizes: "any" },
       { src: "https://cdn.playsunrise.net/site/icon-192.png", type: "image/png", sizes: "192x192" },

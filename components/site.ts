@@ -91,6 +91,6 @@ export function rootMetadata(locale: Locale): Metadata {
 }
 
 export const VIEWPORT: Viewport = {
-  themeColor: "#170c19",
+  themeColor: "#2c2427",
   colorScheme: "dark",
 };

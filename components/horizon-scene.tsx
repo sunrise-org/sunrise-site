@@ -289,7 +289,7 @@ function buildScene(
   const ridges = [
     ridge(11, horizon, land * 0.3, 2, 170, 0.2, 0.25, "#4a2346", "#c87897", 1),
     ridge(23, horizon + land * 0.22, land * 0.36, 3, 130, 0.35, 0.55, "#321a34", "#83456a", 0.8),
-    ridge(37, horizon + land * 0.5, land * 0.38, 4, 100, 0.5, 1, "#170c19", "#532545", 0.6),
+    ridge(37, horizon + land * 0.5, land * 0.38, 4, 100, 0.5, 1, "#2c2427", "#532545", 0.6),
   ];
 
   const near = ridges[2];
@@ -614,7 +614,7 @@ export function HorizonScene({ className, landscape, sunX, wideSun, sun = true, 
     <div
       ref={wrapRef}
       aria-hidden
-      className={`fade-bottom group overflow-hidden bg-[linear-gradient(to_bottom,#120a16_0%,#26122a_38%,#481b3e_62%,#913254_80%,#170c19_86%)] ${className ?? ""}`}
+      className={`fade-bottom group overflow-hidden bg-[linear-gradient(to_bottom,#120a16_0%,#26122a_38%,#481b3e_62%,#913254_80%,#2c2427_86%)] ${className ?? ""}`}
     >
       <canvas
         ref={skyRef}

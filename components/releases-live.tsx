@@ -22,7 +22,7 @@ const KINDS: { kind: ReleaseKind; chip: string }[] = [
   { kind: "launcher", chip: "bg-lavender text-muted" },
   {
     kind: "nightly",
-    chip: "bg-[linear-gradient(100deg,#3a1233,#7a2350)] text-accent-ink shadow-[0_0_12px_-2px_rgba(255,90,168,0.45)] ring-1 ring-accent/25 ring-inset",
+    chip: "bg-[linear-gradient(100deg,#3a1233,#7a2350)] text-accent-ink shadow-[0_0_12px_-2px_rgba(242,166,94,0.45)] ring-1 ring-accent/25 ring-inset",
   },
 ];
 

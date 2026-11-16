@@ -83,7 +83,7 @@ export function ContributorsLive({
             href={`${MOD_API_REPO_URL}/graphs/contributors`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-medium text-accent-ink underline decoration-accent-ink/40 underline-offset-4 transition-colors hover:text-[#ffd2e4] hover:decoration-[#ffd2e4]"
+            className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-medium text-accent-ink underline decoration-accent-ink/40 underline-offset-4 transition-colors hover:text-[#fbe2c4] hover:decoration-[#fbe2c4]"
           >
             {t.all}
             <ExternalLinkIcon className="size-4" />

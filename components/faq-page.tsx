@@ -8,7 +8,7 @@ import { UPSTREAM_URL } from "@/components/links";
 import { absolute } from "@/components/site";
 import { BOARD_URL } from "@/lib/api-gaps/links";
 
-const LINK = "sun-link text-[#ffd2e4]";
+const LINK = "sun-link text-[#fbe2c4]";
 
 const plain = (text: string) => text.replace(/<\/?\w+>/g, "");
 

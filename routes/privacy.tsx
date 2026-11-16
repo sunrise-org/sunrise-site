@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
 });
 
 const LINK =
-  "text-[#ffd2e4] underline decoration-[#ffd2e4]/40 underline-offset-4 transition-colors hover:text-white";
+  "text-[#fbe2c4] underline decoration-[#fbe2c4]/40 underline-offset-4 transition-colors hover:text-white";
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
         <Part title="Performance captures">
           <p>
             Opening a{" "}
-            <code className="font-mono text-[0.9em] text-[#ffe6f0]">
+            <code className="font-mono text-[0.9em] text-[#fff0e2]">
               .hzperf
             </code>{" "}
             file on{" "}

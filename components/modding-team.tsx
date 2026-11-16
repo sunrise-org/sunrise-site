@@ -19,7 +19,7 @@ export function ModdingTeamPage() {
         The <span className="text-accent">modding team</span>
       </h1>
       <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted">
-        The people behind the typed mod API, the <code className="font-mono text-[0.9em] text-[#ffe6f0]">.hmod</code> file and the{" "}
+        The people behind the typed mod API, the <code className="font-mono text-[0.9em] text-[#fff0e2]">.hmod</code> file and the{" "}
         <Link href="/docs/make-a-mod" className="sun-link text-accent-ink">
           modding guides
         </Link>
