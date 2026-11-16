@@ -3,14 +3,14 @@
 import Link from "@/components/link";
 import { usePathname } from "@/lib/navigation";
 import { Suspense, useEffect, useState, useSyncExternalStore, useRef } from "react";
-import { GitHubIcon, MenuIcon, XIcon } from "@/components/icons";
+import { DiscordIcon, GitHubIcon, MenuIcon, XIcon } from "@/components/icons";
 import { HeaderExtras } from "@/components/header-extras";
 import { LogoLink } from "@/components/logo-link";
 import type { LauncherBuild } from "@/components/github-releases";
 import type { Messages } from "@/components/i18n";
 import { format, localePath, type Locale } from "@/components/i18n-text";
 import { LauncherLink } from "@/components/launcher-download";
-import { GITHUB_URL } from "@/components/links";
+import { DISCORD_URL, GITHUB_URL } from "@/components/links";
 import { useUnseenCount } from "@/components/release-seen";
 import { liveReleaseIds, useLive } from "@/lib/live";
 
@@ -155,6 +155,18 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
         </nav>
 
         <div className="ml-auto flex items-center gap-1.5">
+          {DISCORD_URL && (
+            <a
+              href={DISCORD_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t.discord}
+              title={t.discord}
+              className="inline-flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface/80 hover:text-[#8f9bff]"
+            >
+              <DiscordIcon className="size-[18px]" />
+            </a>
+          )}
           <a
             href={GITHUB_URL}
             className="hidden h-9 items-center gap-2 px-3 text-sm text-muted transition-colors hover:text-foreground sm:inline-flex lg:hidden xl:inline-flex"
@@ -204,6 +216,14 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
                 </Link>
               </li>
             ))}
+            {DISCORD_URL && (
+              <li>
+                <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-muted transition-colors hover:bg-surface/80">
+                  <DiscordIcon className="size-4" />
+                  Discord
+                </a>
+              </li>
+            )}
             <li>
               <a href={GITHUB_URL} className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-muted transition-colors hover:bg-surface/80">
                 <GitHubIcon className="size-4" />
