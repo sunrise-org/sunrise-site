@@ -49,6 +49,14 @@ export class Pixels {
     this.data[o + 2] = this.data[o + 2] * (1 - k) + c[2] * k;
     this.data[o + 3] = Math.round((base + (1 - base) * k) * 255);
   }
+  erase(x: number, y: number, w: number, h: number) {
+    for (let j = Math.max(0, y); j < Math.min(this.h, y + h); j++) this.data.fill(0, (j * this.w + Math.max(0, x)) * 4, (j * this.w + Math.min(this.w, x + w)) * 4);
+  }
+  // Copies another surface's opaque pixels over this one.
+  over(src: Pixels) {
+    const d = this.data, s = src.data;
+    for (let o = 0; o < s.length; o += 4) if (s[o + 3]) { d[o] = s[o]; d[o + 1] = s[o + 1]; d[o + 2] = s[o + 2]; d[o + 3] = 255; }
+  }
   rect(x: number, y: number, w: number, h: number, c: RGB, a = 1) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c, a);
   }

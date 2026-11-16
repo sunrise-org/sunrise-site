@@ -2,6 +2,7 @@
 import { CAT_H, CAT_W, drawCat, type Pose, SIAMESE, SIT, TABBY } from "../cat.ts";
 import { ACTIONS, Cat, SIAMESE_WAYS, Stage, TABBY_WAYS } from "../cat-actions.ts";
 import { clamp, lerp, Pixels, rng, smooth } from "../core.ts";
+import { startWindowScene, WindowScene } from "../window-scene.ts";
 
 const app = document.getElementById("app")!;
 const params = new URLSearchParams(location.search);
@@ -16,7 +17,21 @@ function canvasOf(px: Pixels, scale: number) {
   return c;
 }
 
-if (params.has("film")) {
+if (params.has("scene")) {
+  const [w, h] = (params.get("scene") || "1280x800").split("x").map(Number);
+  const c = document.createElement("canvas");
+  c.style.width = `${w}px`;
+  c.style.height = `${h}px`;
+  c.style.imageRendering = "pixelated";
+  document.body.style.padding = "0";
+  app.append(c);
+  if (params.has("t")) {
+    const scene = new WindowScene(w, h);
+    c.width = scene.layout.w;
+    c.height = scene.layout.h;
+    c.getContext("2d")!.putImageData(scene.render(Number(params.get("t"))).image(), 0, 0);
+  } else startWindowScene(c);
+} else if (params.has("film")) {
   const FRAMES = 9;
   for (const coat of [SIAMESE, TABBY]) {
     for (const a of ACTIONS) {
