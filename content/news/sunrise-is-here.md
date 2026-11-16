@@ -6,7 +6,7 @@ summary: Minecraft: Java Edition 26.3, rebuilt in Rust, now has a home of its ow
 
 Today we're launching **Sunrise**: Minecraft: Java Edition 26.3, rebuilt as a native Rust program and held, piece by piece, to the same inputs as the vanilla game until the outputs match.
 
-Sunrise is a fork of [Horizon](https://github.com/horizon-rust/horizon) under new management. Its own team runs it now: Umut, Xmilon, Ari and Isloka, with everyone who sends a pull request. It has no monetary goal. There are no ads, nothing to pay for and no personal revenue, and the launcher sends nothing unless you allow it.
+Sunrise is made by its own team, Umut, Xmilon, Ari and Isloka, with everyone who sends a pull request. It has no monetary goal. There are no ads, nothing to pay for and no personal revenue, and the launcher sends nothing unless you allow it.
 
 ## What you can do today
 
@@ -23,7 +23,7 @@ Sunrise is a fork of [Horizon](https://github.com/horizon-rust/horizon) under ne
 
 ## Thank you
 
-Sunrise stands on Horizon, founded by Ludovic Marie, and on the work of every horizon-rust contributor. Everyone who wrote its code, before the fork and after, is listed among the [Sunrise contributors](/#contributors).
+To everyone who has written code for Sunrise, sent a bug report or tried an early build: thank you. Every contributor is listed among the [Sunrise contributors](/#contributors).
 
 ## Stay in touch
 

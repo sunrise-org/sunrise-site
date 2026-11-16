@@ -14,6 +14,7 @@ export async function SiteBody({ locale, children }: { locale: Locale; children:
     <>
       <DawnBackdrop />
       <PointerGlow />
+      <script src="/unseen.js" data-ids={(releases ?? []).map((release) => release.id).join(",")} />
       <SiteHeader locale={locale} t={getMessages(locale).header} disclaimer={getMessages(locale).footer.disclaimer} releaseIds={releases?.map((release) => release.id) ?? []} launcher={launcherBuild(launcher)} />
       {children}
       <CatVisitors locale={locale} />

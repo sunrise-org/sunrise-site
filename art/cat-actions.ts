@@ -252,6 +252,23 @@ export class Cat {
     current.breath = 0;
     if (this.action?.loud) this.stage.release(this);
     const rest = full(this.state);
+    // An awake cat just yells at you: head up, mouth wide, twice; only a sleeping one hisses.
+    if (this.state !== "sleep") {
+      const meow = { ...SIT, turn: 1, headY: -1.2, tilt: -0.18, earNear: 0, earFar: 0, eyes: 0.7, mouth: 1, tailCurl: 0.9 };
+      this.action = { name: "meow", from: this.state, loud: false, keys: [
+        { at: 0, pose: current },
+        { at: 220, pose: { ...SIT, turn: 1, headY: -0.6, eyes: 1, tailCurl: 0.7 } },
+        { at: 480, pose: { ...meow, tailSway: 0.6 } },
+        { at: 900, pose: { ...meow, mouth: 0.85, tailSway: -0.4 } },
+        { at: 1100, pose: { ...meow, mouth: 0.1, headY: -0.8, eyes: 1 } },
+        { at: 1350, pose: { ...meow, tailSway: 0.5 } },
+        { at: 1800, pose: { ...meow, mouth: 0.9 } },
+        { at: 2150, pose: { ...SIT, turn: 1, eyes: 1, tailCurl: 0.6 } },
+        { at: 2700, pose: rest },
+      ] };
+      this.started = now;
+      return;
+    }
     const hiss = { ...SIT, crouch: 0.1, turn: 1, headX: -1, earNear: 1, earFar: 1, anger: 1, mouth: 0.9, tailCurl: 0.8 };
     this.action = { name: "grumpy", from: this.state, loud: false, keys: [
       { at: 0, pose: current },

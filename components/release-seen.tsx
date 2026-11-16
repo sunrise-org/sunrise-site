@@ -136,6 +136,22 @@ export function useUnseenCount(ids: number[]) {
   return seen ? ids.filter((id) => !seen.has(id)).length : 0;
 }
 
+// Keeps the header badge (drawn by CSS from <html data-unseen>, set first by public/unseen.js) in step once React knows.
+export function useUnseenBadge(ids: number[]) {
+  const seen = useSeen();
+  useEffect(() => {
+    if (!seen) return;
+    const n = ids.filter((id) => !seen.has(id)).length, root = document.documentElement;
+    if (n > 0) {
+      root.dataset.unseen = n > 9 ? "9+" : String(n);
+      root.style.setProperty("--unseen", String(Math.min(n, 9)));
+    } else {
+      delete root.dataset.unseen;
+      root.style.removeProperty("--unseen");
+    }
+  }, [seen, ids]);
+}
+
 type Filter = "all" | ReleaseKind;
 
 const TABS: Filter[] = ["all", "horizon", "launcher", "nightly"];
