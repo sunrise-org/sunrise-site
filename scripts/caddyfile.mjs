@@ -1,6 +1,6 @@
 // Writes the Caddyfile that serves dist/: the site's headers, a hash-based CSP, Next.js's old redirects, and its URLs.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -57,8 +57,11 @@ export const PRIVATE_HEADERS = {
   "X-Frame-Options": "DENY",
 };
 
+// The docs pages sunrise-site main renamed or retired since release/sunrise, which search engines still list (to their new page, or /docs).
+export const DOC_REDIRECTS = Object.entries(JSON.parse(readFileSync(new URL("./doc-redirects.json", import.meta.url), "utf8")));
+
 // next.config.ts's redirects, each a 308 like Next.js's permanent ones.
-export const REDIRECTS = [
+export const NEXT_REDIRECTS = [
   ["/docs/how-horizon-is-built", "/docs/how-sunrise-is-built"],
   ["/docs/content-mods", "/docs/mod-data"],
   ["/server", "/docs/hosting"],
@@ -78,6 +81,19 @@ export const REDIRECTS = [
   ["/staff/mod", "/hub/mod"],
   ["/staff/setup", "/hub/setup"],
 ];
+
+export const REDIRECTS = [...NEXT_REDIRECTS, ...DOC_REDIRECTS];
+
+// A redirect must not hide a page that exists, and must land on one.
+export function checkRedirects(dist, redirects = REDIRECTS) {
+  const page = (path) => existsSync(`${dist}${path === "/" ? "/index" : path}.html`);
+  const problems = [];
+  for (const [from, to] of redirects) {
+    if (page(from)) problems.push(`${from} is a page; its redirect would hide it`);
+    if (!page(to.split("#")[0])) problems.push(`${from} redirects to ${to}, which isn't a page`);
+  }
+  return problems;
+}
 
 // Paths the site service answers (services/site); the rest are files.
 export const SERVICE_PATHS = ["/api/*", "/staff/api/*", "/data/*", "/api-gaps/evidence.json"];
@@ -113,6 +129,9 @@ ${headerLines(SITE_HEADERS, "\t\t")}
 
 \t@service path ${SERVICE_PATHS.join(" ")}
 \thandle @service {
+\t\trequest_body {
+\t\t\tmax_size 80MB
+\t\t}
 \t\treverse_proxy ${service} {
 \t\t\theader_down -Server
 \t\t}
@@ -179,6 +198,11 @@ ${headerLines(PRIVATE_HEADERS, "\t\t")}
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [dist = "dist", out = "Caddyfile", root = "/srv/site"] = process.argv.slice(2);
+  const problems = checkRedirects(dist);
+  if (problems.length) {
+    console.error(problems.join("\n"));
+    process.exit(1);
+  }
   const hashes = [...new Set(htmlFiles(dist).flatMap((f) => inlineScriptHashes(readFileSync(f, "utf8"))))].sort();
   writeFileSync(out, caddyfile({ root, hashes }));
   console.log(`Caddyfile: ${hashes.length} inline script hashes`);

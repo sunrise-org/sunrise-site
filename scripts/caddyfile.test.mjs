@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { caddyfile, contentSecurityPolicy, inlineScriptHashes, REDIRECTS, SERVICE_PATHS } from "./caddyfile.mjs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { caddyfile, checkRedirects, contentSecurityPolicy, DOC_REDIRECTS, inlineScriptHashes, REDIRECTS, SERVICE_PATHS } from "./caddyfile.mjs";
 
 test("only inline scripts a browser runs are hashed", () => {
   const html = `<script src="/a.js"></script><script type="application/ld+json">{"a":1}</script><script>run()</script><script type="module">go()</script>`;
@@ -30,4 +33,32 @@ test("the Caddyfile keeps Next.js's redirects as 308s and hands the server route
   assert.ok(file.includes("rewrite @shared /perf/c.html"));
   assert.ok(file.includes("try_files {path}.html {path}"));
   assert.ok(file.includes('respond "ok" 200'));
+});
+
+test("the service's paths take at most 80 MB of body, whatever the service does", () => {
+  const file = caddyfile();
+  const block = file.slice(file.indexOf("handle @service {"), file.indexOf("reverse_proxy"));
+  assert.match(block, /request_body \{\s*max_size 80MB\s*\}/);
+});
+
+test("renamed and retired docs pages redirect once each, to a docs page", () => {
+  assert.ok(DOC_REDIRECTS.length >= 150);
+  const sources = REDIRECTS.map(([from]) => from);
+  assert.equal(new Set(sources).size, sources.length, "a path redirected twice");
+  for (const [from, to] of DOC_REDIRECTS) {
+    assert.match(from, /^\/docs\/./);
+    assert.match(to, /^\/docs(\/|$)/);
+    assert.notEqual(from, to);
+    assert.ok(!DOC_REDIRECTS.some(([f]) => f === to), `${to} is redirected again`);
+  }
+});
+
+test("a redirect that would hide a page or land nowhere fails the build", () => {
+  const dist = mkdtempSync(join(tmpdir(), "redirects-"));
+  mkdirSync(join(dist, "docs"));
+  writeFileSync(join(dist, "docs.html"), "");
+  writeFileSync(join(dist, "docs", "kept.html"), "");
+  assert.deepEqual(checkRedirects(dist, [["/docs/gone", "/docs"]]), []);
+  assert.equal(checkRedirects(dist, [["/docs/kept", "/docs"]]).length, 1);
+  assert.equal(checkRedirects(dist, [["/docs/gone", "/docs/nowhere"]]).length, 1);
 });

@@ -1,5 +1,6 @@
 import { createElement, type ComponentType } from "react";
 import { hydrateRoot } from "react-dom/client";
+import { islandsToStart } from "./added";
 import { decodeProps, InIsland, PathContext } from "./context";
 
 type Loader = () => Promise<ComponentType<Record<string, unknown>>>;
@@ -42,12 +43,11 @@ export function start(registry: Record<string, Loader>) {
   observe();
 }
 
-// A client component that re-places a slot puts fresh server HTML into the page; its islands start then.
+// A client component that re-places a slot puts its server HTML back; only islands inside slots start then.
 const observe = () => new MutationObserver((records) => {
   for (const r of records) {
     for (const node of r.addedNodes) {
-      if (!(node instanceof Element)) continue;
-      hydrateAll(node.localName === "sunrise-island" ? [node] : node.querySelectorAll("sunrise-island"));
+      if (node instanceof Element) hydrateAll(islandsToStart(node) as Element[]);
     }
   }
 }).observe(document.body, { childList: true, subtree: true });

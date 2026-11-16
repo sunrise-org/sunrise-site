@@ -12,7 +12,6 @@
     "perf:import": "node scripts/perf-assets.mjs import",
     "perf:check": "node scripts/perf-assets.mjs verify",
     "test": "node --experimental-strip-types --test \"lib/perf/**/*.test.ts\" \"lib/api-gaps/**/*.test.ts\" lib/jiggle.test.ts \"components/*.test.ts\" \"islands/*.test.mjs\" \"scripts/*.test.mjs\"",
-    "test:pages": "node scripts/check-pages.mjs dist",
     "screens": "node scripts/screens.mjs",
     "axe": "node scripts/axe.mjs"
   },

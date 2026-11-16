@@ -5,7 +5,7 @@ import { pageMetadata } from "@/components/site";
 export const metadata = pageMetadata({
   title: "Privacy · Sunrise",
   description:
-    "What this website keeps about you: no cookies for visitors, no analytics, nothing about your address, a count of release views and the performance captures you upload.",
+    "What this website keeps about you: no cookies for visitors, no analytics, nothing about your address on disk, a count of release views and the performance captures you upload.",
   path: "/privacy",
 });
 
@@ -53,6 +53,12 @@ export default function PrivacyPage() {
               Uploading a performance capture stores the file you upload, and
               nothing about you.
             </li>
+            <li>
+              To count you once and limit uploads per person, the server keeps a
+              keyed hash of your address in memory only, for a day at most; it
+              is never written down or logged, and is gone when the server
+              restarts.
+            </li>
           </ul>
         </Part>
 
@@ -63,10 +69,10 @@ export default function PrivacyPage() {
               Releases
             </Link>{" "}
             shows how many times it was opened. When you open one, the server
-            adds one to that release&apos;s number and keeps nothing else: not
-            your address, not a hash of it. Your browser remembers which
-            releases it has counted, so opening one again doesn&apos;t count
-            twice.
+            adds one to that release&apos;s number and stores nothing else.
+            Your browser remembers which releases it has counted, and the
+            server remembers in memory, for a day, a keyed hash of your
+            address, so opening one again doesn&apos;t count twice.
           </p>
         </Part>
 
@@ -94,9 +100,10 @@ export default function PrivacyPage() {
             <strong className="font-medium text-white/85">Share</strong> asks
             first, then uploads the file as it is. The capture is stored for one
             hour; if you share it, it is kept for 30 days. The server also keeps
-            a hash of the delete token your browser receives, and limits how
-            many captures everyone together can upload in an hour, without
-            knowing who sent them. The
+            a hash of the delete token your browser receives. It limits uploads
+            per person by the same in-memory hash of your address, kept for an
+            hour, and limits how many captures everyone together can upload.
+            The
             token itself stays in your browser&apos;s session storage and lets
             you delete the capture. A capture can name the world, the players,
             the mods and the machine it was recorded on: check what it contains
