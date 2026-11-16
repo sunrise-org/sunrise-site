@@ -82,7 +82,7 @@ scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), per
 ## Data
 
 At build time the loaders read GitHub (`GITHUB_TOKEN`, a read-only token, lifts the limit), the mod registry's index
-(`MODS_INDEX_URL` points a build elsewhere) and the game's branch (`GAME_REPO`, `GAME_REF`; README parity numbers,
+(`MODS_INDEX_URL` points a build elsewhere) and the game's branch (`GAME_REPO`, `GAME_REF`, by default `sunrise-org/sunrise` at `main`; README parity numbers,
 `docs/api/*.md`). `lib/cache.ts` reads each once per build. A source that fails shows its page's fallback, as before.
 
 ## Caddy

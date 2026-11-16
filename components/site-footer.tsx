@@ -7,7 +7,7 @@ import {
   MojangIcon,
   RustIcon,
 } from "@/components/icons";
-import { GAME_URL, gameBlob } from "@/components/game-repo";
+import { gameBlob } from "@/components/game-repo";
 import { getMessages, LOCALES, rich, type Locale } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
 import { LanguageSwitch } from "@/components/language-switch";
@@ -118,9 +118,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <Heading>{t.licencesTitle}</Heading>
             <p className="mt-3">
               {rich(t.licences, {
-                // main, not GAME_REF: release/sunrise predates the licence change and has neither file as it is now.
-                shield: out(`${GAME_URL}/blob/main/LICENSE`),
-                mit: out(`${GAME_URL}/blob/main/LICENSES/MIT-Horizon.txt`),
+                shield: out(gameBlob("LICENSE")),
+                mit: out(gameBlob("LICENSES/MIT-Horizon.txt")),
                 ofl: out("https://openfontlicense.org"),
               })}
             </p>
