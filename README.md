@@ -27,6 +27,10 @@ docker run --rm --network host -v "$PWD/dist:/srv/site:ro" -v "$PWD/Caddyfile:/e
   -e SITE_SERVICE=127.0.0.1:8080 caddy:2.11.9-alpine
 ```
 
+The image is those two, copied as they are: `npm run build`, then `docker build -f Dockerfile .` in this folder. CI
+builds the pages once in `site-web.yml`, tags them with `scripts/content-hash.mjs`, and `image.yml` builds the image
+from that same `dist/` and Caddyfile, checking the hash before the build and again on the pushed image.
+
 Then, against that address:
 
 ```sh
