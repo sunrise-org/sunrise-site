@@ -6,7 +6,6 @@ import { BAYER4, clamp, hex, lerp, mix, Pixels, rng, type RGB } from "./core.ts"
 const SKY = ["#a9bddb", "#bcc8e0", "#d4d2e0", "#ecd6d0", "#f6dcc4", "#fbe6c6"].map(hex);
 const SUN = hex("#fff7e2");
 const GLOW = hex("#ffe7bd");
-const FAR = hex("#9aa7c6");
 const TREE = hex("#55685f");
 const TREE_LIT = hex("#9fae86");
 const WALL = hex("#2c2427");
@@ -41,7 +40,7 @@ function paintSky(L: Layout) {
   const px = new Pixels(L.w, L.h);
   const n = SKY.length - 1;
   for (let y = L.wy; y < L.sill; y++) {
-    const v = clamp((y - L.wy) / (L.horizon - L.wy)) * n, i = Math.min(n - 1, Math.floor(v)), f = v - i;
+    const v = clamp((y - L.wy) / (L.sill - L.wy)) * n, i = Math.min(n - 1, Math.floor(v)), f = v - i;
     for (let x = L.wx; x < L.wx + L.ww; x++) {
       const step = f > BAYER4[(y & 3) * 4 + (x & 3)] ? 1 : 0;
       let c = mix(SKY[i], SKY[i + 1], step ? Math.ceil(f * 6) / 6 : Math.floor(f * 6) / 6);
@@ -114,62 +113,126 @@ function house(px: Pixels, r: () => number, x: number, base: number, scale: numb
   return bw;
 }
 
-// A village on the morning hills: a far row in the haze, a church, a near row of houses, round trees and cypresses.
+// Fills each column from a top line down to the window's bottom.
+function band(px: Pixels, L: Layout, top: (x: number) => number, color: (x: number, y: number) => RGB) {
+  for (let x = L.wx; x < L.wx + L.ww; x++) for (let y = Math.round(top(x)); y < L.sill; y++) px.set(x, y, color(x, y));
+}
+
+// A big roof seen from just above: rows of curved clay tiles running down toward the window, an eave at its edge.
+function nearRoof(px: Pixels, x0: number, x1: number, y: number, L: Layout) {
+  const tile = hex("#b9643f"), shadow = hex("#7e3d2a"), crest = hex("#de8c5e"), sun = hex("#f2a676");
+  for (let yy = y; yy < L.sill; yy++) {
+    const row = yy - y, course = Math.floor(row / 4), inRow = row % 4, stagger = (course % 2) * 2;
+    for (let x = x0; x < x1; x++) {
+      const across = (x + stagger) % 4;
+      let c = tile;
+      if (inRow === 3) c = shadow;
+      else if (across === 3) c = mix(tile, shadow, 0.55);
+      else if (inRow === 0 && across === 1) c = crest;
+      if (x >= x1 - 3 && inRow !== 3) c = mix(c, sun, 0.55);
+      px.set(x, yy, c);
+    }
+  }
+  // the ridge capping, lit along its top
+  for (let x = x0; x < x1; x++) { px.set(x, y - 1, hex("#a85636")); px.set(x, y - 2, mix(crest, hex("#fff0d8"), 0.35)); }
+  for (let yy = y - 2; yy < L.sill; yy++) { px.set(x0, yy, shadow); px.set(x1, yy, mix(sun, hex("#fff0d8"), 0.3)); }
+}
+
+// The view: far hills in the haze, a village stepping up a hillside to its church, and the roofs just below us.
 function paintTown(L: Layout, seed = 11) {
   const px = new Pixels(L.w, L.h), r = rng(seed), chimneys: Chimney[] = [];
-  const x0 = L.wx, x1 = L.wx + L.ww;
-  for (let x = x0; x < x1; x++) {
-    const hill = 5 + Math.round(Math.sin(x * 0.035) * 3 + Math.sin(x * 0.09 + 1) * 1.5);
-    for (let y = L.horizon - 9 - hill; y < L.sill; y++) px.set(x, y, FAR);
-  }
-  let x = x0 - 4;
-  while (x < x1) x += house(px, r, x, L.horizon - 3 - Math.round(Math.sin(x * 0.05) * 2), 0.6, 0.55, chimneys) + 1;
-  // the church: a tower with a slate spire, a little left of the sun
-  const cx = Math.round(L.wx + L.ww * 0.3), ct = L.horizon - 22;
-  px.rect(cx, ct, 6, 22, mix(hex("#e4d6c0"), HAZE, 0.3));
-  px.rect(cx + 4, ct, 2, 22, mix(hex("#fff0d6"), HAZE, 0.3));
-  px.rect(cx + 2, ct + 4, 2, 3, mix(hex("#4a4d62"), HAZE, 0.3));
-  for (let k = 0; k < 9; k++) px.rect(cx + Math.floor(k / 3), ct - 1 - k, 6 - Math.floor(k / 3) * 2, 1, mix(SLATE, HAZE, 0.25));
-  px.set(cx + 3, ct - 11, mix(hex("#e6c27a"), HAZE, 0.2));
-  x = x0 - 6 + Math.round(r() * 5);
-  while (x < x1) x += house(px, r, x, L.horizon + 6 - Math.round(r() * 3), 1, 0.12, chimneys) + 1 + Math.round(r() * 3);
-  // round trees and a few tall cypresses in front of the houses
-  const treeBase = L.horizon + 11;
-  let tx = x0 - 3;
-  while (tx < x1) {
-    if (r() < 0.2) {
-      const h = 12 + Math.round(r() * 5);
-      for (let j = 0; j < h; j++) { const half = j < 3 ? 1 : j > h - 3 ? 1 : 2; for (let i = -half; i < half; i++) px.set(tx + i, treeBase - h + j, i >= 0 && j < h - 3 ? mix(CYPRESS, TREE_LIT, 0.35) : CYPRESS); }
-      tx += 5;
-      continue;
+  const { wx, wy, ww, wh } = L;
+  const ridge = (y0: number, amp: number, f: number, p: number) => (x: number) => y0 - amp * (0.6 * Math.sin(x * f + p) + 0.4 * Math.sin(x * f * 2.3 + p * 2));
+  // two ranges of far hills, bluer and paler with distance
+  const far1 = ridge(wy + wh * 0.6, 7, 0.03, 0.4), far2 = ridge(wy + wh * 0.66, 6, 0.045, 2.1);
+  band(px, L, far1, () => hex("#b7bfd8"));
+  band(px, L, far2, () => hex("#a3aec9"));
+  // the village's hill: one broad slope, its crest on the left, where the church stands
+  const crest = wx + ww * 0.26;
+  const hill = (x: number) => wy + wh * 0.62 + ((x - crest) / ww) ** 2 * wh * 0.22;
+  const rows = [
+    { dy: 0, scale: 0.55, haze: 0.55 },
+    { dy: 6, scale: 0.68, haze: 0.4 },
+    { dy: 13, scale: 0.82, haze: 0.25 },
+    { dy: 21, scale: 1, haze: 0.1 },
+  ];
+  const grass = hex("#7f9468"), grassLit = hex("#a9b67a");
+  rows.forEach((row, k) => {
+    const g = (x: number) => hill(x) + row.dy;
+    band(px, L, g, (x, y) => mix(y - g(x) < 2 && x > crest ? grassLit : grass, HAZE, row.haze));
+    if (k === 0) {
+      // the church on the crest: a nave, a tower and a slate spire
+      const cx = Math.round(crest), base = Math.round(g(cx)), veil = (c: RGB) => mix(c, HAZE, 0.35);
+      px.rect(cx - 9, base - 6, 9, 7, veil(hex("#e9dcc6")));
+      for (let k2 = 0; k2 < 4; k2++) px.rect(cx - 9 + k2, base - 7 - k2, 9 - k2 * 2, 1, veil(hex("#a65a3e")));
+      px.rect(cx, base - 18, 5, 19, veil(hex("#efe3cc")));
+      px.rect(cx + 3, base - 18, 2, 19, veil(hex("#fff3dc")));
+      px.rect(cx + 1, base - 15, 2, 3, veil(hex("#4a4d62")));
+      for (let k2 = 0; k2 < 8; k2++) px.rect(cx + Math.floor(k2 / 3), base - 19 - k2, 5 - Math.floor(k2 / 3) * 2, 1, veil(SLATE));
+      px.set(cx + 2, base - 28, veil(hex("#e6c27a")));
     }
-    const rad = 3 + Math.round(r() * 2), cy = treeBase - rad;
-    for (let y = -rad; y <= rad + 6; y++) for (let i = -rad; i <= rad; i++) {
-      if (y <= rad && i * i + y * y > rad * rad + 1) continue;
-      px.set(tx + i, cy + y, i > 0 && y < 0 && i * i + y * y > (rad - 2) * (rad - 2) ? TREE_LIT : TREE);
+    let x = wx - 4 + Math.round(r() * 6);
+    while (x < wx + ww) {
+      if (k === 0 && Math.abs(x - crest) < 14) { x += 18; continue; }
+      if (r() < 0.22) {
+        // a garden tree between houses
+        const rad = Math.round((3 + r() * 2) * row.scale + 1), cy = Math.round(g(x)) - rad;
+        for (let y = -rad; y <= rad; y++) for (let i = -rad; i <= rad; i++) if (i * i + y * y <= rad * rad + 1) px.set(x + i, cy + y, mix(i > 0 && y < 0 ? TREE_LIT : TREE, HAZE, row.haze));
+        x += rad * 2 + 1;
+        continue;
+      }
+      if (r() < 0.12 && k > 0) {
+        const h = Math.round((11 + r() * 5) * row.scale), base = Math.round(g(x));
+        for (let j = 0; j < h; j++) { const half = j < 2 || j > h - 3 ? 1 : 2; for (let i = -half; i < half; i++) px.set(x + i, base - h + j, mix(i >= 0 && j < h - 3 ? mix(CYPRESS, TREE_LIT, 0.35) : CYPRESS, HAZE, row.haze)); }
+        x += 5;
+        continue;
+      }
+      x += house(px, r, x, Math.round(g(x + 6)) + 1, row.scale, row.haze, chimneys) + 1 + Math.round(r() * 2);
     }
-    tx += rad + 3 + Math.round(r() * 5);
-  }
-  for (let y = treeBase; y < L.sill; y++) for (let i = x0; i < x1; i++) px.set(i, y, mix(TREE, hex("#6c7a62"), 0.3));
+  });
+  // the roofs just below the window, the nearest things outside: they hold the view to the ground
+  nearRoof(px, wx - 2, Math.round(wx + ww * 0.47), Math.round(wy + wh * 0.84), L);
+  nearRoof(px, Math.round(wx + ww * 0.58), wx + ww + 2, Math.round(wy + wh * 0.88), L);
+  const cx = Math.round(wx + ww * 0.3), cy = Math.round(wy + wh * 0.84) - 1;
+  px.rect(cx, cy - 7, 4, 7, hex("#9a5a44"));
+  px.rect(cx + 3, cy - 7, 1, 7, hex("#d4886a"));
+  px.rect(cx - 1, cy - 8, 6, 1, hex("#6e3e30"));
+  chimneys.push({ x: cx + 1, y: cy - 9 });
   return { px, chimneys };
 }
 
 // The room around the window: wall, light on the wall, frame, sill, and the things that don't move.
 function paintRoom(L: Layout) {
   const px = new Pixels(L.w, L.h);
-  px.rect(0, 0, L.w, L.h, WALL);
-  // The morning light through the panes, falling on the wall to the left and down to the floor.
-  const bands = [mix(WALL, WALL_LIT, 0.45), WALL_LIT, mix(WALL_LIT, hex("#4a3a37"), 0.5)];
-  for (let y = L.wy + 4; y < L.h; y++) {
-    const spread = (y - L.wy) * 0.85, reach = 54 + spread * 0.6;
-    for (let x = Math.round(L.wx - reach); x < L.wx; x++) {
-      const k = clamp(1 - (L.wx - x) / reach) * clamp(1.15 - (y - L.wy) / (L.h - L.wy));
-      if (k > 0.12) px.set(x, y, bands[k > 0.62 ? 2 : k > 0.34 ? 1 : 0]);
+  const { wx, wy, ww } = L;
+  const floor = Math.round(L.sill + (L.h - L.sill) * 0.62);
+  // a warm plaster wall, a shade lighter toward the window, a skirting board and a plank floor
+  for (let y = 0; y < floor; y++) for (let x = 0; x < L.w; x++) px.set(x, y, mix(WALL, hex("#3a2e30"), clamp(1 - Math.abs(x - wx) / (L.w * 0.6)) * 0.35));
+  px.rect(0, floor - 3, L.w, 3, hex("#3c2e2c"));
+  px.rect(0, floor - 3, L.w, 1, hex("#4e3c36"));
+  for (let y = floor; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+    const plank = (y - floor) % 5 === 4 ? hex("#2a201f") : (x + ((y - floor) / 5 | 0) * 23) % 37 === 0 ? hex("#2e2321") : hex("#3a2c28");
+    px.set(x, y, plank);
+  }
+  // the morning light: a soft glow on the wall beside the window, and the two panes landing on the floor as warm patches
+  for (let y = 0; y < floor - 3; y++) for (let x = 0; x < wx; x++) {
+    const d = Math.hypot((x - wx) / 90, (y - (wy + L.wh * 0.5)) / (L.wh * 0.9));
+    if (d < 1) px.set(x, y, mix(mix(WALL, hex("#3a2e30"), 0.35), hex("#5a4440"), (1 - d) * 0.35));
+  }
+  const mull = wx + Math.round(ww * 0.36), depth = L.h - floor;
+  const panes: [number, number][] = [[wx + 2, mull - 3], [mull + 3, wx + ww - 2]];
+  for (const [a, b] of panes) {
+    for (let y = floor; y < L.h; y++) {
+      const k = (y - floor) / depth, off = 40 + k * 70;
+      for (let x = Math.round(a - off); x < Math.round(b - off); x++) {
+        const o = (y * L.w + x) * 4, base: RGB = [px.data[o], px.data[o + 1], px.data[o + 2]];
+        px.set(x, y, mix(base, hex("#f2b98a"), 0.22 + k * 0.08));
+      }
     }
   }
-  const { wx, wy, ww, wh, sill } = L;
+  const { wh, sill } = L;
   px.erase(wx, wy, ww, wh);
-  const mull = wx + Math.round(ww * 0.36), rail = wy + Math.round(wh * 0.14);
+  const rail = wy + Math.round(wh * 0.14);
   px.rect(wx - 6, wy - 6, ww + 12, 6, FRAME);
   px.rect(wx - 6, wy, 6, wh, FRAME);
   px.rect(wx + ww, wy, 6, wh, FRAME);
