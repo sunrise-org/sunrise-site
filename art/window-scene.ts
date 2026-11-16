@@ -7,9 +7,6 @@ const SKY = ["#a9bddb", "#bcc8e0", "#d4d2e0", "#ecd6d0", "#f6dcc4", "#fbe6c6"].m
 const SUN = hex("#fff7e2");
 const GLOW = hex("#ffe7bd");
 const FAR = hex("#9aa7c6");
-const MID = hex("#7d88a8");
-const NEAR = hex("#5f6884");
-const ROOF_LIT = hex("#f0c9a4");
 const TREE = hex("#55685f");
 const TREE_LIT = hex("#9fae86");
 const WALL = hex("#2c2427");
@@ -65,44 +62,96 @@ function paintSky(L: Layout) {
   return px;
 }
 
-// Hills, houses with pitched roofs and sunlit gables, a chimney and round trees, drawn once per size.
+const HAZE = hex("#c3c9de");
+const WALLS = ["#ecdcc4", "#e6c58f", "#e8c6b6", "#eedfaa", "#dccfc0"].map(hex);
+const ROOFS = ["#b4603f", "#a6563a", "#c27650", "#9c5a44"].map(hex);
+const SHUTTERS = ["#5e806c", "#5c7590", "#8a5a4a"].map(hex);
+const SLATE = hex("#5c6476");
+const CYPRESS = hex("#3f5a4c");
+
+export type Chimney = { x: number; y: number };
+
+// One house: plaster walls, a steep tiled roof with eaves, shuttered windows, sometimes timber framing and a chimney.
+function house(px: Pixels, r: () => number, x: number, base: number, scale: number, haze: number, chimneys: Chimney[]) {
+  const bw = Math.round((10 + r() * 8) * scale) | 1, bh = Math.round((7 + r() * 6) * scale);
+  const top = base - bh, pitch = Math.round(bw * 0.62);
+  const veil = (c: RGB) => mix(c, HAZE, haze);
+  const wall = WALLS[Math.floor(r() * WALLS.length)], roof = ROOFS[Math.floor(r() * ROOFS.length)];
+  const timbered = scale > 0.9 && r() < 0.35;
+  for (let i = 0; i < bw; i++) for (let y = top; y < base + 6; y++) px.set(x + i, y, veil(i >= bw - 2 ? mix(wall, hex("#fff3dc"), 0.45) : wall));
+  if (timbered) {
+    for (let y = top; y < base; y += 4) px.rect(x, y, bw, 1, veil(hex("#6b4a3a")));
+    for (let i = 0; i < bw; i += 4) px.rect(x + i, top, 1, bh, veil(hex("#6b4a3a")));
+  }
+  // the roof: steep, one eave pixel past the walls, tile courses, the sun on its right slope
+  const side = r() < 0.55;
+  const rise = side ? Math.max(3, Math.round(pitch * 0.55)) : pitch;
+  for (let k = 0; k <= rise; k++) {
+    const half = side ? Math.round(bw / 2 + 1 - k * 0.6) : Math.round(((pitch - k) / pitch) * (bw / 2 + 1));
+    for (let i = -half; i <= half; i++) {
+      const course = k % 2 === 0 && Math.abs(i) < half ? mix(roof, hex("#000000"), 0.12) : roof;
+      const lit = side ? k < rise / 2 && i > half - 2 : i > 0;
+      px.set(x + Math.floor(bw / 2) + i, top - k, veil(lit ? mix(course, hex("#ffb98a"), 0.28) : course));
+    }
+  }
+  for (let i = -1; i <= bw; i++) px.set(x + i, top, veil(mix(roof, hex("#000000"), 0.3)));
+  // windows with shutters, warm inside
+  const shutter = SHUTTERS[Math.floor(r() * SHUTTERS.length)];
+  for (let wy = top + 2; wy < base - 2; wy += 4) {
+    for (let wx = x + 2; wx < x + bw - 3; wx += 4) {
+      if (r() < 0.25) continue;
+      px.set(wx, wy, veil(r() < 0.35 ? hex("#ffd99a") : hex("#4a4d62")));
+      px.set(wx, wy + 1, veil(hex("#4a4d62")));
+      if (scale > 0.9) { px.set(wx - 1, wy, veil(shutter)); px.set(wx - 1, wy + 1, veil(shutter)); px.set(wx + 1, wy, veil(shutter)); px.set(wx + 1, wy + 1, veil(shutter)); }
+    }
+  }
+  if (r() < 0.3) {
+    const cx = x + Math.round(bw * 0.7), cy = top - Math.round(rise * 0.6);
+    px.rect(cx, cy - 3, 2, 4, veil(mix(roof, hex("#000000"), 0.25)));
+    px.rect(cx - 1, cy - 4, 4, 1, veil(mix(roof, hex("#000000"), 0.35)));
+    if (haze < 0.5) chimneys.push({ x: cx, y: cy - 5 });
+  }
+  return bw;
+}
+
+// A village on the morning hills: a far row in the haze, a church, a near row of houses, round trees and cypresses.
 function paintTown(L: Layout, seed = 11) {
-  const px = new Pixels(L.w, L.h), r = rng(seed);
+  const px = new Pixels(L.w, L.h), r = rng(seed), chimneys: Chimney[] = [];
   const x0 = L.wx, x1 = L.wx + L.ww;
   for (let x = x0; x < x1; x++) {
-    const hill = 4 + Math.round(Math.sin(x * 0.04) * 2.5 + Math.sin(x * 0.09 + 1) * 1.5);
+    const hill = 5 + Math.round(Math.sin(x * 0.035) * 3 + Math.sin(x * 0.09 + 1) * 1.5);
     for (let y = L.horizon - 9 - hill; y < L.sill; y++) px.set(x, y, FAR);
   }
-  const rows: [RGB, number, number][] = [[MID, -3, 0.75], [NEAR, 4, 1]];
-  for (const [col, dy, scale] of rows) {
-    let x = x0 - 6 + Math.round(r() * 6);
-    const wall = mix(col, hex("#ffffff"), 0.08), lit = mix(col, ROOF_LIT, scale === 1 ? 0.7 : 0.4), roofDark = mix(col, hex("#000000"), 0.15);
-    while (x < x1) {
-      const bw = Math.round((11 + r() * 9) * scale), bh = Math.round((5 + r() * 5) * scale), base = L.horizon + dy, top = base - bh;
-      const pitch = Math.ceil(bw / 2) - 1;
-      for (let i = 0; i < bw; i++) for (let y = top; y < L.sill; y++) px.set(x + i, y, i >= bw - 2 ? lit : wall);
-      for (let k = 0; k <= pitch; k++) {
-        for (let i = k - 1; i <= bw - k; i++) px.set(x + i, top - k, roofDark);
-        px.set(x + bw - k, top - k, lit);
-      }
-      for (let i = 2; i < bw - 3; i += 4) for (let y = top + 2; y < base - 1; y += 3) if (r() < 0.55) px.rect(x + i, y, 2, 1, mix(col, hex("#ffe6c0"), 0.55));
-      if (scale === 1 && r() < 0.3) px.rect(x + Math.round(bw * 0.68), top - pitch + 1, 2, 3, roofDark);
-      x += bw + 1 + Math.round(r() * 4);
-    }
-  }
-  const treeBase = L.horizon + 10;
-  let tx = x0 - 4;
+  let x = x0 - 4;
+  while (x < x1) x += house(px, r, x, L.horizon - 3 - Math.round(Math.sin(x * 0.05) * 2), 0.6, 0.55, chimneys) + 1;
+  // the church: a tower with a slate spire, a little left of the sun
+  const cx = Math.round(L.wx + L.ww * 0.3), ct = L.horizon - 22;
+  px.rect(cx, ct, 6, 22, mix(hex("#e4d6c0"), HAZE, 0.3));
+  px.rect(cx + 4, ct, 2, 22, mix(hex("#fff0d6"), HAZE, 0.3));
+  px.rect(cx + 2, ct + 4, 2, 3, mix(hex("#4a4d62"), HAZE, 0.3));
+  for (let k = 0; k < 9; k++) px.rect(cx + Math.floor(k / 3), ct - 1 - k, 6 - Math.floor(k / 3) * 2, 1, mix(SLATE, HAZE, 0.25));
+  px.set(cx + 3, ct - 11, mix(hex("#e6c27a"), HAZE, 0.2));
+  x = x0 - 6 + Math.round(r() * 5);
+  while (x < x1) x += house(px, r, x, L.horizon + 6 - Math.round(r() * 3), 1, 0.12, chimneys) + 1 + Math.round(r() * 3);
+  // round trees and a few tall cypresses in front of the houses
+  const treeBase = L.horizon + 11;
+  let tx = x0 - 3;
   while (tx < x1) {
-    const rad = 3 + Math.round(r() * 3), cy = treeBase - rad - Math.round(r() * 2);
-    for (let y = -rad; y <= rad + 6; y++) for (let x = -rad; x <= rad; x++) {
-      if (y <= rad && x * x + y * y > rad * rad + 1) continue;
-      if (y > rad && Math.abs(x) > 1) continue;
-      px.set(tx + x, cy + y, x > 0 && y < 0 && x * x + y * y > (rad - 2) * (rad - 2) ? TREE_LIT : TREE);
+    if (r() < 0.2) {
+      const h = 12 + Math.round(r() * 5);
+      for (let j = 0; j < h; j++) { const half = j < 3 ? 1 : j > h - 3 ? 1 : 2; for (let i = -half; i < half; i++) px.set(tx + i, treeBase - h + j, i >= 0 && j < h - 3 ? mix(CYPRESS, TREE_LIT, 0.35) : CYPRESS); }
+      tx += 5;
+      continue;
     }
-    tx += rad + 2 + Math.round(r() * 4);
+    const rad = 3 + Math.round(r() * 2), cy = treeBase - rad;
+    for (let y = -rad; y <= rad + 6; y++) for (let i = -rad; i <= rad; i++) {
+      if (y <= rad && i * i + y * y > rad * rad + 1) continue;
+      px.set(tx + i, cy + y, i > 0 && y < 0 && i * i + y * y > (rad - 2) * (rad - 2) ? TREE_LIT : TREE);
+    }
+    tx += rad + 3 + Math.round(r() * 5);
   }
-  for (let y = treeBase; y < L.sill; y++) for (let x = x0; x < x1; x++) px.set(x, y, mix(TREE, NEAR, 0.45));
-  return px;
+  for (let y = treeBase; y < L.sill; y++) for (let i = x0; i < x1; i++) px.set(i, y, mix(TREE, hex("#6c7a62"), 0.3));
+  return { px, chimneys };
 }
 
 // The room around the window: wall, light on the wall, frame, sill, and the things that don't move.
@@ -204,6 +253,7 @@ export class WindowScene {
   private L: Layout;
   private sky!: Pixels;
   private town!: Pixels;
+  private chimneys: Chimney[] = [];
   private room!: Pixels;
   private frame!: Pixels;
   private clouds: Cloud[] = [];
@@ -231,7 +281,7 @@ export class WindowScene {
   private build() {
     const L = this.L, r = rng(19);
     this.sky = paintSky(L);
-    this.town = paintTown(L);
+    ({ px: this.town, chimneys: this.chimneys } = paintTown(L));
     this.room = paintRoom(L);
     this.frame = new Pixels(L.w, L.h);
     this.clouds = Array.from({ length: L.phone ? 3 : 5 }, (_, i) => ({
@@ -260,6 +310,13 @@ export class WindowScene {
     for (let i = -14; i < 16; i++) px.set(L.sunX + i, L.sunY + 3, mix(hex("#e9d4cc"), hex("#fff2de"), clamp(1 - Math.abs(i) / 16)));
     for (let i = -10; i < 8; i++) px.set(L.sunX + i + 3, L.sunY + 4, hex("#dcc6c4"));
     px.over(this.town);
+    // Chimney smoke rising slowly and leaning with the morning breeze.
+    for (const c of this.chimneys) {
+      for (let i = 0; i < 6; i++) {
+        const k = (i / 6 + s * 0.05 + c.x * 0.013) % 1;
+        px.set(c.x + Math.round(k * 5 + Math.sin(s * 0.8 + i) * 0.8), c.y - k * 14, mix(hex("#f4ece6"), HAZE, k), 0.55 * (1 - k));
+      }
+    }
     px.over(this.room);
     paintCurtain(px, L, s);
     const siamese = this.cats[0], tabby = this.cats[1];
