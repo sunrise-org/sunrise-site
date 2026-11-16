@@ -4,7 +4,6 @@
 :root {
   --font-geist-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-fraunces: "Fraunces Variable", ui-serif, Georgia, serif;
   --font-geist-mono: "Geist Mono Variable", ui-monospace, monospace;
 }
 
@@ -53,7 +52,7 @@ sunrise-slot {
   --color-danger-ink: var(--danger-ink);
   --color-success-ink: var(--success-ink);
   --font-sans: var(--font-inter);
-  --font-display: var(--font-fraunces);
+  --font-display: var(--font-inter);
 }
 
 body {
@@ -116,6 +115,9 @@ select optgroup {
     -webkit-backdrop-filter: blur(20px) saturate(1.4);
     backdrop-filter: blur(20px) saturate(1.4);
   }
+
+  /* Cards without a backdrop blur are more solid, so the background cats never show through their text. */
+  .glass-panel.soft-press { --glass-opacity: 76%; }
 }
 
 .glass-panel.soft-press:hover {
@@ -801,13 +803,7 @@ select optgroup {
   list-style: none;
 }
 
-.docs-title {
-  background: linear-gradient(100deg, var(--foreground) 45%, #f7d6b6 78%, var(--accent));
-  filter: drop-shadow(0 0 22px rgb(242 150 90 / 0.22));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+
 
 .docs-pager:hover .docs-pager-arrow {
   color: var(--accent-ink);
@@ -950,7 +946,7 @@ select optgroup {
     padding-left: 0.9rem;
   }
 
-  .docs-nav-section {
+  .docs-nav-section[data-switched] {
     animation: docs-swap 260ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
   }
 
@@ -961,30 +957,6 @@ select optgroup {
   .docs-toc-mark {
     transition: translate 240ms cubic-bezier(0.22, 0.9, 0.3, 1.1), height 240ms ease;
   }
-
-  /* A page arrives in beats: its heading, its text, its outline. */
-  .docs-page > article > :is(nav:first-child, h1, .docs-lede),
-  .docs-page > div:last-child,
-  .docs-body {
-    animation: docs-arrive 480ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
-  }
-
-  .docs-page > article > h1 { animation-delay: 40ms; }
-  .docs-page > article > .docs-lede { animation-delay: 90ms; }
-  .docs-body { animation-delay: 150ms; }
-  .docs-page > div:last-child { animation-delay: 220ms; }
-
-  @keyframes docs-arrive {
-    from { opacity: 0; translate: 0 10px; }
-  }
-
-  .docs-cards > * {
-    animation: docs-arrive 520ms cubic-bezier(0.22, 0.9, 0.3, 1.1) both;
-  }
-
-  .docs-cards > :nth-child(1) { animation-delay: 120ms; }
-  .docs-cards > :nth-child(2) { animation-delay: 190ms; }
-  .docs-cards > :nth-child(3) { animation-delay: 260ms; }
 
   .docs-pager-arrow {
     transition: translate 240ms cubic-bezier(0.22, 0.9, 0.3, 1.3), color 160ms ease;
@@ -1031,74 +1003,37 @@ select optgroup {
   initial-value: 0;
 }
 
-/* Fixed behind the page (components/dawn-backdrop.tsx): a plum night above, a sun just under the horizon. */
+/* The original sunrise landscape is already textured and softened in the image asset. */
 .dawn {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(180deg, #221b1d 0%, #2c2427 30%, #33292b 56%, #3d3133 78%, #4a3a38 100%);
+  background: #2c292b;
 }
 
-.dawn > * {
-  position: absolute;
+.dawn > * { position: absolute; inset: 0; }
+.dawn > picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+.dawn > .dawn-cats {
+  inset: auto clamp(-48px, -3vw, -24px) 11% auto;
+  width: clamp(300px, 27vw, 430px);
+  aspect-ratio: 5 / 2;
+  filter: blur(2px);
 }
-
-.dawn-stars {
-  inset: 0 0 45%;
-  opacity: 0.5;
-  background-image:
-    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 33% 62%, #fff0dc 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 57% 27%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 74% 74%, #ffe6c8 50%, transparent 51%),
-    radial-gradient(1px 1px at 88% 12%, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 46% 88%, #fff0dc 50%, transparent 51%);
-  background-size: 23rem 17rem;
-  mask-image: linear-gradient(#000, transparent);
+.dawn-cats :is(img,canvas) { display: block; width: 100%; height: 100%; }
+.dawn-cats canvas { position: absolute; inset: 0; opacity: 0; }
+.dawn-cats canvas[data-ready] { opacity: 1; }
+.dawn-cats:has(canvas[data-ready]) > img { opacity: 0; }
+.dawn-grass { transform-origin: center bottom; }
+@media (prefers-reduced-motion: no-preference) {
+  .dawn-sun { animation: sunrise-arrive 45s ease-out both; }
+  .dawn-grass { animation: meadow-wind 12s ease-in-out infinite; }
+  @keyframes sunrise-arrive { from { transform: translateY(22px); opacity: .8; } to { transform: translateY(-10px); opacity: 1; } }
+  @keyframes meadow-wind { 0%,100% { transform: skewX(-.65deg) translateX(-.2%); } 50% { transform: skewX(.65deg) translateX(.2%); } }
 }
-
-/* The sun and its rays rise a little as the page scrolls. */
-.dawn-rise {
-  inset: 0;
-}
-
-.dawn-sun {
-  left: 50%;
-  bottom: -62vmax;
-  width: 120vmax;
-  aspect-ratio: 1;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 222 160 / 0.7) 0%, rgb(255 168 140 / 0.45) 20%, rgb(242 150 90 / 0.22) 38%, rgb(150 80 50 / 0.08) 56%, transparent 70%);
-  mix-blend-mode: screen;
-}
-
-.dawn-rays {
-  left: 50%;
-  bottom: -62vmax;
-  width: 160vmax;
-  aspect-ratio: 1;
-  translate: -50% 20vmax;
-  border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, rgb(255 205 175 / 0.07) 0deg 2.2deg, transparent 2.2deg 11deg);
-  mask-image: radial-gradient(circle, #000 18%, transparent 58%);
-  mix-blend-mode: screen;
-}
-
-.dawn-haze {
-  inset: -10%;
-  background:
-    radial-gradient(40rem 22rem at 18% 70%, rgb(242 150 90 / 0.13), transparent 70%),
-    radial-gradient(36rem 20rem at 82% 64%, rgb(255 170 110 / 0.1), transparent 70%),
-    radial-gradient(44rem 26rem at 70% 18%, rgb(110 120 150 / 0.16), transparent 70%);
-}
-
-/* The land: a soft dusk that deepens toward the bottom, with no edge, so nothing strikes through text. */
-.dawn-land {
-  inset: 55% 0 0;
-  background: linear-gradient(180deg, transparent, rgb(34 27 29 / 0.35) 60%, rgb(28 22 24 / 0.6));
+.dawn-shade {
+  background: linear-gradient(180deg, #241d2273, #241d2299 50%, #1e1c2047);
 }
 
 /* Scenes fade into the page instead of ending on a hard edge. */
@@ -1108,51 +1043,6 @@ select optgroup {
 
 .fade-y {
   mask-image: linear-gradient(transparent, #000 14%, #000 68%, transparent);
-}
-
-.dawn-grain {
-  inset: 0;
-  opacity: 0.06;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .dawn-sun {
-    animation: dawn-breathe 14s ease-in-out infinite;
-  }
-
-  @keyframes dawn-breathe {
-    50% { opacity: 0.82; scale: 1.04; }
-  }
-
-  .dawn-rays {
-    animation: dawn-turn 220s linear infinite;
-  }
-
-  @keyframes dawn-turn {
-    to { rotate: 1turn; }
-  }
-
-  .dawn-haze {
-    animation: dawn-drift 40s ease-in-out infinite alternate;
-  }
-
-  @keyframes dawn-drift {
-    to { translate: 3% -2%; }
-  }
-
-  @supports (animation-timeline: scroll()) {
-    .dawn-rise {
-      animation: dawn-rise linear both;
-      animation-timeline: scroll(root block);
-    }
-
-    @keyframes dawn-rise {
-      from { translate: 0 6vh; }
-      to { translate: 0 -5vh; }
-    }
-  }
 }
 
 /* Text links: the underline fills in gold from the left. */
@@ -1294,6 +1184,15 @@ select optgroup {
   background: linear-gradient(180deg, color-mix(in srgb, var(--background) 40%, transparent), color-mix(in srgb, var(--background) 90%, transparent) 4rem);
 }
 
+.footer-frame {
+  width: calc(100% - clamp(1.5rem, 4vw, 4rem));
+  margin-block: 1.5rem 1rem;
+  border: 1px solid #ad7f5b78;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #8f604313, transparent 45%), #302725b8;
+  box-shadow: inset 0 0 0 5px #513d3180, inset 0 0 0 6px #d49b6b24, 0 16px 40px -24px #140e0dcc;
+}
+
 .footer-horizon::before,
 .footer-horizon::after {
   content: "";
@@ -1375,22 +1274,151 @@ select optgroup {
   background: color-mix(in srgb, var(--lavender) 75%, transparent);
 }
 
-/* The land belongs to the top of the page: once reading starts it fades. */
-@supports (animation-timeline: scroll()) {
-  .dawn-land {
-    animation: dawn-set linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 70vh;
-  }
+.room-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 20 / 11;
+  align-self: end;
+  border-radius: 3px;
+  box-shadow: 0 16px 30px -16px #140e0db3;
+}
 
-  @keyframes dawn-set {
-    to { opacity: 0; }
+/* The frame overlays the art so the canvas and its cat hit areas keep the same coordinates. */
+.room-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border: clamp(6px, 1vw, 10px) solid;
+  border-color: #a57751 #604331 #4b3529 #886041;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #251d19, inset 0 0 0 3px #cc95633b, 0 0 0 1px #32241f, 0 1px 0 2px #c293643b;
+}
+
+.room-scene :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.room-scene canvas { position: absolute; inset: 0; opacity: 0; }
+.room-scene canvas[data-ready] { opacity: 1; }
+.cozy-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 20rem;
+}
+
+@media (max-width: 48rem) {
+  .cozy-heading { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cozy-heading .room-scene { max-width: 30rem; justify-self: end; margin-top: 1rem; }
+  .dawn > .dawn-cats { left: -12px; right: auto; width: min(82vw, 320px); bottom: 3%; transform: scaleX(-1); filter: blur(1px); }
+}
+
+.window-scene { container-type: size; }
+
+.window-scene :is(img, canvas) {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(100%, 160cqh);
+  height: auto;
+  aspect-ratio: 8 / 5;
+  image-rendering: pixelated;
+}
+
+@media (min-width: 56.001rem) {
+  .font-display { letter-spacing: -0.025em; }
+}
+
+.window-scene canvas { opacity: 0; }
+.window-scene canvas[data-ready] { opacity: 1; }
+
+@media (max-width: 56rem) {
+  .window-scene :is(img, canvas) {
+    top: auto;
+    bottom: 0;
+    width: min(100%, 28rem);
+    aspect-ratio: 1;
   }
 }
 
-/* The footer's "Pause animations": every CSS animation and transition holds where it is. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="paused"]) :is(.window-scene, .room-scene) canvas { transition: opacity 150ms; }
+}
+
+/* The footer's "Pause animations": every CSS animation holds where it is. */
 :root[data-motion="paused"] *,
 :root[data-motion="paused"] *::before,
 :root[data-motion="paused"] *::after {
   animation-play-state: paused !important;
 }
+
+/* Small visitors live on real card edges; they never take space from the text. */
+#cat-visitors { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: clip; }
+.cat-visitor { position: absolute; pointer-events: none; z-index: 4; }
+.cat-visitor-button { display: block; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.cat-visitor-button:focus-visible, .window-cat-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.cat-visitor--peek { top: -47px; right: 1.25rem; width: 48px; height: 48px; overflow: hidden; }
+.cat-visitor--peek .cat-visitor-button { width: 48px; height: 48px; }
+.cat-visitor--walk { top: -51px; left: 0; width: 100%; height: 54px; overflow: hidden; }
+.cat-visitor--walk .cat-visitor-button { width: 72px; height: 54px; }
+.cat-sprite { display: block; image-rendering: pixelated; background-repeat: no-repeat; pointer-events: none; }
+.cat-sprite--peek { width: 48px; height: 48px; background-size: 384px 48px; animation: cat-peek-frames 2s steps(8) infinite; }
+.cat-sprite--walk { width: 72px; height: 54px; background-size: 576px 54px; animation: cat-walk-frames 800ms steps(8) infinite; }
+.cat-sprite--hang { width: 72px; height: 54px; background-size: 72px 54px; }
+@keyframes cat-peek-frames { to { background-position-x: -384px; } }
+@keyframes cat-walk-frames { to { background-position-x: -576px; } }
+.cat-visitor[data-hold="true"] *, .cat-visitor[data-petted] * { animation-play-state: paused !important; }
+.cat-visitor--balloon { position: absolute; right: clamp(12px, 3vw, 48px); bottom: 14px; width: 90px; height: 160px; }
+.cat-balloon-button { position: absolute; top: 0; left: 19px; width: 52px; height: 68px; }
+.cat-visitor--balloon .cat-sprite { position: absolute; top: 106px; left: -10px; }
+.cat-balloon { position: absolute; inset: 0; border: 1px solid #efb391; border-radius: 50% 50% 46% 46%; background: radial-gradient(ellipse at 30% 25%, #ffc39b, #d96d48 55%, #a94736); box-shadow: inset -5px -5px 0 #a9473626; }
+.cat-balloon::after { content: ""; position: absolute; bottom: -5px; left: 21px; border-inline: 4px solid transparent; border-bottom: 6px solid #d96d48; }
+.cat-balloon-string { position: absolute; top: 70px; left: 45px; height: 62px; width: 1px; background: #e4c7a5; transform: rotate(-4deg); transform-origin: top; }
+.cat-visitor[data-popped] .cat-balloon, .cat-visitor[data-popped] .cat-balloon-string { visibility: hidden; }
+.cat-visitor[data-popped]::after { content: "!"; position: absolute; bottom: 33px; left: 55px; color: var(--accent-ink); font-weight: 600; }
+.window-cat-hit { position: absolute; z-index: 3; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; }
+.cat-reply { position: absolute; bottom: calc(100% - 8px); left: 50%; transform: translateX(-50%); display: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px 12px 12px 2px; background: var(--surface); color: var(--foreground); font-size: 13px; white-space: nowrap; }
+.window-cat-hit[data-reacting] .cat-reply { display: block; }
+@media (prefers-reduced-motion: reduce) { .cat-visitor { display: none; } }
+
+/* Native document transitions preserve the header and docs navigation. */
+.site-header { view-transition-name: site-header; }
+.docs-page > article { view-transition-name: docs-article; }
+.docs-nav-panel { view-transition-name: docs-sidebar; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: page-leave 100ms ease-out both; }
+  ::view-transition-new(root) { animation: page-arrive 180ms ease-out both; }
+  ::view-transition-old(docs-article) { animation: page-leave 100ms ease-out both; }
+  ::view-transition-new(docs-article) { animation: docs-arrive 200ms ease-out both; }
+  ::view-transition-group(site-header), ::view-transition-group(docs-sidebar) { animation-duration: 0s; }
+  @keyframes page-leave { to { opacity: 0; } }
+  @keyframes page-arrive { from { opacity: 0; } }
+  @keyframes docs-arrive { from { opacity: 0; transform: translateY(7px); } }
+}
+:root[data-motion="paused"]::view-transition-group(*),
+:root[data-motion="paused"]::view-transition-old(*),
+:root[data-motion="paused"]::view-transition-new(*) { animation: none !important; }
+.site-header { max-width: 72rem; margin-inline: auto; border-radius: 20px; background: #362c2ff2; box-shadow: 0 5px 24px #1b13152b; }
+.site-header[data-retracted] { transform: translateY(calc(-100% - 24px)); }
+.site-header:has(:focus-visible) { transform: translateY(0); }
+.site-header .nav-link { border-radius: 999px; padding: 8px 12px; }
+.site-header .nav-link[aria-current="page"] { background: #f4b98c15; color: var(--accent-ink); }
+.site-header .nav-link::after { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="paused"]) .site-header { transition: transform 220ms ease, background-color 160ms ease; }
+}
+@media (max-width: 48rem) {
+  .glass-panel, .docs-body { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .site-header { background: #362c2f; }
+  .footer-horizon::after { animation: none; filter: none; }
+}
+.skip-link { position: fixed; z-index: 100; left: 1rem; top: 1rem; padding: 12px 18px; border-radius: 10px; background: var(--foreground); color: var(--background); font-weight: 600; transform: translateY(-160%); }
+.skip-link:focus { transform: translateY(0); }
+#cat-visitors { z-index: 40; }

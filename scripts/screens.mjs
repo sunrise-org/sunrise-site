@@ -10,6 +10,8 @@ export const PAGES = [
   { name: "docs-index", path: "/docs" },
   { name: "mods", path: "/mods" },
   { name: "releases", path: "/releases" },
+  { name: "development", path: "/development" },
+  { name: "download", path: "/download" },
   { name: "perf", path: "/perf" },
   { name: "team", path: "/team" },
   { name: "faq", path: "/faq" },

@@ -1,0 +1,46 @@
+import { startWindowScene } from "./window-scene.ts";
+import { motionPaused, setMotionPaused, storedMotionPaused } from "../components/motion";
+import { roomScene, type RoomKind } from "./room-scene.ts";
+import { animatePixels } from "./animate.ts";
+import { startCatVisits } from "./cat-visits.ts";
+import { dawnCats } from "./dawn-cats.ts";
+
+// Start the decorative scene without waiting for the React islands to hydrate.
+if (storedMotionPaused()) setMotionPaused(true);
+for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-dawn-cats]")) {
+  const render=dawnCats(),context=canvas.getContext("2d");
+  if(!context) continue;
+  animatePixels(canvas,(time)=>context.putImageData(render(time).image(),0,0),motionPaused,12);
+  canvas.dataset.ready="";
+}
+for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-window-scene]")) {
+  startWindowScene(canvas, { paused: motionPaused });
+  canvas.dataset.ready = "";
+}
+for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-room-scene]")) {
+  const kind = canvas.dataset.roomScene as RoomKind;
+  if (!["development", "faq", "lost", "releases"].includes(kind)) continue;
+  const scene = roomScene(kind), context = canvas.getContext("2d");
+  if (!context) continue;
+  const clock = animatePixels(canvas, (time) => context.putImageData(scene.render(time).image(), 0, 0));
+  const timers = new Map<HTMLButtonElement, ReturnType<typeof setTimeout>>();
+  for (const button of canvas.parentElement!.querySelectorAll<HTMLButtonElement>("[data-room-cat]")) {
+    button.addEventListener("click", () => {
+      if (!motionPaused() && !matchMedia("(prefers-reduced-motion: reduce)").matches) scene.react(Number(button.dataset.roomCat), clock.time);
+      button.dataset.reacting = "";
+      clearTimeout(timers.get(button));
+      timers.set(button, setTimeout(() => { delete button.dataset.reacting; timers.delete(button); }, 3600));
+    });
+  }
+  canvas.dataset.ready = "";
+}
+startCatVisits();
+
+// A saved pause choice also suppresses browser-managed navigation animations.
+const holdTransition = (event: Event) => {
+  if (motionPaused() || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    (event as Event & {viewTransition?: {skipTransition(): void}}).viewTransition?.skipTransition();
+  }
+};
+window.addEventListener("pageswap", holdTransition);
+window.addEventListener("pagereveal", holdTransition);

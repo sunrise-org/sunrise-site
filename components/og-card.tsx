@@ -7,7 +7,7 @@ import { cached } from "@/lib/cache";
 
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
-const DEFAULT_FOOTER = "Free and open source · Windows, macOS and Linux";
+const DEFAULT_FOOTER = "Free · Public source · Launcher coming soon";
 const MAX_ICON_BYTES = 512 * 1024;
 const ALLOWED_ICON_HOSTS = new Set([
   "sunrise-org.github.io",
@@ -147,7 +147,7 @@ export async function ogCard({ kicker, title, accent, footer = DEFAULT_FOOTER, i
           }}
         />
         <div style={{ position: "absolute", top: 0, left: 0, width: OG_WIDTH, height: OG_HEIGHT, background: "rgba(16, 10, 31, 0.8)" }} />
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", height: "100%", padding: "64px 72px" }}>
+        <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", boxSizing: "border-box", width: "100%", height: "100%", padding: "64px 72px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <svg width={64} height={64} viewBox="0 0 16 16">
               <path fill="#e0458a" d="M1 12h14v1H1zM1 13h14v1H1z" />

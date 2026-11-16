@@ -1,5 +1,4 @@
 import Link from "@/components/link";
-import { PixelCritter } from "@/components/pixel-critter";
 
 // The docs home's two learning paths, in the order a newcomer reads them; each title is its page's own title.
 const TRACKS = [
@@ -43,10 +42,9 @@ export function DocsPath() {
       <h2 id="docs-path" className="scroll-mt-28 font-display text-2xl font-semibold text-foreground">
         Pick where to start
       </h2>
-      <div className="relative mt-12 grid gap-4 md:grid-cols-2">
-        <PixelCritter kind="crab" seed={11} scale={2.5} className="absolute right-5 bottom-[calc(100%-3px)]" />
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
         {TRACKS.map((track) => (
-          <div key={track.id} className="rounded-2xl border border-line bg-surface p-6">
+          <div key={track.id} data-cat-visit={track.id === "play" ? "peek" : "walk"} className="relative rounded-2xl border border-line bg-surface p-6">
             <h3 className="font-display text-xl font-semibold text-foreground">{track.title}</h3>
             <p className="mt-1 text-[15px] text-muted">{track.lead}</p>
             <ol className="mt-5 space-y-1">

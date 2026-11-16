@@ -57,12 +57,12 @@ function ReleaseSummary({ release, numberLocale, t }: { release: Release; number
     <>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <KindChip kind={release.kind} t={t} />
-        <span className="text-[17px] font-medium text-foreground transition-colors group-data-seen:text-muted">{name}</span>
+        <span className="min-w-0 [overflow-wrap:anywhere] text-[17px] font-medium text-foreground transition-colors group-data-seen:text-muted">{name}</span>
       </span>
       {headline && (
-        <span className="mt-1.5 block text-[15px] text-pretty text-muted group-data-seen:text-muted">{headline}</span>
+        <span className="mt-1.5 block [overflow-wrap:anywhere] text-[15px] text-pretty text-muted group-data-seen:text-muted">{headline}</span>
       )}
-      <span className="mt-1.5 block text-sm text-muted">
+      <span className="mt-1.5 block [overflow-wrap:anywhere] text-sm text-muted">
         <time dateTime={release.published}>{when(numberLocale, release.published)}</time>
         <Dot />
         {release.tag}
@@ -86,14 +86,14 @@ function ReleaseBody({ release, t, newTab }: { release: Release; t: T; newTab: s
           <h3 className="text-sm font-medium text-muted">{t.downloads}</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {release.assets.map((a) => (
-              <li key={a.name}>
+              <li key={a.name} className="min-w-0 max-w-full">
                 <a
                   href={a.url}
-                  className="inline-flex items-center gap-2 rounded-lg bg-lavender px-3 py-2 text-sm text-muted transition-colors hover:bg-sky-surface hover:text-foreground"
+                  className="inline-flex max-w-full items-center gap-2 rounded-lg bg-lavender px-3 py-2 text-sm text-muted transition-colors hover:bg-sky-surface hover:text-foreground"
                 >
-                  <DownloadIcon className="size-4" />
-                  {a.name}
-                  <span className="text-muted">{fileSize(a.size)}</span>
+                  <DownloadIcon className="size-4 shrink-0" />
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{a.name}</span>
+                  <span className="shrink-0 text-muted">{fileSize(a.size)}</span>
                 </a>
               </li>
             ))}

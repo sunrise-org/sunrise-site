@@ -137,7 +137,7 @@ export function ApplyForm() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
       <p className="text-sm font-medium text-muted">
         Apply <span className="mx-1.5 text-muted">·</span> Support, Mod
       </p>

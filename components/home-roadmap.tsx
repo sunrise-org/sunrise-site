@@ -34,8 +34,8 @@ export function HomeRoadmap({ locale }: { locale: Locale }) {
         </div>
 
         <ul className="reveal mt-10 grid gap-4 md:grid-cols-3">
-          {COLUMNS.map(({ key, pill }) => (
-            <li key={key} className="rounded-2xl border border-line bg-surface p-6">
+          {COLUMNS.map(({ key, pill }, i) => (
+            <li key={key} data-cat-visit={i === 0 ? "peek" : i === 2 ? "walk" : undefined} className="relative rounded-2xl border border-line bg-surface p-6">
               <span className={`inline-flex rounded-md border px-2 py-0.5 font-mono text-[11.5px] ${pill}`}>{t[key]}</span>
               <ul className="mt-4 space-y-2.5 text-[15px] leading-snug text-muted">
                 {t.items[key].map((item) => (

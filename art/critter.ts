@@ -1,5 +1,6 @@
 // One animal on its own small canvas, standing on the canvas's bottom edge: a crab, or a cat from the window scene.
 import { Pixels, rng } from "./core.ts";
+import { animatePixels } from "./animate.ts";
 import { CAT_H, CAT_W, drawCat } from "./cat.ts";
 import { Cat, SIAMESE_WAYS, Stage, TABBY_WAYS, type State } from "./cat-actions.ts";
 import { Crab, CRAB_H, CRAB_W, drawCrab } from "./crab.ts";
@@ -41,37 +42,15 @@ export function critter(kind: CritterKind, seed = 4, start: State = "sit") {
 
 // Runs a critter on a canvas; returns a function that stops it.
 export function startCritter(canvas: HTMLCanvasElement, kind: CritterKind, opts: { paused?: () => boolean; seed?: number; start?: State } = {}) {
+  return startPixelAnimation(canvas, critter(kind, opts.seed, opts.start), opts.paused);
+}
+
+// Shared clock for small, fixed-size scenes and their animals.
+export function startPixelAnimation(canvas: HTMLCanvasElement, c: { w: number; h: number; stage: Stage; render(t: number): Pixels }, paused?: () => boolean) {
   const g = canvas.getContext("2d");
   if (!g) return () => {};
-  const c = critter(kind, opts.seed, opts.start);
   canvas.width = c.w;
   canvas.height = c.h;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let raf = 0, visible = true, clock = 0, prev = 0;
-  const draw = () => g.putImageData(c.render(clock).image(), 0, 0);
-  const loop = (t: number) => {
-    const paused = opts.paused?.() ?? false;
-    c.stage.paused = paused;
-    if (!paused && prev) clock += Math.min(t - prev, 100);
-    prev = t;
-    draw();
-    raf = visible && !document.hidden ? requestAnimationFrame(loop) : 0;
-    if (!raf) prev = 0;
-  };
-  const wake = () => {
-    if (!raf && visible && !document.hidden && !still) raf = requestAnimationFrame(loop);
-  };
-  const seen = new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    wake();
-  });
-  draw();
-  seen.observe(canvas);
-  document.addEventListener("visibilitychange", wake);
-  wake();
-  return () => {
-    cancelAnimationFrame(raf);
-    seen.disconnect();
-    document.removeEventListener("visibilitychange", wake);
-  };
+  const clock = animatePixels(canvas, (time) => g.putImageData(c.render(time).image(), 0, 0), paused);
+  return clock.stop;
 }

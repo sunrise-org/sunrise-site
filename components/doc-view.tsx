@@ -87,7 +87,7 @@ export function DocView({ doc, prev, next, children }: { doc: Doc; prev: Doc | n
 
         {children}
 
-        <nav aria-label="Next and previous pages" className="mt-16 grid gap-3 sm:grid-cols-2">
+        <nav data-cat-visit="balloon" aria-label="Next and previous pages" className="mt-16 grid gap-3 sm:grid-cols-2">
           <PagerLink doc={prev} rel="prev" />
           <PagerLink doc={next} rel="next" />
         </nav>

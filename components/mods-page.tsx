@@ -9,7 +9,7 @@ export async function ModsPage({ locale }: { locale: Locale }) {
   const [mods, ratings] = await Promise.all([getMods(), getModRatings()]);
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <section className="pt-28 pb-16 sm:pt-32 sm:pb-20">
         <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
           <h1 className="sr-only">{t.srTitle}</h1>

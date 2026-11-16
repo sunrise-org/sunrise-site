@@ -119,11 +119,11 @@ function Downloads({ launcher }: { launcher: LauncherRelease }) {
 export async function DownloadPage() {
   const launcher = await getLauncherRelease();
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <section className="relative isolate min-h-[max(70svh,40rem)] overflow-hidden max-[56rem]:min-h-[max(100svh,52rem)]">
-        <WindowScene className="absolute inset-0 -z-10 [mask-image:linear-gradient(#000_88%,transparent)]" />
+        <WindowScene className="absolute inset-0 z-0" />
         <div aria-hidden className="h-18" />
-        <div className="mx-auto w-full max-w-6xl px-6 pt-14 pb-16 lg:px-10 lg:pt-24">
+        <div className="pointer-events-none relative z-10 mx-auto w-full max-w-6xl px-6 pt-14 pb-16 lg:px-10 lg:pt-24 [&>*]:pointer-events-auto">
           <h1 className="font-display text-[clamp(2.25rem,9vw,3.6rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-foreground">
             <span className="block">Download</span>
             <span className="block pb-1 text-accent">Sunrise.</span>

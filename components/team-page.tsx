@@ -1,7 +1,6 @@
 import Image from "@/components/image";
 import { PixelCritter } from "@/components/pixel-critter";
 import Link from "@/components/link";
-import { getSitePulls } from "@/components/contributors";
 import { GitHubIcon } from "@/components/icons";
 import { UPSTREAM_URL } from "@/components/links";
 import { Initial } from "@/components/sunrise-team";
@@ -28,10 +27,9 @@ function Detail({ children }: { children: React.ReactNode }) {
   return <span className="mt-4 text-[15px] leading-relaxed text-pretty text-muted">{children}</span>;
 }
 
-export async function TeamPage() {
-  const pulls = await getSitePulls();
+export function TeamPage() {
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-32 pb-24 sm:pt-40 lg:px-10">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-6 pt-32 pb-24 sm:pt-40 lg:px-10">
       <p className="text-sm font-medium text-muted">Sunrise</p>
       <h1 className="mt-4 font-display text-[clamp(2.25rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-foreground">
         The <span className="text-accent">team</span>
@@ -73,20 +71,17 @@ export async function TeamPage() {
         playsunrise.net is made by Xmilon and Umut.
       </p>
       <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {SITE_MAKERS.map((login) => {
-          const n = pulls?.[login];
-          return (
+        {SITE_MAKERS.map((login) => (
             <li key={login}>
               <a href={profileUrl(login)} target="_blank" rel="noreferrer" className={LINK_CARD}>
                 <Image src={avatarUrl(login)} alt="" width={72} height={72} className="size-18 rounded-full" />
                 <Name>{memberOf(login)?.name ?? login}</Name>
                 <Handle login={login} />
-                <Detail>{n === undefined ? "Site maker" : `Site maker · ${n} pull request${n === 1 ? "" : "s"} to this site`}</Detail>
+                <Detail>Site maker</Detail>
                 {NEW_TAB}
               </a>
             </li>
-          );
-        })}
+        ))}
       </ul>
 
       <p className="mt-16 text-[15px] leading-relaxed text-muted">

@@ -253,7 +253,7 @@
 .dropZoneActive { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--well)); }
 .fileType { color: var(--accent-soft); font: 12px/1.5 var(--mono); padding: 3px 9px; border-radius: 6px; background: color-mix(in srgb, var(--primary) 22%, transparent); }
 .landingHeading { margin: 0; color: var(--ink); font-family: var(--display); font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
-.privacyNote { margin: 20px 0 0; color: rgb(255 255 255 / 0.5); font-size: 13px; line-height: 1.6; }
+.privacyNote { margin: 20px 0 0; color: rgb(255 255 255 / 0.6); font-size: 13px; line-height: 1.6; }
 .privacyNote a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .privacyNote a:hover { color: var(--ink); }
 .recordPanel { padding: 24px; border-radius: 16px; background: var(--surface); color: rgb(255 255 255 / 0.65); font-size: 14px; }

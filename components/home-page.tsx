@@ -35,7 +35,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
   const game = releases?.find((r) => r.kind === "horizon");
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <JsonLd
         data={{
           "@graph": [
@@ -75,7 +75,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               screenshot: SCREENSHOTS,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               isAccessibleForFree: true,
-              license: "https://opensource.org/license/mit",
+              license: "https://polyformproject.org/licenses/shield/1.0.0",
               author: AUTHOR,
               isBasedOn: {
                 "@type": "SoftwareApplication",

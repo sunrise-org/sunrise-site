@@ -55,6 +55,7 @@ export function Community({ locale }: { locale: Locale }) {
   const t = getMessages(locale).home.community;
   return (
     <section
+      data-cat-visit="balloon"
       id="community"
       aria-labelledby="community-title"
       className="relative isolate mb-8 scroll-mt-14 overflow-hidden py-16  sm:py-24"

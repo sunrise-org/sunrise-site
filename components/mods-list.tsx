@@ -22,7 +22,7 @@ import {
 import { GitHubStars, ModIcon, Stars } from "@/components/mods-ui";
 import { liveMods, liveRatings, useLive } from "@/lib/live";
 
-const SEGMENT = "h-8 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const SEGMENT = "min-h-8 max-w-full rounded-md px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const segment = (on: boolean) => `${SEGMENT} ${on ? "bg-sky-surface text-foreground" : "text-muted hover:text-foreground"}`;
 
 const isKind = (k: string | null): k is string => k === "all" || KINDS.some(([value]) => value === k);
@@ -150,7 +150,7 @@ export function ModsList({ projects: listed, ratings: rated, t, numberLocale }: 
             </button>
           ))}
         </div>
-        <div role="group" aria-label={t.orderGroup} className="flex w-fit rounded-lg bg-lavender p-1">
+        <div role="group" aria-label={t.orderGroup} className="flex w-fit max-w-full flex-wrap rounded-lg bg-lavender p-1">
           {SORTS.map(([value]) => (
             <button key={value} type="button" aria-pressed={order === value} onClick={() => setOrder(value)} className={segment(order === value)}>
               {t.sorts[value]}

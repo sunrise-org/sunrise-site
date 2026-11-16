@@ -1,5 +1,5 @@
 import { ApiGapsEvidence } from "@/components/api-gaps-evidence";
-import { PixelCritter } from "@/components/pixel-critter";
+import { RoomScene } from "@/components/room-scene";
 import { ApiGapsFilter } from "@/components/api-gaps-filter";
 import { Ext, RichText } from "@/components/api-gaps-rich";
 import { Synced } from "@/components/api-gaps-synced";
@@ -140,24 +140,28 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
   const stale = sync.commit !== "" && !sync.fresh;
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <article className="mx-auto w-full max-w-5xl px-6 pt-32 pb-20 text-[16px] leading-relaxed text-pretty text-white/70 sm:pt-40 sm:pb-28 lg:px-10">
-        <p className="text-sm font-medium text-white/60">Development</p>
-        <h1 className="mt-4 font-display text-[clamp(2.25rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-white">
-          <span className="block">What works,</span>
-          <span className="block pb-1 text-accent">and what&apos;s next.</span>
-        </h1>
-        <p className="mt-6 max-w-3xl text-lg text-white/70">
-          Where Sunrise stands today: what has shipped, what is being built and what comes later, then every capability of the
-          native mod API, row by row.
-        </p>
+        <div className="cozy-heading">
+          <div>
+            <p className="text-sm font-medium text-white/60">Development</p>
+            <h1 className="mt-4 font-display text-[clamp(2.25rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-white">
+              <span className="block">What works,</span>
+              <span className="block pb-1 text-accent">and what&apos;s next.</span>
+            </h1>
+            <p className="mt-6 max-w-3xl text-lg text-white/70">
+              Where Sunrise stands today: what has shipped, what is being built and what comes later, then every capability of the
+              native mod API, row by row.
+            </p>
+          </div>
+          <RoomScene kind="development" />
+        </div>
 
         <section aria-labelledby="project" className="mt-12">
           <h2 id="project" className={H2}>
             The project
           </h2>
           <div className="relative mt-5">
-            <PixelCritter kind="crab" seed={6} className="absolute right-6 bottom-[calc(100%-3px)]" />
             <ul className="overflow-hidden rounded-2xl border border-line">
             {PROJECT.map((row) => {
               const detail = row.detail

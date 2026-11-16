@@ -11,13 +11,13 @@ export const metadata = pageMetadata({
   path: "/mods/policy",
 });
 
-const SOURCE = "https://github.com/sunrise-org/horizon-mods/blob/main/MOD-POLICY.md";
+const SOURCE = "https://github.com/sunrise-org/sunrise-mods/blob/main/MOD-POLICY.md";
 const LINK = "text-[#fbe2c4] underline decoration-[#fbe2c4]/40 underline-offset-4 transition-colors hover:text-white";
 
 export default async function PolicyPage() {
   const policy = await getModPolicy();
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
       <Link href="/mods" className="text-sm font-medium text-muted transition-colors hover:text-foreground">
         ← Every mod
       </Link>
@@ -41,7 +41,7 @@ export default async function PolicyPage() {
           MOD-POLICY.md
         </a>
         . To ask for a takedown:{" "}
-        <a href="https://github.com/sunrise-org/horizon-mods/issues/new?template=takedown.yml" className={LINK}>
+        <a href="https://github.com/sunrise-org/sunrise-mods/issues/new?template=takedown.yml" className={LINK}>
           the takedown form
         </a>
         , or privately through{" "}

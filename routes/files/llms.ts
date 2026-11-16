@@ -3,7 +3,7 @@ import { DISCORD_URL, GITHUB_URL, UPSTREAM_URL } from "@/components/links";
 import { absolute, SITE_URL } from "@/components/site";
 
 const PAGES = [
-  ["Download and releases", "/releases", "every game, launcher and nightly release, with notes and downloads"],
+  ["Download and releases", "/releases", "every release with its notes and downloads: the mod SDK now, game and launcher releases to come"],
   ["Mods", "/mods", "mods, modpacks and resource packs made for Sunrise, each reviewed before it was listed"],
   ["Team", "/team", "who makes Sunrise and this site"],
 ];
@@ -16,9 +16,9 @@ export async function llmsTxt() {
   const lines = [
     "# Sunrise",
     "",
-    "> Sunrise is Minecraft: Java Edition 26.3 rewritten from scratch in Rust, sometimes called Minecraft Rust Edition. It is free, open source under the MIT licence, and unofficial: it is not approved by or associated with Mojang or Microsoft.",
+    "> Sunrise is Minecraft: Java Edition 26.3 rewritten from scratch in Rust, sometimes called Minecraft Rust Edition. It is free, its source is public under PolyForm Shield 1.0.0, and it is unofficial: it is not approved by or associated with Mojang or Microsoft.",
     "",
-    "- Players install it with the Sunrise launcher, for Windows x64 and ARM64, macOS on Apple Silicon and Intel, and Linux x86-64.",
+    "- There is no game or launcher release yet. The Sunrise launcher, for Windows x64 and ARM64, macOS on Apple Silicon and Intel, and Linux x86-64, is coming; mod authors can already build against the mod SDK.",
     "- It contains no Minecraft code, assets or data. It builds its game files from the player's own legally obtained copy of Minecraft: Java Edition 26.3, on their computer.",
     "- It reads the same worlds, plays by the same rules and generates the same terrain as the Java game. Differential harnesses feed the same inputs to Sunrise and to vanilla and compare the results.",
     "- Forge, NeoForge, Fabric and Quilt mods do not run in it. It has its own mod system, and the launcher can carry over the content of some Java mods.",
@@ -27,7 +27,7 @@ export async function llmsTxt() {
     "",
     "## Pages",
     "",
-    `- [Home](${SITE_URL}): what Sunrise is, its parity with vanilla, and the launcher download`,
+    `- [Home](${SITE_URL}): what Sunrise is, its progress against vanilla, and the launcher to come`,
     ...PAGES.map(([title, path, about]) => `- [${title}](${absolute(path)}): ${about}`),
     ...[...groups].flatMap(([group, pages]) => [
       "",

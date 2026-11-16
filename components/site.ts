@@ -19,7 +19,7 @@ export const KEYWORDS = [
   "Minecraft Java Edition 26.3",
   "Minecraft without Java",
   "Minecraft server in Rust",
-  "open source Minecraft client",
+  "source available Minecraft client",
 ];
 export const OPERATING_SYSTEMS = "Windows x64 or ARM64, macOS 12 or later on Apple Silicon or Intel, Linux x86-64";
 export const AUTHOR = { "@type": "Organization", name: "Sunrise", url: "https://github.com/sunrise-org" } as const;

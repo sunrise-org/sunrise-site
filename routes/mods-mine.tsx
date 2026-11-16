@@ -42,7 +42,7 @@ function owned(p: ModProject): OwnedProject {
 export default async function MyModsPage() {
   const projects = ((await getMods()) ?? []).filter((p) => p.owners?.length).map(owned);
   return (
-    <main className="mx-auto w-full max-w-4xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-4xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
       <Link href="/mods" className="text-sm font-medium text-muted transition-colors hover:text-foreground">
         ← Every mod
       </Link>

@@ -1,6 +1,6 @@
 # Contribute
 
-Sunrise is open source and takes pull requests. The one rule that shapes everything: **it plays exactly like vanilla.** Wherever vanilla has a feature, vanilla is the specification.
+Sunrise's source is public under [PolyForm Shield 1.0.0](https://github.com/sunrise-org/sunrise/blob/main/LICENSE), and it takes pull requests. The one rule that shapes everything: **it plays exactly like vanilla.** Wherever vanilla has a feature, vanilla is the specification.
 
 Questions, ideas, bugs and feature requests go in [GitHub issues](https://github.com/sunrise-org/sunrise/issues). If you want to take something on, say so in its issue so nobody else starts the same work.
 

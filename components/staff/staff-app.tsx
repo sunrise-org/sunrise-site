@@ -389,7 +389,7 @@ export function StaffApp({ view }: { view: string }) {
   else body = <Signed view={view} who={who} onSignedOut={signOut} />;
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <div className="mx-auto w-full max-w-6xl px-6 pt-32 pb-8 sm:pt-36 lg:px-10">
         <Header view={view} message={message} />
       </div>

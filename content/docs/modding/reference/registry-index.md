@@ -120,7 +120,7 @@ them into the profile's game folder.
 ## Submitting a project
 
 Submit through [playsunrise.net/mods/submit](https://playsunrise.net/mods/submit) ([Publishing your mod](../how-to/publish.md)); the service opens a pull request on
-[sunrise-org/horizon-mods](https://github.com/sunrise-org/horizon-mods). Your page needs:
+[sunrise-org/sunrise-mods](https://github.com/sunrise-org/sunrise-mods). Your page needs:
 
 - A description of 50–10,000 characters after trimming.
 - 1–3 categories from your project kind’s list and up to 10 lowercase tags.

@@ -3,8 +3,8 @@
 Sunrise's public site: [Astro](https://astro.build) prerenders every page to static files, React islands refresh the
 live parts in the browser, and Caddy serves the files. Every route the old Next.js server answered (Kira's feeds,
 `/api/revalidate`, perf captures, release views, the registry and staff passthroughs) is the Rust `site` service in
-[`services/site`](../../services/site/README.md). The site was designed and built by Anthony S of
-[DezerX](https://dezerx.com) for Horizon and carried on by Sunrise; this is the same site, on a different stack.
+[`services/site`](../../services/site/README.md). Sunrise's site is made by Xmilon and Umut, with an original
+morning window scene, pixel animals and a layout built around Sunrise's docs and development.
 
 Until umceko runs the cutover below, playsunrise.net keeps deploying from `sunrise-org/sunrise-site`.
 
@@ -82,8 +82,22 @@ scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), per
 ## Data
 
 At build time the loaders read GitHub (`GITHUB_TOKEN`, a read-only token, lifts the limit), the mod registry's index
-(`MODS_INDEX_URL` points a build elsewhere) and the game's branch (`GAME_REPO`, `GAME_REF`; README parity numbers,
+(`MODS_INDEX_URL` points a build elsewhere) and the game's branch (`GAME_REPO`, `GAME_REF`, defaulting to `sunrise-org/sunrise` at `main`; README parity numbers,
 `docs/api/*.md`). `lib/cache.ts` reads each once per build. A source that fails shows its page's fallback, as before.
+
+Contributor and team profile pictures are fetched from GitHub during the build, resized to 96px WebP files and served
+from `/avatars/`. The contributor list sorts the combined repository counts from most commits to least. Newly seen
+contributors use the image service until the next build includes their picture; the static preview needs no API for
+the pictures already built.
+
+## Background artwork
+
+`art/dawn-landscape.ts` draws separate sky, rising sun, terrain and meadow layers.
+Run `node --experimental-strip-types scripts/dawn-stills.mjs` after changing it. This writes separate desktop and
+phone WebP compositions in `public/art/`; `DawnBackdrop` chooses them with picture sources. Texture and softening
+are baked into the scenery. CSS moves the sun and grass; `art/dawn-cats.ts` keeps the seated cats looking left
+toward the sunrise, with ear, tail and head movements in a 100×40 canvas capped at 12fps. It follows the pause,
+reduced-motion and tab-visibility controls; the tiny cat layer is softened separately.
 
 ## Caddy
 
@@ -121,6 +135,22 @@ must have every key, `tsc` checks it), read through `components/i18n.ts`. Spanis
 rendering the same component with `locale="es"`; a page joins a language through `TRANSLATED_PATHS`
 (`components/i18n-text.ts`), which drives the header, the footer's language links, hreflang and the sitemap.
 Machine translations start unreviewed: `npm run i18n:unreviewed -- es` lists them.
+
+## Room artwork
+
+The window and page rooms are drawn in `art/`. `Page.astro` starts their canvases with a bundled script before the
+React islands hydrate. Static PNGs use the same first frame and sizing; regenerate them after an art change with
+`node --experimental-strip-types scripts/window-stills.mjs`. The rooms follow the footer's pause switch and reduced
+motion. The reading area stays clear; card-edge cats are occasional visitors rather than permanent furniture.
+
+The shared canvas clock stops on pause, reduced motion, background tabs and offscreen canvases. It paints at 24fps on
+desktop and 12fps on phones. Roaming cats use small pre-rendered sprite sheets and compositor transforms, one visitor
+at a time. The balloon appears once per browser tab session. Clicking it pops it and lands the cat; the homepage cats
+react to being woken. Regenerate their sheets with the same still generator.
+
+The floating header retracts on downward scroll and returns upward; keyboard focus and the mobile menu keep it
+visible. Docs use native document View Transitions, with ordinary navigation on browsers without support. The footer
+keeps its navigation and disclaimer visible, and groups the longer credits and legal text under a native disclosure.
 
 ## Licences
 

@@ -1,23 +1,18 @@
-"use client";
+import { getMessages, type Locale } from "@/components/i18n";
 
-import { useEffect, useRef } from "react";
-import { startWindowScene } from "@/art/window-scene.ts";
-import { motionPaused } from "@/components/motion";
-
-// The home hero's window (art/window-scene.ts): a still picture first, then the live scene drawn over it.
-export function WindowScene({ className }: { className?: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (!ref.current) return;
-    return startWindowScene(ref.current, { paused: motionPaused });
-  }, []);
+// The still and interactive scene share exactly the same framing.
+export function WindowScene({ className, locale = "en" }: { className?: string; locale?: Locale }) {
+  const t = getMessages(locale).common.cats;
   return (
-    <div aria-hidden className={`pointer-events-none overflow-hidden ${className ?? ""}`}>
+    <div className={`window-scene pointer-events-none overflow-hidden ${className ?? ""}`}>
       <picture>
-        <source media="(max-aspect-ratio: 23/20)" srcSet="/art/window-phone.png" />
-        <img src="/art/window-desktop.png" alt="" className="absolute inset-0 h-full w-full object-cover object-right [image-rendering:pixelated]" />
+        <source media="(max-width: 56rem)" srcSet="/art/window-phone.png" width="240" height="240" />
+        <img src="/art/window-desktop.png" alt="" width="384" height="240" />
       </picture>
-      <canvas ref={ref} className="absolute inset-0 h-full w-full [image-rendering:pixelated]" />
+      <canvas data-window-scene aria-hidden />
+      {[0, 1].map((i) => <button key={i} type="button" data-window-cat={i} className="window-cat-hit" aria-label={i === 0 ? t.pet : t.wake}>
+        <span className="cat-reply" aria-hidden>{t.reply}</span>
+      </button>)}
     </div>
   );
 }

@@ -188,7 +188,7 @@ function DocsNavView({ groups, index, pathname }: DocsNavProps & { pathname: str
           aria-label="Documentation"
           className={`${open ? "block" : "hidden"} docs-nav-scroll mt-3 lg:block lg:max-h-[calc(100vh-15.5rem)] lg:overflow-y-auto`}
         >
-          <div key={section} className="docs-nav-section pb-1">
+          <div key={section} data-switched={picked ? "" : undefined} className="docs-nav-section pb-1">
             <div className="docs-part-head">
               <p className="docs-part-title">{section}</p>
               {PARTS[section] && <p className="docs-part-blurb">{PARTS[section]}</p>}

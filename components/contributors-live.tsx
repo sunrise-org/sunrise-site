@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "@/components/image";
-import { REPO, type Contributor } from "@/components/contributors-data";
+import { REPOS, type Contributor } from "@/components/contributors-data";
 import type { Messages } from "@/components/i18n";
 import { format, rich } from "@/components/i18n-text";
 import { ClaudeIcon, ExternalLinkIcon } from "@/components/icons";
-import { MOD_API_REPO_URL } from "@/components/links";
 import { avatarUrl, memberOf, profileUrl, SITE_MAKERS, SITE_REPO } from "@/components/team";
 import { liveContributors, useLive } from "@/lib/live";
+import { localAvatar } from "@/components/avatar-path";
 
 const FEATURED = 6;
 
@@ -17,32 +17,31 @@ type Card = { name: string; detail: string; avatar: string; url: string };
 // The home page's credits: the contributors at build time, then GitHub's list as it is now (the site makers' counts stay as built).
 export function ContributorsLive({
   contributors: prerendered,
-  pulls,
   t,
   numberLocale,
   newTab,
 }: {
   contributors: Contributor[] | null;
-  pulls: Record<string, number> | null;
   t: T;
   numberLocale: string;
   newTab: string;
 }) {
   const contributors = useLive(prerendered, liveContributors);
+  const builtAvatars = new Set(prerendered?.map((c) => c.avatar));
+  const avatar = (c: Contributor) => builtAvatars.has(c.avatar) ? localAvatar(c.avatar) : c.avatar;
   const commitCount = (n: number) => (n === 1 ? t.oneCommit : format(t.commits, { n: n.toLocaleString(numberLocale) }));
   const committerCard = (c: Contributor): Card => ({
     name: c.login,
     detail: commitCount(c.commits),
-    avatar: c.avatar,
+    avatar: avatar(c),
     url: c.url,
   });
   const cards: Card[] = contributors?.slice(0, FEATURED).map(committerCard) ?? [];
   const rest = contributors?.slice(FEATURED) ?? [];
-  const pullCount = (n: number) => (n === 1 ? t.onePull : format(t.pulls, { n: n.toLocaleString(numberLocale) }));
   const siteCards: Card[] = [
     ...SITE_MAKERS.map((login) => ({
       name: memberOf(login)?.name ?? login,
-      detail: pulls?.[login] !== undefined ? pullCount(pulls[login]) : t.webDeveloper,
+      detail: t.webDeveloper,
       avatar: avatarUrl(login),
       url: profileUrl(login),
     })),
@@ -75,19 +74,18 @@ export function ContributorsLive({
               )}
             </h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-pretty text-white/60">
-              {format(t.lead, { repo: REPO })}
+              {format(t.lead, { repo: REPOS.join(" + ") })}
             </p>
           </div>
-          <a
-            href={`${MOD_API_REPO_URL}/graphs/contributors`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-medium text-accent-ink underline decoration-accent-ink/40 underline-offset-4 transition-colors hover:text-[#fbe2c4] hover:decoration-[#fbe2c4]"
-          >
-            {t.all}
-            <ExternalLinkIcon className="size-4" />
-            <span className="sr-only">{newTab}</span>
-          </a>
+          <div className="flex shrink-0 flex-col gap-2 text-sm">
+            <span className="text-muted">{t.all}</span>
+            {REPOS.map((repo) => (
+              <a key={repo} href={`https://github.com/${repo}/graphs/contributors`} target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-accent-ink underline decoration-accent-ink/40 underline-offset-4 transition-colors hover:text-[#fbe2c4]">
+                {repo}<ExternalLinkIcon className="size-4" /><span className="sr-only">{newTab}</span>
+              </a>
+            ))}
+          </div>
         </div>
 
         <CardList cards={cards} />
@@ -104,7 +102,7 @@ export function ContributorsLive({
                   className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent-ink"
                 >
                   <Image
-                    src={c.avatar}
+                    src={avatar(c)}
                     alt={c.login}
                     width={40}
                     height={40}

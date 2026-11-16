@@ -2,10 +2,17 @@
   "languageName": "Español",
   "meta": {
     "title": "Sunrise: Minecraft Rust Edition, Java 26.3 reescrito en Rust",
-    "description": "Minecraft: Java Edition 26.3 reescrito en Rust. Gratis, de código abierto y comprobado frente a vanilla. Descarga el launcher de Sunrise para Windows, macOS y Linux."
+    "description": "Minecraft: Java Edition 26.3 reescrito en Rust, gratis y con código público. Sigue su progreso frente a vanilla y crea mods con el SDK. El launcher llega pronto."
   },
   "common": {
-    "newTab": "(se abre en una pestaña nueva)"
+    "newTab": "(se abre en una pestaña nueva)",
+    "cats": {
+      "pet": "Acariciar al gato",
+      "wake": "Despertar al gato dormido",
+      "pop": "Explotar el globo del gato",
+      "reply": "¡Fss! Estaba durmiendo."
+    },
+    "skip": "Saltar al contenido"
   },
   "header": {
     "nav": {
@@ -13,7 +20,7 @@
       "docs": "Docs",
       "development": "Desarrollo",
       "releases": "Versiones",
-      "community": "Comunidad"
+      "faq": "Preguntas"
     },
     "mainNav": "Principal",
     "download": "Descargar",
@@ -27,7 +34,7 @@
     "whoTitle": "Quién lo hace",
     "who": "Sunrise lo hace su equipo: <members>Sunrise</members>, con <team>todas las personas que contribuyen</team>. Parte de <horizon>Horizon</horizon>, fundado por Ludovic Marie, y de los contribuidores de horizon-rust. Este sitio lo hacen <umut>Umut</umut> y <xmilon>Xmilon</xmilon> y lo aloja <umut>Umut</umut>. Escríbenos en <github>GitHub</github>. Sunrise no contiene código, recursos ni datos de Minecraft, y este sitio no ofrece archivos del juego: necesitas tu propia copia legal de Minecraft: Java Edition. Minecraft es una marca de Mojang Synergies AB.",
     "licencesTitle": "Licencias",
-    "licences": "El código de Sunrise está bajo la <mit>licencia MIT</mit>, como el de Horizon; el código propio de Sunrise está pasando a <polyform>PolyForm Shield 1.0.0</polyform>. Las fuentes son Fraunces, Inter y Geist Mono, con Bricolage Grotesque en las tarjetas para compartir, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
+    "licences": "El código de Sunrise está bajo <polyform>PolyForm Shield 1.0.0</polyform>. Las fuentes son Inter, Geist y Geist Mono, con Bricolage Grotesque en las tarjetas para compartir, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
     "privacyTitle": "Privacidad",
     "privacy": "Este sitio no usa cookies para los visitantes y no tiene analíticas ni rastreadores. Abrir una versión guarda un hash con clave de tu dirección IP, y compartir una captura de rendimiento guarda el archivo que subes; las descargas vienen de GitHub, bajo la <github>declaración de privacidad de GitHub</github>. El launcher no envía nada salvo que lo permitas: <telemetry>qué puede enviar y cómo borrarlo</telemetry>.",
     "legal": {
@@ -43,12 +50,16 @@
     },
     "madeInRust": "Hecho en abierto, en Rust.",
     "motionPause": "Pausar animaciones",
-    "motionPlay": "Reanudar animaciones"
+    "motionPlay": "Reanudar animaciones",
+    "start": "Para empezar",
+    "project": "El proyecto",
+    "details": "Créditos, licencias y privacidad",
+    "values": "Hecho para jugadores. Sin anuncios, tienda ni ingresos personales."
   },
   "notFound": {
-    "title": "No hay nada",
-    "titleAccent": "en esta dirección.",
-    "body": "La página se movió o nunca existió. Estos son los sitios que más se buscan.",
+    "title": "¿Te has perdido?",
+    "titleAccent": "Vuelve a entrar.",
+    "body": "Esta página se ha escapado. Los gatos te han guardado un rincón cálido: vuelve al inicio o encuentra el camino en la documentación.",
     "home": "Volver al inicio",
     "docs": "La documentación",
     "mods": "Mods"
@@ -58,18 +69,19 @@
       "writtenIn": "Escrito en <rust>Rust</rust>",
       "title": "El juego que conoces,",
       "titleAccent": "rehecho en Rust.",
-      "lead": "El cliente de Minecraft: Java Edition 26.3 y su lógica de juego, reescritos en Rust y comprobados frente al juego vanilla con pruebas diferenciales.",
+      "lead": "Minecraft: Java Edition 26.3, reconstruido en Rust por el equipo de Sunrise. Trae tu propia copia y siéntete como en casa.",
       "download": "Descargar el launcher",
       "github": "Ver en GitHub",
       "launcher": "Launcher {version}",
       "downloadsTitle": "Descargas del launcher desde GitHub, todas las versiones, actualizaciones incluidas",
-      "downloads": "<n>{n}</n> descargas"
+      "downloads": "<n>{n}</n> descargas",
+      "promise": "Sin anuncios. Sin tienda. Sin ingresos personales."
     },
     "about": {
       "eyebrow": "Qué es",
       "title": "Rust por dentro.",
       "titleAccent": "Vanilla por fuera.",
-      "fork": "Sunrise es un fork de la comunidad de <upstream>Horizon</upstream>, hecho para facilitar el desarrollo y publicar funciones que aún están en desarrollo.",
+      "fork": "Sunrise es un fork de la comunidad de <upstream>Horizon</upstream>, hecho para facilitar el desarrollo y publicar funciones que aún están en desarrollo. Sin anuncios, tienda ni ingresos personales: Sunrise está hecho para jugadores.",
       "lead": "Sunrise es Minecraft: Java Edition 26.3 rehecho como un programa nativo en Rust. Por dentro, un motor nuevo; por fuera, el juego que ya conoces, comprobado pieza a pieza con las mismas entradas que vanilla hasta que las salidas coinciden.",
       "contributors": "Ver colaboradores",
       "points": {
@@ -82,8 +94,8 @@
           "body": "Linux, macOS en Apple Silicon o Intel, y Windows en x64 o ARM. Los mundos salen de una adaptación a Rust de los generadores vanilla, dibujados con los modelos de bloques, la iluminación, el cielo y la niebla de vanilla."
         },
         "open": {
-          "title": "Código abierto",
-          "body": "El código de Sunrise es MIT. No contiene código, recursos ni datos de Minecraft; esos pertenecen a Mojang y Microsoft bajo el EULA de Minecraft."
+          "title": "Código público",
+          "body": "El código de Sunrise es público bajo PolyForm Shield 1.0.0. No contiene código, recursos ni datos de Minecraft; esos pertenecen a Mojang y Microsoft bajo el EULA de Minecraft."
         }
       },
       "credits": {
@@ -147,13 +159,11 @@
       "title": "Hecho por {n} personas.",
       "claude": "…y<claude/>Claude también",
       "titleFallback": "Hecho por sus colaboradores.",
-      "lead": "Todos los que tienen commits en Sunrise, contando el trabajo de antes del fork, a través de {repo}. Primero los que más.",
+      "lead": "Colaboradores de {repo}, incluido el trabajo anterior al fork. Los recuentos suman ambos repositorios y pueden incluir historial compartido. Más commits primero.",
       "all": "Todos los colaboradores en GitHub",
       "oneCommit": "1 commit",
       "commits": "{n} commits",
       "webDeveloper": "Creador del sitio",
-      "onePull": "1 pull request a este sitio",
-      "pulls": "{n} pull requests a este sitio",
       "siteTitle": "Este sitio",
       "siteLead": "playsunrise.net lo hacen Xmilon y Umut, en {repo}."
     },
@@ -234,8 +244,8 @@
   },
   "releases": {
     "meta": {
-      "title": "Descarga el launcher de Sunrise: versiones y nightlies",
-      "description": "Descarga el launcher de Sunrise para Windows, macOS y Linux. Cada versión del juego, del launcher y nightly, con sus notas y descargas, directamente desde GitHub."
+      "title": "Versiones de Sunrise: el SDK de mods ya, el juego y el launcher pronto",
+      "description": "Cada versión de Sunrise, con sus notas y descargas, directamente desde GitHub. El SDK de mods ya está disponible; el juego y el launcher llegan pronto."
     },
     "eyebrow": "Versiones",
     "title": "Cada versión,",
@@ -414,7 +424,7 @@
     "items": [
       {
         "q": "¿Qué es Sunrise?",
-        "a": "Sunrise es una reconstrucción gratuita y de código abierto de Minecraft: Java Edition 26.3 en Rust. Funciona como un programa nativo y somete cada pieza del juego a las mismas entradas que el juego vanilla hasta que las salidas son idénticas. No es oficial: no está aprobado por Mojang ni Microsoft ni asociado con ellos."
+        "a": "Sunrise es una reconstrucción gratuita y con código público de Minecraft: Java Edition 26.3 en Rust. Funciona como un programa nativo y somete cada pieza del juego a las mismas entradas que el juego vanilla hasta que las salidas son idénticas. No es oficial: no está aprobado por Mojang ni Microsoft ni asociado con ellos."
       },
       {
         "q": "¿En qué se diferencia de Horizon?",
@@ -426,7 +436,7 @@
       },
       {
         "q": "¿Es seguro y dónde está el código?",
-        "a": "El código es abierto, con licencia MIT, y público: <source>{repo}</source>, rama {ref}. El launcher y el juego se descargan de las páginas de versiones de GitHub, donde puedes ver lo que instalas. Sunrise es un proyecto joven, así que trátalo como cualquier programa que no has escrito tú y descárgalo solo desde <releases>Versiones</releases>."
+        "a": "El código es público bajo PolyForm Shield 1.0.0: <source>{repo}</source>, rama {ref}. El launcher y el juego se descargan de las páginas de versiones de GitHub, donde puedes ver lo que instalas. Sunrise es un proyecto joven, así que trátalo como cualquier programa que no has escrito tú y descárgalo solo desde <releases>Versiones</releases>."
       },
       {
         "q": "¿Qué mods funcionan?",
@@ -434,7 +444,7 @@
       },
       {
         "q": "¿Puedo hacer un fork de Sunrise?",
-        "a": "No. Sunrise está pasando su propio código a la licencia <licence>PolyForm Shield 1.0.0</licence>, que te permite usarlo y modificarlo, pero no crear un proyecto que compita con Sunrise; el código que viene de Horizon conserva su licencia MIT. Lo que sí puedes hacer es construir sobre Sunrise: crear mods, paquetes de recursos, de shaders y modpacks, montar servidores o enviar un pull request. Empieza por <docs>crear un mod</docs>."
+        "a": "Sunrise usa la licencia <licence>PolyForm Shield 1.0.0</licence>. Permite usar y modificar el código para fines que no compitan con Sunrise; un fork que compita no está permitido. Puedes crear mods, paquetes de recursos, de shaders y modpacks, montar servidores o enviar un pull request dentro de esos términos. Empieza por <docs>crear un mod</docs>."
       },
       {
         "q": "¿Cómo informo de un fallo o colaboro?",

@@ -49,3 +49,29 @@ test("the cats don't repeat an action back to back", () => {
   for (let i = 1; i < acts.length; i++) assert.notEqual(acts[i], acts[i - 1]);
   assert.ok(acts.length > 20, `only ${acts.length} actions in fifteen minutes`);
 });
+
+test("waking a sleeping cat produces a grumpy look, then returns to sleep", () => {
+  const cat = new Cat(TABBY_WAYS, new Stage(), rng(9), "sleep");
+  cat.react(0);
+  const waking = cat.pose(300);
+  assert.ok(waking.crouch > 0.3, "wakes gradually instead of jumping straight to the angry pose");
+  const angry = cat.pose(1200);
+  assert.equal(angry.anger, 1);
+  assert.equal(angry.turn, 1);
+  assert.equal(angry.earNear, 1);
+  assert.ok(angry.mouth > 0.8, "the hiss opens its mouth");
+  assert.ok(angry.crouch < 0.2, "the cat lifts itself up to hiss");
+  cat.pose(5000);
+  assert.equal(cat.state, "sleep");
+  assert.equal(cat.doing, "sleep");
+  assert.equal(cat.pose(5000).anger, 0);
+});
+
+test("a click during another action starts from the visible pose", () => {
+  const cat = new Cat(SIAMESE_WAYS, new Stage(), rng(9), "sit");
+  cat.play("head tilt", 0);
+  const before = cat.pose(900);
+  cat.react(900);
+  const after = cat.pose(900);
+  for (const key of ["headX", "headY", "tilt", "crouch", "turn"] as const) assert.equal(after[key], before[key], key);
+});

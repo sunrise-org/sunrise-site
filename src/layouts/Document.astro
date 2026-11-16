@@ -2,10 +2,9 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/fraunces";
 import "@/styles/globals.css";
 import { rootMetadata, SITE_URL, VIEWPORT } from "@/components/site";
-import type { Locale } from "@/components/i18n";
+import { getMessages, type Locale } from "@/components/i18n";
 import { headTags, mergeMetadata, NO_VIEWPORT, type Metadata } from "@/lib/head";
 
 // The document around every page; Page.astro and PerfPage.astro add the client script, each its own so their CSS stays apart.
@@ -27,6 +26,7 @@ const head = headTags(root ? mergeMetadata(rootMetadata(locale), metadata) : (me
     <slot name="head" />
   </head>
   <body class="min-h-full flex flex-col">
+    <a class="skip-link" href="#main-content">{getMessages(locale).common.skip}</a>
     <Fragment set:html={body} />
     <slot />
   </body>

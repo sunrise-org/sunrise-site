@@ -55,7 +55,7 @@ async function EditContent({ params }: Pick<{ params: Promise<{ id: string }> },
 
 export default function EditPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
       <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
         <EditContent params={params} />
       </Suspense>

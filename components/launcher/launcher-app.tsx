@@ -1173,7 +1173,7 @@ export function LauncherApp({ data }: { data: LauncherData }) {
           ))}
         </div>
 
-        <main
+        <main id="main-content" tabIndex={-1}
           className={`min-h-0 flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 ${view === "settings" ? "pb-24 lg:pb-3.5" : "pb-24"}`}
         >
           {view === "home" && <HomeView api={api} />}

@@ -1,7 +1,10 @@
 // The home page's window on a Sunrise morning: the far town, the window and sill, the cats and the things on the sill.
-import { CAT_H, drawCat } from "./cat.ts";
+import { CAT_H, CAT_W, drawCat } from "./cat.ts";
 import { Cat, SIAMESE_WAYS, Stage, TABBY_WAYS } from "./cat-actions.ts";
 import { BAYER4, clamp, hex, lerp, mix, Pixels, rng, type RGB } from "./core.ts";
+
+import { animatePixels } from "./animate.ts";
+import { motionPaused } from "../components/motion.ts";
 
 const SKY = ["#a9bddb", "#bcc8e0", "#d4d2e0", "#ecd6d0", "#f6dcc4", "#fbe6c6"].map(hex);
 const SUN = hex("#fff7e2");
@@ -26,12 +29,12 @@ export type Layout = {
 export function layoutFor(boxW: number, boxH: number): Layout {
   const phone = boxW / boxH < 1.15;
   const w = phone ? 240 : 384;
-  const h = Math.max(170, Math.round((w * boxH) / boxW));
+  const h = phone ? 240 : Math.max(170, Math.round((w * boxH) / boxW));
   if (phone) {
-    const wx = 30, ww = w - 44, wh = Math.round(h * 0.3), wy = h - wh - 40, sill = wy + wh;
+    const wx = 30, ww = w - 44, wh = 166, wy = h - wh - 40, sill = wy + wh;
     return { w, h, wx, wy, ww, wh, sill, sunX: wx + ww * 0.72, sunY: wy + wh * 0.42, horizon: wy + wh * 0.8, curtainX: wx - 26, curtainW: 34, curtainLen: wh + 18, phone };
   }
-  const wx = Math.round(w * 0.5), wy = 36, ww = w - wx - 26, wh = Math.round(h * 0.56), sill = wy + wh;
+  const wx = Math.round(w * 0.5), wy = 36, ww = w - wx - 26, wh = 134, sill = wy + wh;
   return { w, h, wx, wy, ww, wh, sill, sunX: wx + ww * 0.74, sunY: wy + wh * 0.46, horizon: wy + wh * 0.8, curtainX: wx - 30, curtainW: 40, curtainLen: wh + 46, phone };
 }
 
@@ -361,6 +364,7 @@ export class WindowScene {
   readonly cats: Cat[];
   private steam = Array.from({ length: 5 }, (_, i) => i / 5);
   private motes: [number, number, number][] = [];
+  private opacity!: Uint8Array;
 
   constructor(boxW: number, boxH: number, seed = 7) {
     const r = rng(seed);
@@ -389,6 +393,12 @@ export class WindowScene {
       lumps: Array.from({ length: 4 }, () => r()),
     }));
     this.motes = Array.from({ length: L.phone ? 8 : 14 }, () => [r(), r(), r()]);
+    // Only plaster fades; the curtain, sill and animals keep their full silhouette.
+    const left = L.curtainX - 14, bottom = Math.max(L.sill + 10, L.wy - 10 + L.curtainLen + 4);
+    this.opacity = new Uint8Array(L.w * L.h);
+    for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+      this.opacity[y * L.w + x] = Math.round(255 * Math.min(clamp((x - left + 64) / 64), clamp((y + 1) / 18), clamp((bottom + 24 - y) / 24)));
+    }
   }
 
   private cloud(px: Pixels, c: Cloud, x: number) {
@@ -442,6 +452,7 @@ export class WindowScene {
       const x = L.wx - 4 - a * 50 - (y - L.wy) * 0.5 + Math.sin(s * 0.4 + c * 9) * 2;
       px.set(x, y, hex("#f7dfba"), 0.35 + 0.35 * Math.abs(Math.sin(s * 0.7 + c * 10)));
     }
+    for (let i = 0; i < this.opacity.length; i++) px.data[i * 4 + 3] = Math.round(px.data[i * 4 + 3] * this.opacity[i] / 255);
     return px;
   }
 }
@@ -450,49 +461,37 @@ export class WindowScene {
 export function startWindowScene(canvas: HTMLCanvasElement, opts: { paused?: () => boolean } = {}) {
   const g = canvas.getContext("2d");
   if (!g) return () => {};
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const box = () => canvas.getBoundingClientRect();
   const scene = new WindowScene(box().width || 1280, box().height || 800);
+  const buttons = [...canvas.parentElement!.querySelectorAll<HTMLButtonElement>("[data-window-cat]")];
   const size = () => {
-    const b = box();
+    const b = box(), host = canvas.parentElement!.getBoundingClientRect();
     if (!b.width || !b.height) return;
-    scene.resize(b.width, b.height);
-    canvas.width = scene.layout.w;
-    canvas.height = scene.layout.h;
+    const L = layoutFor(b.width, b.height);
+    if (canvas.width !== L.w || canvas.height !== L.h) {
+      scene.resize(b.width, b.height); canvas.width = L.w; canvas.height = L.h;
+    }
+    const scale = b.width / L.w;
+    buttons.forEach((button, i) => {
+      const x = L.wx + Math.round(L.ww * (i === 0 ? (L.phone ? 0.08 : 0.14) : (L.phone ? 0.38 : 0.42)));
+      Object.assign(button.style, { left: `${b.left-host.left+x*scale}px`, top: `${b.top-host.top+(L.sill-CAT_H+2)*scale}px`, width: `${CAT_W*scale}px`, height: `${(CAT_H-1)*scale}px` });
+    });
   };
-  // The scene's own clock only runs while it is shown and not paused, so nothing jumps when it resumes.
-  let raf = 0, visible = true, last = 0, prev = 0;
-  const draw = (t: number) => g.putImageData(scene.render(t).image(), 0, 0);
-  const loop = (t: number) => {
-    const paused = opts.paused?.() ?? false;
-    scene.stage.paused = paused;
-    if (!paused && prev) last += Math.min(t - prev, 100);
-    prev = t;
-    draw(last);
-    raf = visible && !document.hidden ? requestAnimationFrame(loop) : 0;
-    if (!raf) prev = 0;
-  };
-  const wake = () => {
-    if (!raf && visible && !document.hidden && !still) raf = requestAnimationFrame(loop);
-  };
-  const seen = new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    wake();
-  });
-  const sized = new ResizeObserver(() => {
-    size();
-    draw(last);
-  });
   size();
-  draw(0);
-  seen.observe(canvas);
+  const clock = animatePixels(canvas, (time) => g.putImageData(scene.render(time).image(), 0, 0), opts.paused);
+  const timers = new Map<HTMLButtonElement, ReturnType<typeof setTimeout>>();
+  const react = (event: Event) => {
+    const button = event.currentTarget as HTMLButtonElement, index = Number(button.dataset.windowCat);
+    if (!motionPaused() && !matchMedia("(prefers-reduced-motion: reduce)").matches) scene.cats[index].react(clock.time);
+    button.dataset.reacting = "";
+    clearTimeout(timers.get(button));
+    timers.set(button, setTimeout(() => { delete button.dataset.reacting; timers.delete(button); }, 3600));
+  };
+  buttons.forEach((button) => button.addEventListener("click", react));
+  const sized = new ResizeObserver(() => { size(); clock.paint(); });
   sized.observe(canvas);
-  document.addEventListener("visibilitychange", wake);
-  wake();
   return () => {
-    cancelAnimationFrame(raf);
-    seen.disconnect();
-    sized.disconnect();
-    document.removeEventListener("visibilitychange", wake);
+    clock.stop(); sized.disconnect(); timers.forEach(clearTimeout); timers.clear();
+    buttons.forEach((button) => button.removeEventListener("click", react));
   };
 }

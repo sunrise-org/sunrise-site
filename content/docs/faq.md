@@ -8,11 +8,11 @@ Yes. Sunrise contains no Minecraft code, assets or data. It builds its game file
 
 ## Is Sunrise official?
 
-No. It is not an official Minecraft product, and it is not approved by or associated with Mojang or Microsoft. It is open source, under the MIT licence.
+No. It is not an official Minecraft product, and it is not approved by or associated with Mojang or Microsoft. Its source is public under [PolyForm Shield 1.0.0](https://github.com/sunrise-org/sunrise/blob/main/LICENSE).
 
 ## Is Sunrise the same as Minecraft Rust Edition?
 
-"Minecraft Rust Edition" is a name some players use for Sunrise, because Sunrise is Minecraft: Java Edition rewritten in Rust. It is not an edition made by Mojang or Microsoft. Other projects use the name too, including a fork of Sunrise. The original is the one on this site, with its source at [sunrise-org/horizon](https://github.com/sunrise-org/sunrise). See [What is Sunrise?](/docs).
+"Minecraft Rust Edition" is a name some players use for Sunrise, because Sunrise is Minecraft: Java Edition rewritten in Rust. It is not an edition made by Mojang or Microsoft. Other projects use the name too. Sunrise's source is at [sunrise-org/sunrise](https://github.com/sunrise-org/sunrise). See [What is Sunrise?](/docs).
 
 ## Will my Forge, NeoForge or Fabric mods work?
 

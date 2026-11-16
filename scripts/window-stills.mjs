@@ -1,8 +1,11 @@
-// Draws the home page's window scene once for desktop and once for phones, as the PNGs shown before (or without)
-// the script: `node --experimental-strip-types scripts/window-stills.mjs`.
+// Draw the scene's first frame for desktop and phones: `node --experimental-strip-types scripts/window-stills.mjs`.
 import { writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { WindowScene } from "../art/window-scene.ts";
+import { roomScene } from "../art/room-scene.ts";
+
+import { SIAMESE, TABBY } from "../art/cat.ts";
+import { catSprites } from "../art/cat-sprites.ts";
 
 const CRC = new Int32Array(256).map((_, n) => {
   let c = n;
@@ -34,7 +37,17 @@ function png(w, h, rgba) {
 
 for (const [name, w, h] of [["desktop", 1280, 800], ["phone", 390, 900]]) {
   const scene = new WindowScene(w, h);
-  const px = scene.render(6000);
+  const px = scene.render(0);
   writeFileSync(new URL(`../public/art/window-${name}.png`, import.meta.url), png(px.w, px.h, px.data));
   console.log(`public/art/window-${name}.png ${px.w}x${px.h}`);
+}
+
+for (const kind of ["development", "faq", "lost", "releases"]) {
+  const px = roomScene(kind).render(0);
+  writeFileSync(new URL(`../public/art/room-${kind}.png`, import.meta.url), png(px.w, px.h, px.data));
+  console.log(`public/art/room-${kind}.png ${px.w}x${px.h}`);
+}
+for (const coat of [SIAMESE, TABBY]) for (const kind of ["walk", "peek", "hang"]) {
+  const px = catSprites(coat, kind);
+  writeFileSync(new URL(`../public/art/cat-${coat.name}-${kind}.png`, import.meta.url), png(px.w, px.h, px.data));
 }

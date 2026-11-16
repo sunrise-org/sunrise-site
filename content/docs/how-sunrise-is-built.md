@@ -38,7 +38,7 @@ A release is published only when:
 
 ## Why it is safe to run
 
-- **Open source.** All of the code is public on [GitHub](https://github.com/sunrise-org/sunrise), under the MIT licence.
+- **Public source.** All of the code is public on [GitHub](https://github.com/sunrise-org/sunrise), under [PolyForm Shield 1.0.0](https://github.com/sunrise-org/sunrise/blob/main/LICENSE).
 - **Built from the public code.** Releases are built by GitHub Actions from the public source. Every build log is [public](https://github.com/sunrise-org/sunrise/actions/workflows/release.yml).
 - **Signed checksums.** Every release has `SHA256SUMS`, a fingerprint of each download, and `SHA256SUMS.sig`, a signature of that list made with Sunrise's release key. The launcher and `horizon-server update` check both before they install anything.
 - **Mods are off until you choose them.** A mod with code can do anything you can on your computer, so the launcher builds it only on an install where you allowed native code, after a trust notice, and only for the instance it is installed in. See [Mods](/docs/mods).

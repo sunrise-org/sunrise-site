@@ -18,11 +18,13 @@ export type Pose = {
   tailCurl: number;
   tailSway: number;
   tailWrap: number;
+  anger: number;
+  walk: number;
 };
 
 export const SIT: Pose = {
   breath: 0, lean: 0, crouch: 0, headX: 0, headY: 0, tilt: 0, turn: 0, earNear: 0, earFar: 0,
-  eyes: 1, mouth: 0, tongue: 0, paw: 0, tailCurl: 0.3, tailSway: 0, tailWrap: 0,
+  eyes: 1, mouth: 0, tongue: 0, paw: 0, tailCurl: 0.3, tailSway: 0, tailWrap: 0, anger: 0, walk: -1,
 };
 
 export type Coat = {
@@ -99,14 +101,27 @@ function layout(p: Pose, coat: Coat) {
   const pawAt = { x: lerp(chest.x + 1.8, head.x + 3.2, p.paw), y: lerp(GY - 1, head.y + 3.2, p.paw) };
   const nearLeg: Seg = { ax: chest.x + 0.6, ay: chest.y + 1, bx: lerp(pawAt.x, chest.x + 3, c * (1 - p.paw)), by: lerp(pawAt.y, GY - 1, c * (1 - p.paw)), r: 1.6 };
   const foot: Ellipse = { x: lerp(22, 21, c), y: GY - 1.4, rx: lerp(3, 2.4, c), ry: 1.5 };
+  let hindFar: Seg | null = null, hindNear: Seg | null = null;
+  if (p.walk >= 0) {
+    const bob = Math.cos(p.walk * 2) * 0.4;
+    Object.assign(haunch, { x: 17, y: GY - 12 + bob, rx: 8, ry: 5 });
+    Object.assign(chest, { x: 27, y: GY - 12.5 + bob, rx: 6, ry: 5 });
+    Object.assign(head, { x: 34, y: GY - 20 + bob });
+    Object.assign(neck, { ax: 28, ay: GY - 15 + bob, bx: 33, by: GY - 18 + bob, r: 3 });
+    const leg = (x: number, phase: number, r: number): Seg => ({ ax: x, ay: GY - 10 + bob, bx: x - Math.cos(phase) * 5, by: GY - 1 - Math.max(0, Math.sin(phase)) * 3, r });
+    Object.assign(farLeg, leg(26, p.walk + Math.PI, 1.2));
+    Object.assign(nearLeg, leg(29, p.walk, 1.5));
+    hindFar = leg(17, p.walk, 1.2);
+    hindNear = leg(14, p.walk + Math.PI, 1.5);
+  }
   const sway = p.tailSway, curl = p.tailCurl, wrap = p.tailWrap;
   const tail = [
-    [haunch.x - haunch.rx * 0.75, GY - 2.5],
+    [haunch.x - haunch.rx * 0.75, p.walk >= 0 ? haunch.y : GY - 2.5],
     [lerp(haunch.x - haunch.rx - 4, haunch.x + 2, wrap), lerp(GY - 0.5, GY + 0.6, wrap)],
     [lerp(3 + sway * 2, chest.x + 2, wrap), lerp(GY - 5 - curl * 7, GY + 0.4, wrap)],
     [lerp(4.5 + sway * 4.5, chest.x + 7, wrap), lerp(GY - 9 - curl * 6, GY - 1.2, wrap)],
   ];
-  return { haunch, chest, head, neck, farLeg, nearLeg, foot, tail, tailR: [1.75 * coat.tailWidth, 1.05 * coat.tailWidth] };
+  return { haunch, chest, head, neck, farLeg, nearLeg, hindFar, hindNear, foot, tail, tailR: [1.75 * coat.tailWidth, 1.05 * coat.tailWidth] };
 }
 
 // Rotates a point into the head's own frame, where the face is drawn upright.
@@ -122,8 +137,8 @@ function face(p: Pose) {
     eyes: t < 0.45 ? [[lerp(1.9, 1.4, t), -0.7]] : [[-2.1, -0.6], [2.1, -0.6]],
     nose: [lerp(5.6, 0, t), lerp(0.8, 1.1, t)],
     ears: [
-      { base: lerp(-0.42, -0.72, t) - p.earNear * 0.55, len: 4.4 - p.earNear * 1.1 },
-      { base: lerp(0.5, 0.72, t) + p.earFar * 0.45, len: 4.2 - p.earFar * 1 },
+      { base: lerp(-0.42, -0.72, t) - p.earNear * 0.55 - p.anger * 0.35, len: 4.4 - p.earNear * 1.1 - p.anger },
+      { base: lerp(0.5, 0.72, t) + p.earFar * 0.45 + p.anger * 0.35, len: 4.2 - p.earFar * 1 - p.anger },
     ],
   };
 }
@@ -145,10 +160,12 @@ export function drawCat(out: Pixels, coat: Coat, p: Pose, ox: number, oy: number
         if (segDist(s, px, py).d <= rad) { r = R.Tail; tt = k; break; }
       }
       if (segDist(L.farLeg, px, py).d <= L.farLeg.r) r = R.FarLeg;
+      if (L.hindFar && segDist(L.hindFar, px, py).d <= L.hindFar.r) r = R.FarLeg;
       if (inEllipse(L.haunch, px, py)) r = R.Haunch;
-      if (p.crouch < 0.7 && inEllipse(L.foot, px, py)) r = R.Foot;
+      if (p.walk < 0 && p.crouch < 0.7 && inEllipse(L.foot, px, py)) r = R.Foot;
       if (inEllipse(L.chest, px, py) || segDist(L.neck, px, py).d <= L.neck.r) r = R.Chest;
       if (p.paw < 0.05 && segDist(L.nearLeg, px, py).d <= L.nearLeg.r) r = R.NearLeg;
+      if (L.hindNear && segDist(L.hindNear, px, py).d <= L.hindNear.r) r = R.NearLeg;
       const [hx, hy] = toHead(L.head, p.tilt, px, py);
       if ((hx / L.head.rx) ** 2 + (hy / L.head.ry) ** 2 <= 1) r = R.Head;
       for (const e of F.ears) {
@@ -238,10 +255,18 @@ export function drawCat(out: Pixels, coat: Coat, p: Pose, ox: number, oy: number
       put(x, y + 1, coat.outline);
       put(x + 1, y + 1, coat.outline);
     }
+    if (p.anger > 0.4) {
+      put(x, y - 2, coat.outline);
+      put(x + (ex < 0 ? 1 : -1), y - 1, coat.outline);
+    }
   }
   const [nx, ny] = fromHead(F.nose[0], F.nose[1]);
   put(nx, ny, coat.nose);
-  if (p.mouth > 0.15) {
+  if (p.anger > 0.5 && p.mouth > 0.3) {
+    for (let y = 1; y <= 3; y++) for (let x = -2; x <= 2; x++) put(nx + x, ny + y, hex("#34191c"));
+    put(nx - 1, ny + 1, coat.cream); put(nx + 1, ny + 1, coat.cream);
+    put(nx - 1, ny + 3, coat.nose); put(nx, ny + 3, coat.nose); put(nx + 1, ny + 3, coat.nose);
+  } else if (p.mouth > 0.15) {
     const open = Math.round(p.mouth * 3.2), side = p.turn < 0.45 ? -1 : 0;
     for (let i = 1; i <= open; i++) {
       put(nx + side, ny + i, hex("#3a1418"));

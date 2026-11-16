@@ -18,17 +18,17 @@ function Dot({ className = "mx-2" }: { className?: string }) {
 }
 
 export async function Hero({ locale }: { locale: Locale }) {
-  const { home } = getMessages(locale);
+  const { home, footer } = getMessages(locale);
   const t = home.hero;
   const [release, downloads] = await Promise.all([getLauncherRelease(), getLauncherDownloads()]);
   const launcher = launcherBuild(release);
   return (
     <section className="relative isolate flex min-h-[max(100svh,46rem)] flex-col overflow-hidden max-[56rem]:min-h-[max(100svh,62rem)]">
-      <WindowScene className="absolute inset-0 -z-10 [mask-image:linear-gradient(#000_88%,transparent)]" />
+      <WindowScene locale={locale} className="absolute inset-0 z-0" />
       <div aria-hidden className="h-18 shrink-0" />
 
-      <div className="mx-auto w-full max-w-7xl flex-1 px-6 pt-14 pb-10 sm:pt-24 lg:px-12">
-        <div className="@container max-w-[27rem]">
+      <div className="pointer-events-none relative z-10 mx-auto w-full max-w-7xl flex-1 px-6 pt-14 pb-10 sm:pt-24 lg:px-12">
+        <div className="@container pointer-events-auto max-w-[27rem]">
           <p className="rise flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm font-medium text-muted" style={delay(0)}>
             <span className="inline-flex items-center gap-2">
               <Image src="https://cdn.playsunrise.net/site/minecraft.webp" alt="" width={64} height={71} className="h-[18px] w-auto" />
@@ -84,6 +84,8 @@ export async function Hero({ locale }: { locale: Locale }) {
             </a>
           </div>
 
+          <p className="rise mt-5 text-sm font-medium leading-relaxed text-accent-ink" style={delay(280)}>{t.promise}</p>
+
           <div className="rise mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-muted" style={delay(300)}>
             <span className="flex items-center gap-4">
               <LauncherLink build={launcher} os="windows" className="inline-flex items-center gap-2 text-muted transition-colors hover:text-foreground">
@@ -114,9 +116,10 @@ export async function Hero({ locale }: { locale: Locale }) {
               )}
             </span>
           </div>
+          <p className="mt-4 max-w-sm text-xs leading-relaxed text-muted">{footer.disclaimer}</p>
         </div>
       </div>
-
+      <div aria-hidden className="h-[min(90vw,26rem)] shrink-0 min-[56.001rem]:hidden" />
     </section>
   );
 }

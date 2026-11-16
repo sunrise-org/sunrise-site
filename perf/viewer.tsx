@@ -79,7 +79,7 @@ export default function PerfViewer({ captureId }: { captureId?: string }) {
   }, [choose]);
 
   return (
-    <main
+    <main id="main-content" tabIndex={-1}
       className={styles.page}
       data-tip-root=""
       onDragOver={(event) => {

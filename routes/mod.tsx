@@ -294,7 +294,7 @@ async function ModContent({ params }: Pick<{ params: Promise<{ id: string }> }, 
   const stars = starsOf(p);
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <ModJsonLd p={p} rating={rating} />
       <section className="relative isolate overflow-hidden pt-32 pb-12 sm:pt-40 sm:pb-16">
         <PixelAurora moonTop={104} className="absolute top-0 left-0 -z-10" />
@@ -463,7 +463,7 @@ async function ModContent({ params }: Pick<{ params: Promise<{ id: string }> }, 
 
 function ModSkeleton() {
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <section className="pt-32 pb-12 sm:pt-40 sm:pb-16">
         <div className="mx-auto flex w-full max-w-6xl gap-6 px-6 lg:px-10">
           <div className="size-20 shrink-0 rounded-2xl bg-surface/80" />

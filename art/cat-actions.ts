@@ -246,6 +246,27 @@ export class Cat {
     return true;
   }
 
+  // A deliberate pet interrupts an idle action and earns a brief grumpy look.
+  react(now: number) {
+    const current = this.pose(now);
+    current.breath = 0;
+    if (this.action?.loud) this.stage.release(this);
+    const rest = full(this.state);
+    const hiss = { ...SIT, crouch: 0.1, turn: 1, headX: -1, earNear: 1, earFar: 1, anger: 1, mouth: 0.9, tailCurl: 0.8 };
+    this.action = { name: "grumpy", from: this.state, loud: false, keys: [
+      { at: 0, pose: current },
+      { at: 180, pose: { ...current, eyes: 0.5, earNear: 0.8 } },
+      { at: 450, pose: { ...SIT, crouch: 0.3, turn: 1, eyes: 1, earNear: 0.6, earFar: 0.6 } },
+      { at: 700, pose: { ...hiss, tailSway: 0.9 } },
+      { at: 1100, pose: { ...hiss, tailSway: -0.8, headY: -0.5 } },
+      { at: 1500, pose: { ...hiss, tailSway: 0.6 } },
+      { at: 1800, pose: { ...hiss, mouth: 0, anger: 0.7, eyes: 0.5 } },
+      { at: 2200, pose: full("loaf", { turn: 1, eyes: 0.5 }) },
+      { at: 2800, pose: rest },
+    ] };
+    this.started = now;
+  }
+
   pose(now: number): Pose {
     const pace = this.ways.pace;
     if (!this.stage.paused) {
