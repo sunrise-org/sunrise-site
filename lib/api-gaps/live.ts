@@ -5,16 +5,16 @@ import { REPO } from "./links";
 import { bookTitle, hookSymbols, hostSymbols, nonEmpty, registrarSymbols } from "./parse";
 import type { DocGroup, EvidenceFile, EvidenceSymbol, LiveEvidence, RefState, Sync, SymbolGroup } from "./types";
 import { cached } from "@/lib/cache";
+import { graphql } from "./graphql";
+import { linkedQuery, parseLinked, type LinkedAnswer } from "./linked";
 
-// Read from Sunrise's repository on GitHub: main's commit, one tree, the curated rows' issues updated since the review,
-// and file contents from raw.githubusercontent.com.
+// Read from Sunrise's repository on GitHub: main's commit, one tree, the curated rows' linked issues and pull requests
+// (one GraphQL query), and file contents from raw.githubusercontent.com.
 
 const SRC = "crates/sunrise-mod-vocab/src/";
 const BOOK = "docs/modding/src/";
 const SHA = /^[0-9a-f]{40}$/;
 const RAW_TIMEOUT = 20_000;
-const PAGE = 100;
-const MAX_PAGES = 6;
 
 type TreeEntry = { path: string; type: string; sha: string };
 
@@ -24,7 +24,7 @@ type Tree = { entries: TreeEntry[]; truncated: boolean };
 let treeCache: { commit: string; tree: Promise<Tree> } | null = null;
 let lastSync: Sync | null = null;
 let lastEvidence: LiveEvidence | null = null;
-const pageMemo = new Map<number, { etag: string; size: number; refs: RefState[] }>();
+let lastRefs: RefState[] = [];
 const parsedByBlob = new Map<string, EvidenceSymbol[] | string>();
 
 async function pool<T, R>(items: T[], size: number, run: (item: T) => Promise<R>): Promise<R[]> {
@@ -59,52 +59,17 @@ function readTree(commit: string, tally: Tally): Promise<Tree> {
   return tree;
 }
 
-type IssueItem = {
-  number: number;
-  title: string;
-  state: "open" | "closed";
-  assignees?: Array<{ login: string }>;
-  pull_request?: { merged_at: string | null };
-};
-
-export function linkedNumbers(): Set<number> {
-  return new Set([...curated.capabilities.flatMap((c) => c.refs.map((r) => r.number)), ...curated.claimable.items.map((i) => i.number)]);
+export function linkedNumbers(): number[] {
+  return [...new Set([...curated.capabilities.flatMap((c) => c.refs.map((r) => r.number)), ...curated.claimable.items.map((i) => i.number)])].sort((x, y) => x - y);
 }
 
-// The linked issues and pull requests that changed since the review: GitHub lists items by last update, a page at a time.
-async function readUpdated(tally: Tally): Promise<RefState[]> {
-  const wanted = linkedNumbers();
-  const since = `${curated.reviewed.date}T00:00:00Z`;
-  const out: RefState[] = [];
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    const known = pageMemo.get(page);
-    tally.api++;
-    const res = await githubFetch(`/repos/${REPO}/issues?state=all&sort=updated&direction=desc&since=${since}&per_page=${PAGE}&page=${page}`, {
-      headers: known ? { "If-None-Match": known.etag } : undefined,
-    });
-    let entry = known;
-    if (res.status !== 304 || !known) {
-      if (!res.ok) throw new Error(`GitHub responded ${res.status} for the issues`);
-      const items = (await res.json()) as IssueItem[];
-      entry = {
-        etag: res.headers.get("etag") ?? "",
-        size: items.length,
-        refs: items
-          .filter((i) => wanted.has(i.number))
-          .map((i): RefState => ({
-            number: i.number,
-            kind: i.pull_request ? "pr" : "issue",
-            title: i.title,
-            state: i.pull_request?.merged_at ? "merged" : i.state,
-            assignees: (i.assignees ?? []).map((a) => a.login),
-          })),
-      };
-      pageMemo.set(page, entry);
-    }
-    out.push(...(entry?.refs ?? []));
-    if ((entry?.size ?? 0) < PAGE) break;
-  }
-  return out;
+// Every linked issue and pull request by number, so none falls out of a window of recent updates.
+async function readLinked(tally: Tally): Promise<RefState[]> {
+  const numbers = linkedNumbers();
+  if (numbers.length === 0) return [];
+  tally.api++;
+  const [owner, name] = REPO.split("/");
+  return parseLinked(await graphql<LinkedAnswer>(linkedQuery(numbers), { owner, name }));
 }
 
 async function readSync(): Promise<Sync> {
@@ -118,13 +83,14 @@ async function readSync(): Promise<Sync> {
   let refs: RefState[];
   let refsFresh = true;
   try {
-    refs = await readUpdated(tally);
+    refs = await readLinked(tally);
+    lastRefs = refs;
   } catch (error) {
-    console.error("[api-gaps] couldn't list the updated issues:", error);
-    refs = [...pageMemo.values()].flatMap((entry) => entry.refs);
+    console.error("[api-gaps] couldn't read the linked issues:", error);
+    refs = lastRefs;
     refsFresh = false;
   }
-  console.info(`[api-gaps] synced main ${commit.slice(0, 7)}: ${tally.api} GitHub API requests (commit, tree, commit date, ${tally.api - 3} pages of updated issues)`);
+  console.info(`[api-gaps] synced main ${commit.slice(0, 7)}: ${tally.api} GitHub API requests (commit, tree, commit date, linked issues)`);
   return { fresh: true, syncedAt: new Date().toISOString(), commit, committedAt, missing, refs, refsFresh };
 }
 

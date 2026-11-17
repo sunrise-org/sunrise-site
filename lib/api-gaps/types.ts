@@ -59,9 +59,9 @@ export type Sync = {
   committedAt: string;
   // Curated source paths that are no longer on main.
   missing: string[];
-  // The linked issues and pull requests that changed since the review; the others stand as reviewed.
+  // The linked issues and pull requests as GitHub has them now; one it doesn't know stands as reviewed.
   refs: RefState[];
-  // False when the issues could not be listed (the rate limit, say) and refs are the last that were read.
+  // False when the linked issues could not be read (no token, or the rate limit) and refs are the last that were read.
   refsFresh: boolean;
 };
 
