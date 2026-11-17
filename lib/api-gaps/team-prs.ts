@@ -1,12 +1,11 @@
 import { githubFetch } from "@/components/github-api";
 
 import { TEAM } from "@/components/team";
-import { GAME_REPO } from "@/components/game-repo";
 import { REPO } from "./links";
 import { parseTeamPulls, searchPath, teamQuery, type TeamPulls } from "./team-prs-parse";
 import { cached } from "@/lib/cache";
 
-export const TEAM_REPOS = [REPO, GAME_REPO] as const;
+export const TEAM_REPOS = [REPO] as const;
 export const TEAM_QUERY = teamQuery(TEAM.flatMap((m) => (m.login ? [m.login] : [])), TEAM_REPOS);
 
 // The team's open pull requests; null when GitHub would not answer, and the page leaves the section out.
@@ -22,4 +21,3 @@ async function getTeamPullsUncached(): Promise<TeamPulls | null> {
   }
 }
 export const getTeamPulls = cached("getTeamPulls", getTeamPullsUncached);
-

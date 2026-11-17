@@ -1,12 +1,13 @@
-import { GAME_URL } from "@/components/game-repo";
+import { GAME_REPO, GAME_URL } from "@/components/game-repo";
 
-// Where the curated mod API issues live; code, commits and files are linked in Sunrise's own repository.
-export const REPO = "arismoko/horizon";
+// Sunrise's repository: the page reads main's commit, tree and files from it, and links them there.
+export const REPO = GAME_REPO;
+// The curated rows' issue and pull request numbers are arismoko/horizon's, where they were filed before development moved.
+export const ISSUES_REPO = "arismoko/horizon";
 export const BOARD_URL = `${GAME_URL}/issues`;
 
-export const repoUrl = `https://github.com/${REPO}`;
 export const commitUrl = (commit: string) => `${GAME_URL}/commit/${commit}`;
-export const refUrl = (number: number) => `${repoUrl}/issues/${number}`;
+export const refUrl = (number: number) => `https://github.com/${ISSUES_REPO}/issues/${number}`;
 export const shortCommit = (commit: string) => commit.slice(0, 12);
 
 export function blobUrl(commit: string, path: string, line?: number): string {
@@ -14,7 +15,7 @@ export function blobUrl(commit: string, path: string, line?: number): string {
 }
 
 // Source paths show without the tree the page's rows mostly live in.
-const ROOTS = ["crates/horizon-mod-vocab/src/", "docs/modding/src/"];
+const ROOTS = ["crates/sunrise-mod-vocab/src/", "docs/modding/src/"];
 
 export function sourceLabel(path: string): string {
   const root = ROOTS.find((r) => path.startsWith(r));

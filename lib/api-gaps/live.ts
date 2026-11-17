@@ -1,14 +1,15 @@
 import { githubFetch } from "@/components/github-api";
 import { mainSha } from "@/components/github-fresh";
 import { curated } from "./capabilities";
-import { REPO } from "./links";
+import { ISSUES_REPO, REPO } from "./links";
 import { bookTitle, hookSymbols, hostSymbols, nonEmpty, registrarSymbols } from "./parse";
 import type { DocGroup, EvidenceFile, EvidenceSymbol, LiveEvidence, RefState, Sync, SymbolGroup } from "./types";
 import { cached } from "@/lib/cache";
 
-// Read from GitHub: the commit, one tree, the issues updated since the review, and file contents from raw.githubusercontent.com.
+// Read from GitHub: Sunrise's main (its commit, one tree, file contents from raw.githubusercontent.com) and the curated
+// rows' issues updated since the review.
 
-const SRC = "crates/horizon-mod-vocab/src/";
+const SRC = "crates/sunrise-mod-vocab/src/";
 const BOOK = "docs/modding/src/";
 const SHA = /^[0-9a-f]{40}$/;
 const RAW_TIMEOUT = 20_000;
@@ -78,7 +79,7 @@ async function readUpdated(tally: Tally): Promise<RefState[]> {
   for (let page = 1; page <= MAX_PAGES; page++) {
     const known = pageMemo.get(page);
     tally.api++;
-    const res = await githubFetch(`/repos/${REPO}/issues?state=all&sort=updated&direction=desc&since=${since}&per_page=${PAGE}&page=${page}`, {
+    const res = await githubFetch(`/repos/${ISSUES_REPO}/issues?state=all&sort=updated&direction=desc&since=${since}&per_page=${PAGE}&page=${page}`, {
       headers: known ? { "If-None-Match": known.etag } : undefined,
     });
     let entry = known;
@@ -196,7 +197,7 @@ async function readEvidence(): Promise<LiveEvidence> {
     tally,
   );
   const pages = entries.filter((e) => e.type === "blob" && e.path.startsWith(BOOK) && e.path.endsWith(".md")).sort((a, b) => a.path.localeCompare(b.path));
-  const book: DocGroup = { kind: "docs", name: "Horizon modding book", files: await pool(pages, 24, async (e) => ({ path: e.path, title: await titleOf(commit, e, tally) })) };
+  const book: DocGroup = { kind: "docs", name: "Sunrise modding book", files: await pool(pages, 24, async (e) => ({ path: e.path, title: await titleOf(commit, e, tally) })) };
   console.info(`[api-gaps] read the evidence at ${commit.slice(0, 7)}: ${tally.api} API and ${tally.raw} raw requests`);
   return { fresh: true, commit, groups: [host, hooks, registrar, book] };
 }

@@ -6,7 +6,7 @@ import { avatarUrl, memberOf, profileUrl } from "@/components/team";
 
 // Who builds the mod API. Names come from the shared roster (components/team.ts), so a rename happens in one place.
 const MEMBERS = [
-  { login: "arismoko", role: "Leads the typed mod API and the modding book, in arismoko/horizon." },
+  { login: "arismoko", role: "Leads the typed mod API and the modding book." },
   { login: "Xmilon", role: "The single-file .smod, the mod tooling and the modding guides on this site." },
   { login: "levzzz5154", role: "Modding maintainer: hooks, packs, mod loading and menus." },
 ] as const;

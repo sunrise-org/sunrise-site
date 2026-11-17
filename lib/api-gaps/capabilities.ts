@@ -261,9 +261,9 @@ export const curated: Curated = {
       "note": "Block Parts expose declared content, state facts and placement callbacks.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/blocks.rs",
-        "crates/horizon-mod-vocab/src/host/block_states.rs",
-        "crates/horizon-mod-vocab/src/hooks/state_for_placement.rs"
+        "crates/sunrise-mod-vocab/src/parts/blocks.rs",
+        "crates/sunrise-mod-vocab/src/host/block_states.rs",
+        "crates/sunrise-mod-vocab/src/hooks/state_for_placement.rs"
       ],
       "counterpart": [
         [
@@ -282,10 +282,10 @@ export const curated: Curated = {
       "note": "Random and scheduled ticks, neighbour notifications and signal queries have dedicated seams.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/random_tick.rs",
-        "crates/horizon-mod-vocab/src/hooks/tick_block.rs",
-        "crates/horizon-mod-vocab/src/hooks/neighbor_notify.rs",
-        "crates/horizon-mod-vocab/src/hooks/block_signal.rs"
+        "crates/sunrise-mod-vocab/src/hooks/random_tick.rs",
+        "crates/sunrise-mod-vocab/src/hooks/tick_block.rs",
+        "crates/sunrise-mod-vocab/src/hooks/neighbor_notify.rs",
+        "crates/sunrise-mod-vocab/src/hooks/block_signal.rs"
       ],
       "counterpart": [
         [
@@ -304,9 +304,9 @@ export const curated: Curated = {
       "note": "Block-entity types, ticks and update tags have typed APIs.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/block_entities.rs",
-        "crates/horizon-mod-vocab/src/hooks/block_entity_tick.rs",
-        "crates/horizon-mod-vocab/src/hooks/block_entity_update_tag.rs",
+        "crates/sunrise-mod-vocab/src/parts/block_entities.rs",
+        "crates/sunrise-mod-vocab/src/hooks/block_entity_tick.rs",
+        "crates/sunrise-mod-vocab/src/hooks/block_entity_update_tag.rs",
         "docs/modding/src/how-to/block-entities.md"
       ],
       "counterpart": [
@@ -326,8 +326,8 @@ export const curated: Curated = {
       "note": "Connection and placement seams exist. The precise post-placement contract is separate from the placement state callback.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/connects_to.rs",
-        "crates/horizon-mod-vocab/src/hooks/state_for_placement.rs"
+        "crates/sunrise-mod-vocab/src/hooks/connects_to.rs",
+        "crates/sunrise-mod-vocab/src/hooks/state_for_placement.rs"
       ],
       "counterpart": [
         [
@@ -362,9 +362,9 @@ export const curated: Curated = {
       "note": "Item Parts handle use, tool modification and inventory ticks.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/items.rs",
-        "crates/horizon-mod-vocab/src/hooks/inventory_tick.rs",
-        "crates/horizon-mod-vocab/src/hooks/block_tool_modification.rs"
+        "crates/sunrise-mod-vocab/src/parts/items.rs",
+        "crates/sunrise-mod-vocab/src/hooks/inventory_tick.rs",
+        "crates/sunrise-mod-vocab/src/hooks/block_tool_modification.rs"
       ],
       "counterpart": [
         [
@@ -383,9 +383,9 @@ export const curated: Curated = {
       "note": "The catalog exposes component type declarations and item-default changes alongside stack values.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/component_types.rs",
-        "crates/horizon-mod-vocab/src/hooks/modify_default_components.rs",
-        "crates/horizon-mod-vocab/src/hooks/item_components.rs"
+        "crates/sunrise-mod-vocab/src/hooks/component_types.rs",
+        "crates/sunrise-mod-vocab/src/hooks/modify_default_components.rs",
+        "crates/sunrise-mod-vocab/src/hooks/item_components.rs"
       ],
       "counterpart": [
         [
@@ -404,7 +404,7 @@ export const curated: Curated = {
       "note": "The catalog provides a creative tab contents hook.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/build_creative_mode_tab_contents.rs"
+        "crates/sunrise-mod-vocab/src/hooks/build_creative_mode_tab_contents.rs"
       ],
       "counterpart": [
         [
@@ -423,9 +423,9 @@ export const curated: Curated = {
       "note": "Consumable effects and held-use timing are separate typed seams.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/consume_effect.rs",
-        "crates/horizon-mod-vocab/src/hooks/use_duration.rs",
-        "crates/horizon-mod-vocab/src/hooks/use_animation.rs"
+        "crates/sunrise-mod-vocab/src/hooks/consume_effect.rs",
+        "crates/sunrise-mod-vocab/src/hooks/use_duration.rs",
+        "crates/sunrise-mod-vocab/src/hooks/use_animation.rs"
       ],
       "counterpart": [
         [
@@ -449,7 +449,7 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/entities.rs",
+        "crates/sunrise-mod-vocab/src/parts/entities.rs",
         "docs/modding/src/concepts/general-entity-types.md"
       ],
       "counterpart": [
@@ -469,9 +469,9 @@ export const curated: Curated = {
       "note": "Existing Parts expose attributes, goals and spawn placement without depending on the general entity type proposal.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/entities.rs",
-        "crates/horizon-mod-vocab/src/parts/entity_attributes.rs",
-        "crates/horizon-mod-vocab/src/parts/spawn_placements.rs"
+        "crates/sunrise-mod-vocab/src/parts/entities.rs",
+        "crates/sunrise-mod-vocab/src/parts/entity_attributes.rs",
+        "crates/sunrise-mod-vocab/src/parts/spawn_placements.rs"
       ],
       "counterpart": [
         [
@@ -490,11 +490,11 @@ export const curated: Curated = {
       "note": "The catalog has explicit join, leave, interaction, damage and death moments.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/entity_join_level.rs",
-        "crates/horizon-mod-vocab/src/hooks/entity_leave_level.rs",
-        "crates/horizon-mod-vocab/src/hooks/entity_interact.rs",
-        "crates/horizon-mod-vocab/src/hooks/living_damage_pre.rs",
-        "crates/horizon-mod-vocab/src/hooks/living_death.rs"
+        "crates/sunrise-mod-vocab/src/hooks/entity_join_level.rs",
+        "crates/sunrise-mod-vocab/src/hooks/entity_leave_level.rs",
+        "crates/sunrise-mod-vocab/src/hooks/entity_interact.rs",
+        "crates/sunrise-mod-vocab/src/hooks/living_damage_pre.rs",
+        "crates/sunrise-mod-vocab/src/hooks/living_death.rs"
       ],
       "counterpart": [
         [
@@ -523,7 +523,7 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/mob_submit.rs",
+        "crates/sunrise-mod-vocab/src/hooks/mob_submit.rs",
         "docs/modding/src/concepts/entity-render-state.md"
       ],
       "counterpart": [
@@ -543,8 +543,8 @@ export const curated: Curated = {
       "note": "Typed registry keys and game-owned registrars cover supported content families.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/content/registry_keys.rs",
-        "crates/horizon-mod-vocab/src/parts/shared.rs",
+        "crates/sunrise-mod-vocab/src/content/registry_keys.rs",
+        "crates/sunrise-mod-vocab/src/parts/shared.rs",
         "docs/modding/src/concepts/trait-mods/007-registry-keys.md"
       ],
       "counterpart": [
@@ -570,7 +570,7 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/shared.rs",
+        "crates/sunrise-mod-vocab/src/parts/shared.rs",
         "docs/modding/src/concepts/mod-extensions.md"
       ],
       "counterpart": [
@@ -701,9 +701,9 @@ export const curated: Curated = {
       "note": "The catalog defines side and contract for typed callbacks. Its index includes named counterpart metadata where declared.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/mod.rs",
-        "crates/horizon-mod-vocab/src/hooks/server_started.rs",
-        "crates/horizon-mod-vocab/src/hooks/client_setup.rs"
+        "crates/sunrise-mod-vocab/src/hooks/mod.rs",
+        "crates/sunrise-mod-vocab/src/hooks/server_started.rs",
+        "crates/sunrise-mod-vocab/src/hooks/client_setup.rs"
       ],
       "counterpart": [
         [
@@ -722,7 +722,7 @@ export const curated: Curated = {
       "note": "Listen, cancel, collect and replace are explicit hook contracts. Per-event priority parity is unverified.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/mod.rs",
+        "crates/sunrise-mod-vocab/src/hooks/mod.rs",
         "docs/modding/src/concepts/trait-mods.md"
       ],
       "counterpart": [
@@ -747,8 +747,8 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/content/packets.rs",
-        "crates/horizon-mod-vocab/src/host/network.rs",
+        "crates/sunrise-mod-vocab/src/content/packets.rs",
+        "crates/sunrise-mod-vocab/src/host/network.rs",
         "docs/modding/src/concepts/typed-payloads.md"
       ],
       "counterpart": [
@@ -796,8 +796,8 @@ export const curated: Curated = {
       "note": "Parts and transactional providers expose storage and automation through typed handles.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/capabilities.rs",
-        "crates/horizon-mod-vocab/src/host/fluids_energy.rs",
+        "crates/sunrise-mod-vocab/src/parts/capabilities.rs",
+        "crates/sunrise-mod-vocab/src/host/fluids_energy.rs",
         "docs/modding/src/concepts/create-mekanism-capabilities.md"
       ],
       "counterpart": [
@@ -817,7 +817,7 @@ export const curated: Curated = {
       "note": "The book documents custom providers and limits on capability answers.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/capabilities.rs",
+        "crates/sunrise-mod-vocab/src/parts/capabilities.rs",
         "docs/modding/src/concepts/trait-mods/022-a-mods-own-capability.md"
       ],
       "counterpart": [
@@ -848,7 +848,7 @@ export const curated: Curated = {
       "sources": [
         "docs/modding/src/how-to/attachments.md",
         "docs/modding/src/concepts/chunk-attachment-disk.md",
-        "crates/horizon-mod-vocab/src/hooks/mob_submit.rs"
+        "crates/sunrise-mod-vocab/src/hooks/mob_submit.rs"
       ],
       "counterpart": [
         [
@@ -868,8 +868,8 @@ export const curated: Curated = {
       "refs": [],
       "sources": [
         "docs/modding/src/how-to/attachments.md",
-        "crates/horizon-mod-runtime/src/attachments.rs",
-        "crates/horizon-mod-vocab/src/hooks/player_clone.rs"
+        "crates/sunrise-mod-runtime/src/attachments.rs",
+        "crates/sunrise-mod-vocab/src/hooks/player_clone.rs"
       ],
       "counterpart": [
         [
@@ -885,11 +885,11 @@ export const curated: Curated = {
       "area": "data-attachments",
       "title": "Game-session attachments",
       "status": "Partial",
-      "note": "Horizon has holder-scoped attachment storage. A matching game-session lifetime and synchronization contract was not established.",
+      "note": "Sunrise has holder-scoped attachment storage. A matching game-session lifetime and synchronization contract was not established.",
       "refs": [],
       "sources": [
         "docs/modding/src/how-to/attachments.md",
-        "crates/horizon-mod-vocab/src/host/mod_state.rs"
+        "crates/sunrise-mod-vocab/src/host/mod_state.rs"
       ],
       "counterpart": [
         [
@@ -925,8 +925,8 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/data_map_types.rs",
-        "crates/horizon-mod-vocab/src/hooks/data_maps_updated.rs",
+        "crates/sunrise-mod-vocab/src/hooks/data_map_types.rs",
+        "crates/sunrise-mod-vocab/src/hooks/data_maps_updated.rs",
         "docs/modding/src/reference/neoforge-data.md"
       ],
       "counterpart": [
@@ -964,7 +964,7 @@ export const curated: Curated = {
       ],
       "sources": [
         "docs/modding/src/reference/neoforge-data.md",
-        "crates/horizon-mod-vocab/src/hooks/data_map_types.rs"
+        "crates/sunrise-mod-vocab/src/hooks/data_map_types.rs"
       ],
       "counterpart": [
         [
@@ -983,9 +983,9 @@ export const curated: Curated = {
       "note": "Loot tables and typed mod condition and function callbacks have public seams.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/loot_condition.rs",
-        "crates/horizon-mod-vocab/src/hooks/loot_function.rs",
-        "crates/horizon-mod-vocab/src/hooks/loot_table_load.rs"
+        "crates/sunrise-mod-vocab/src/hooks/loot_condition.rs",
+        "crates/sunrise-mod-vocab/src/hooks/loot_function.rs",
+        "crates/sunrise-mod-vocab/src/hooks/loot_table_load.rs"
       ],
       "counterpart": [
         [
@@ -1001,7 +1001,7 @@ export const curated: Curated = {
       "area": "loot",
       "title": "Global loot modifiers",
       "status": "Missing",
-      "note": "The Horizon data audit found no reader or application path for the modifier list. Code-level drop hooks cover a separate path. The maintainer identified a shared top-level roll seam as a design prerequisite.",
+      "note": "The Sunrise data audit found no reader or application path for the modifier list. Code-level drop hooks cover a separate path. The maintainer identified a shared top-level roll seam as a design prerequisite.",
       "refs": [
         {
           "number": 1270,
@@ -1010,7 +1010,7 @@ export const curated: Curated = {
       ],
       "sources": [
         "docs/modding/src/reference/neoforge-data.md",
-        "crates/horizon-mod-vocab/src/hooks/loot_drops.rs"
+        "crates/sunrise-mod-vocab/src/hooks/loot_drops.rs"
       ],
       "counterpart": [
         [
@@ -1036,7 +1036,7 @@ export const curated: Curated = {
       ],
       "sources": [
         "docs/modding/src/concepts/loot-context-view.md",
-        "crates/horizon-mod-vocab/src/hooks/loot_drops.rs"
+        "crates/sunrise-mod-vocab/src/hooks/loot_drops.rs"
       ],
       "counterpart": [
         [
@@ -1068,7 +1068,7 @@ export const curated: Curated = {
       "area": "worldgen",
       "title": "Custom worldgen features and placement modifiers",
       "status": "Missing",
-      "note": "The Horizon design is merged. PR #2799 adds bytecode evidence and random oracle tests. It does not implement feature or placer callbacks. Ola’s claim predates the maintainer’s availability announcement.",
+      "note": "The Sunrise design is merged. PR #2799 adds bytecode evidence and random oracle tests. It does not implement feature or placer callbacks. Ola’s claim predates the maintainer’s availability announcement.",
       "refs": [
         {
           "number": 815,
@@ -1100,8 +1100,8 @@ export const curated: Curated = {
       "note": "Typed structure generation, pieces and placement are present. Structure modifiers are a separate row.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/structures.rs",
-        "crates/horizon-mod-vocab/src/world/structure_type.rs"
+        "crates/sunrise-mod-vocab/src/parts/structures.rs",
+        "crates/sunrise-mod-vocab/src/world/structure_type.rs"
       ],
       "counterpart": [
         [
@@ -1120,7 +1120,7 @@ export const curated: Curated = {
       "note": "Biome-list editing is separate from defining a new carver type. No typed carver-type registrar was found in the reviewed API surface.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/shared.rs",
+        "crates/sunrise-mod-vocab/src/parts/shared.rs",
         "docs/modding/src/concepts/worldgen-features.md"
       ],
       "counterpart": [
@@ -1140,10 +1140,10 @@ export const curated: Curated = {
       "note": "The native surface exposes geometry submission, tint hooks and level render stages.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/submit_custom_geometry.rs",
-        "crates/horizon-mod-vocab/src/hooks/register_item_tint_sources.rs",
-        "crates/horizon-mod-vocab/src/hooks/register_block_tint_sources.rs",
-        "crates/horizon-mod-vocab/src/hooks/render_level_stage.rs",
+        "crates/sunrise-mod-vocab/src/hooks/submit_custom_geometry.rs",
+        "crates/sunrise-mod-vocab/src/hooks/register_item_tint_sources.rs",
+        "crates/sunrise-mod-vocab/src/hooks/register_block_tint_sources.rs",
+        "crates/sunrise-mod-vocab/src/hooks/render_level_stage.rs",
         "docs/modding/src/how-to/model-drawing.md"
       ],
       "counterpart": [
@@ -1174,7 +1174,7 @@ export const curated: Curated = {
       ],
       "sources": [
         "docs/modding/src/concepts/resource-renderers.md",
-        "crates/horizon-mod-vocab/src/client/model_instance.rs"
+        "crates/sunrise-mod-vocab/src/client/model_instance.rs"
       ],
       "counterpart": [
         [
@@ -1193,10 +1193,10 @@ export const curated: Curated = {
       "note": "Typed widgets, menu Parts, input hooks and GUI layers cover native UI contributions.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/client/widgets.rs",
-        "crates/horizon-mod-vocab/src/parts/menus.rs",
-        "crates/horizon-mod-vocab/src/hooks/screen_draw.rs",
-        "crates/horizon-mod-vocab/src/hooks/register_gui_layers.rs"
+        "crates/sunrise-mod-vocab/src/client/widgets.rs",
+        "crates/sunrise-mod-vocab/src/parts/menus.rs",
+        "crates/sunrise-mod-vocab/src/hooks/screen_draw.rs",
+        "crates/sunrise-mod-vocab/src/hooks/register_gui_layers.rs"
       ],
       "counterpart": [
         [
@@ -1221,8 +1221,8 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/settings.rs",
-        "crates/horizon-mod-vocab/src/client/widgets.rs"
+        "crates/sunrise-mod-vocab/src/parts/settings.rs",
+        "crates/sunrise-mod-vocab/src/client/widgets.rs"
       ],
       "counterpart": [
         [
@@ -1241,9 +1241,9 @@ export const curated: Curated = {
       "note": "The catalog exposes pack discovery and distinct client and server reload listener hooks.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/add_pack_finders.rs",
-        "crates/horizon-mod-vocab/src/hooks/add_client_reload_listeners.rs",
-        "crates/horizon-mod-vocab/src/hooks/add_server_reload_listeners.rs"
+        "crates/sunrise-mod-vocab/src/hooks/add_pack_finders.rs",
+        "crates/sunrise-mod-vocab/src/hooks/add_client_reload_listeners.rs",
+        "crates/sunrise-mod-vocab/src/hooks/add_server_reload_listeners.rs"
       ],
       "counterpart": [
         [
@@ -1278,11 +1278,11 @@ export const curated: Curated = {
       "area": "data-generation",
       "title": "Provider-based generation for models, recipes, tags and other data",
       "status": "Missing",
-      "note": "Horizon documents packaged data and content declarations. A public equivalent for the provider-run pipeline was not found in the reviewed book or registrar surface.",
+      "note": "Sunrise documents packaged data and content declarations. A public equivalent for the provider-run pipeline was not found in the reviewed book or registrar surface.",
       "refs": [],
       "sources": [
         "docs/modding/src/how-to/content-mods.md",
-        "crates/horizon-mod-vocab/src/content/content_declarations.rs"
+        "crates/sunrise-mod-vocab/src/content/content_declarations.rs"
       ],
       "counterpart": [
         [
@@ -1301,9 +1301,9 @@ export const curated: Curated = {
       "note": "The native API supports server and client command hooks and command argument registration.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/register_commands.rs",
-        "crates/horizon-mod-vocab/src/hooks/register_client_commands.rs",
-        "crates/horizon-mod-vocab/src/parts/command_arguments.rs"
+        "crates/sunrise-mod-vocab/src/hooks/register_commands.rs",
+        "crates/sunrise-mod-vocab/src/hooks/register_client_commands.rs",
+        "crates/sunrise-mod-vocab/src/parts/command_arguments.rs"
       ],
       "counterpart": [
         [
@@ -1322,10 +1322,10 @@ export const curated: Curated = {
       "note": "Config files and setting hooks provide the core registration and update surface.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/content/config_files.rs",
-        "crates/horizon-mod-vocab/src/content/mod_settings.rs",
-        "crates/horizon-mod-vocab/src/hooks/mod_configs.rs",
-        "crates/horizon-mod-vocab/src/hooks/setting_changed.rs"
+        "crates/sunrise-mod-vocab/src/content/config_files.rs",
+        "crates/sunrise-mod-vocab/src/content/mod_settings.rs",
+        "crates/sunrise-mod-vocab/src/hooks/mod_configs.rs",
+        "crates/sunrise-mod-vocab/src/hooks/setting_changed.rs"
       ],
       "counterpart": [
         [
@@ -1344,9 +1344,9 @@ export const curated: Curated = {
       "note": "The catalog exposes sound events and level playback seams.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/sound_events.rs",
-        "crates/horizon-mod-vocab/src/hooks/level_sounds.rs",
-        "crates/horizon-mod-vocab/src/hooks/sound_play.rs"
+        "crates/sunrise-mod-vocab/src/hooks/sound_events.rs",
+        "crates/sunrise-mod-vocab/src/hooks/level_sounds.rs",
+        "crates/sunrise-mod-vocab/src/hooks/sound_play.rs"
       ],
       "counterpart": [
         [
@@ -1371,8 +1371,8 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/level_sounds.rs",
-        "crates/horizon-mod-vocab/src/parts/entities.rs"
+        "crates/sunrise-mod-vocab/src/hooks/level_sounds.rs",
+        "crates/sunrise-mod-vocab/src/parts/entities.rs"
       ],
       "counterpart": [
         [
@@ -1391,9 +1391,9 @@ export const curated: Curated = {
       "note": "The particle registrar and provider hooks expose registration and effects.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/particles.rs",
-        "crates/horizon-mod-vocab/src/hooks/register_particle_providers.rs",
-        "crates/horizon-mod-vocab/src/host/item_particles.rs"
+        "crates/sunrise-mod-vocab/src/parts/particles.rs",
+        "crates/sunrise-mod-vocab/src/hooks/register_particle_providers.rs",
+        "crates/sunrise-mod-vocab/src/host/item_particles.rs"
       ],
       "counterpart": [
         [
@@ -1409,12 +1409,12 @@ export const curated: Curated = {
       "area": "tags",
       "title": "Tag load, membership queries and update hooks",
       "status": "Covered",
-      "note": "Horizon loads convention tags, exposes typed membership queries and fires update hooks.",
+      "note": "Sunrise loads convention tags, exposes typed membership queries and fires update hooks.",
       "refs": [],
       "sources": [
         "docs/modding/src/reference/neoforge-data.md",
-        "crates/horizon-mod-vocab/src/host/tags.rs",
-        "crates/horizon-mod-vocab/src/hooks/tags_updated.rs"
+        "crates/sunrise-mod-vocab/src/host/tags.rs",
+        "crates/sunrise-mod-vocab/src/hooks/tags_updated.rs"
       ],
       "counterpart": [
         [
@@ -1447,8 +1447,8 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/host/levels.rs",
-        "crates/horizon-mod-vocab/src/host/tags.rs"
+        "crates/sunrise-mod-vocab/src/host/levels.rs",
+        "crates/sunrise-mod-vocab/src/host/tags.rs"
       ],
       "counterpart": [
         [
@@ -1467,9 +1467,9 @@ export const curated: Curated = {
       "note": "Typed ingredient tests, recipe queries, reload and recipe-book registration are present.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/host/recipes.rs",
-        "crates/horizon-mod-vocab/src/hooks/ingredient_test.rs",
-        "crates/horizon-mod-vocab/src/parts/recipe_books.rs",
+        "crates/sunrise-mod-vocab/src/host/recipes.rs",
+        "crates/sunrise-mod-vocab/src/hooks/ingredient_test.rs",
+        "crates/sunrise-mod-vocab/src/parts/recipe_books.rs",
         "docs/modding/src/how-to/reload-recipes.md"
       ],
       "counterpart": [
@@ -1494,8 +1494,8 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/host/recipes.rs",
-        "crates/horizon-mod-vocab/src/host/menus.rs"
+        "crates/sunrise-mod-vocab/src/host/recipes.rs",
+        "crates/sunrise-mod-vocab/src/host/menus.rs"
       ],
       "counterpart": [
         [
@@ -1531,9 +1531,9 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/world/advancement_progress.rs",
-        "crates/horizon-mod-vocab/src/world/criteria.rs",
-        "crates/horizon-mod-vocab/src/hooks/player_advancement_done.rs"
+        "crates/sunrise-mod-vocab/src/world/advancement_progress.rs",
+        "crates/sunrise-mod-vocab/src/world/criteria.rs",
+        "crates/sunrise-mod-vocab/src/hooks/player_advancement_done.rs"
       ],
       "counterpart": [
         [
@@ -1552,9 +1552,9 @@ export const curated: Curated = {
       "note": "Dimension Parts can declare a dimension and use the chunk-generator interface.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/dimensions.rs",
-        "crates/horizon-mod-vocab/src/world/dimension.rs",
-        "crates/horizon-mod-vocab/src/world/chunk_generator.rs"
+        "crates/sunrise-mod-vocab/src/parts/dimensions.rs",
+        "crates/sunrise-mod-vocab/src/world/dimension.rs",
+        "crates/sunrise-mod-vocab/src/world/chunk_generator.rs"
       ],
       "counterpart": [
         [
@@ -1587,7 +1587,7 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/world/dimension.rs"
+        "crates/sunrise-mod-vocab/src/world/dimension.rs"
       ],
       "counterpart": [
         [
@@ -1603,7 +1603,7 @@ export const curated: Curated = {
       "area": "dimensions",
       "title": "Weighted region injection in existing vanilla dimensions",
       "status": "Not applicable",
-      "note": "The Horizon issue identifies this as a TerraBlender comparison outside NeoForge core. Horizon’s own scope 2 design is still in review.",
+      "note": "The Sunrise issue identifies this as a TerraBlender comparison outside NeoForge core. Sunrise’s own scope 2 design is still in review.",
       "refs": [
         {
           "number": 2554,
@@ -1616,7 +1616,7 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/world/dimension.rs"
+        "crates/sunrise-mod-vocab/src/world/dimension.rs"
       ],
       "counterpart": [
         [
@@ -1632,7 +1632,7 @@ export const curated: Curated = {
       "area": "biome-modifiers",
       "title": "JSON feature, spawn and spawn-cost edits",
       "status": "Covered",
-      "note": "Horizon already applies additions and removals in order through the content-pack path.",
+      "note": "Sunrise already applies additions and removals in order through the content-pack path.",
       "refs": [
         {
           "number": 2732,
@@ -1641,7 +1641,7 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-client/src/mod_content_biomes.rs"
+        "crates/sunrise-client/src/mod_content_biomes.rs"
       ],
       "counterpart": [
         [
@@ -1682,8 +1682,8 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-client/src/mod_content_biomes.rs",
-        "crates/horizon-mod-vocab/src/host/levels.rs"
+        "crates/sunrise-client/src/mod_content_biomes.rs",
+        "crates/sunrise-mod-vocab/src/host/levels.rs"
       ],
       "counterpart": [
         [
@@ -1739,8 +1739,8 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-client/src/animate_tick.rs",
-        "crates/horizon-mod-vocab/src/world/biome.rs"
+        "crates/sunrise-client/src/animate_tick.rs",
+        "crates/sunrise-mod-vocab/src/world/biome.rs"
       ],
       "counterpart": [
         [
@@ -1780,8 +1780,8 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-client/src/mod_content_structures.rs",
-        "crates/horizon-mod-vocab/src/parts/structures.rs"
+        "crates/sunrise-client/src/mod_content_structures.rs",
+        "crates/sunrise-mod-vocab/src/parts/structures.rs"
       ],
       "counterpart": [
         [
@@ -1800,9 +1800,9 @@ export const curated: Curated = {
       "note": "Native fluid declarations, flow callbacks and fluid storage access are exposed.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/fluids.rs",
-        "crates/horizon-mod-vocab/src/hooks/fluid_flow.rs",
-        "crates/horizon-mod-vocab/src/host/fluids_energy.rs",
+        "crates/sunrise-mod-vocab/src/parts/fluids.rs",
+        "crates/sunrise-mod-vocab/src/hooks/fluid_flow.rs",
+        "crates/sunrise-mod-vocab/src/host/fluids_energy.rs",
         "docs/modding/src/concepts/unified-fluid-declaration.md"
       ],
       "counterpart": [
@@ -1833,8 +1833,8 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/fluids.rs",
-        "crates/horizon-mod-vocab/src/hooks/fluid_tick.rs"
+        "crates/sunrise-mod-vocab/src/parts/fluids.rs",
+        "crates/sunrise-mod-vocab/src/hooks/fluid_tick.rs"
       ],
       "counterpart": [
         [
@@ -1854,7 +1854,7 @@ export const curated: Curated = {
       "refs": [],
       "sources": [
         "docs/modding/src/how-to/attachments.md",
-        "crates/horizon-mod-vocab/src/host/mod_state.rs"
+        "crates/sunrise-mod-vocab/src/host/mod_state.rs"
       ],
       "counterpart": [
         [
@@ -1870,7 +1870,7 @@ export const curated: Curated = {
       "area": "java-integration",
       "title": "JVM access transformers and coremod field redirects",
       "status": "Not applicable",
-      "note": "Horizon native mods use Rust interfaces and named injection points. JVM class transformations are specific to the Java loader.",
+      "note": "Sunrise native mods use Rust interfaces and named injection points. JVM class transformations are specific to the Java loader.",
       "refs": [],
       "sources": [
         "docs/modding/src/concepts/design.md"
@@ -1908,7 +1908,7 @@ export const curated: Curated = {
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -1924,7 +1924,7 @@ export const curated: Curated = {
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -1940,7 +1940,7 @@ export const curated: Curated = {
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -1952,11 +1952,11 @@ export const curated: Curated = {
       "refs": [],
       "sources": [
         "docs/modding/src/concepts/trait-mods/003-native-entry-point-and-diagnostics.md",
-        "crates/horizon-mod-vocab/src/profiler.rs"
+        "crates/sunrise-mod-vocab/src/profiler.rs"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -1967,13 +1967,13 @@ export const curated: Curated = {
       "note": "Mods can register key mappings and read client input and bindings.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/key_mappings.rs",
-        "crates/horizon-mod-vocab/src/host/client_input.rs",
-        "crates/horizon-mod-vocab/src/hooks/input_key.rs"
+        "crates/sunrise-mod-vocab/src/parts/key_mappings.rs",
+        "crates/sunrise-mod-vocab/src/host/client_input.rs",
+        "crates/sunrise-mod-vocab/src/hooks/input_key.rs"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -1984,13 +1984,13 @@ export const curated: Curated = {
       "note": "The Parts registrars expose custom definitions. Living handles provide runtime reads and writes.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/effects.rs",
-        "crates/horizon-mod-vocab/src/parts/attributes.rs",
-        "crates/horizon-mod-vocab/src/host/living.rs"
+        "crates/sunrise-mod-vocab/src/parts/effects.rs",
+        "crates/sunrise-mod-vocab/src/parts/attributes.rs",
+        "crates/sunrise-mod-vocab/src/host/living.rs"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -2001,13 +2001,13 @@ export const curated: Curated = {
       "note": "Enchanting and enchanted loot have hooks. The complete data-defined enchantment contract was not audited.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/hooks/enchantment_level_set.rs",
-        "crates/horizon-mod-vocab/src/hooks/enchanted_entity_loot.rs",
-        "crates/horizon-mod-vocab/src/host/items.rs"
+        "crates/sunrise-mod-vocab/src/hooks/enchantment_level_set.rs",
+        "crates/sunrise-mod-vocab/src/hooks/enchanted_entity_loot.rs",
+        "crates/sunrise-mod-vocab/src/host/items.rs"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -2018,13 +2018,13 @@ export const curated: Curated = {
       "note": "Game-rule declarations, world reads and change hooks have dedicated seams.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/game_rules.rs",
-        "crates/horizon-mod-vocab/src/host/levels.rs",
-        "crates/horizon-mod-vocab/src/hooks/game_rule_changed.rs"
+        "crates/sunrise-mod-vocab/src/parts/game_rules.rs",
+        "crates/sunrise-mod-vocab/src/host/levels.rs",
+        "crates/sunrise-mod-vocab/src/hooks/game_rule_changed.rs"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -2035,12 +2035,12 @@ export const curated: Curated = {
       "note": "Player Host methods read and award statistics, and a dedicated hook intercepts awards.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/host/players.rs",
-        "crates/horizon-mod-vocab/src/hooks/player_stat_award.rs"
+        "crates/sunrise-mod-vocab/src/host/players.rs",
+        "crates/sunrise-mod-vocab/src/hooks/player_stat_award.rs"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -2051,12 +2051,12 @@ export const curated: Curated = {
       "note": "Level Host methods read and change border geometry, damage and warnings.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/host/levels.rs",
-        "crates/horizon-mod-vocab/src/hooks/world_border.rs"
+        "crates/sunrise-mod-vocab/src/host/levels.rs",
+        "crates/sunrise-mod-vocab/src/hooks/world_border.rs"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -2067,13 +2067,13 @@ export const curated: Curated = {
       "note": "Mods can register ticket controllers and manage forced chunks. Saved ticket validation has a dedicated hook.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/parts/tickets.rs",
-        "crates/horizon-mod-vocab/src/host/levels.rs",
-        "crates/horizon-mod-vocab/src/hooks/validate_tickets.rs"
+        "crates/sunrise-mod-vocab/src/parts/tickets.rs",
+        "crates/sunrise-mod-vocab/src/host/levels.rs",
+        "crates/sunrise-mod-vocab/src/hooks/validate_tickets.rs"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -2084,12 +2084,12 @@ export const curated: Curated = {
       "note": "The player Host exposes fake-player creation and actions through typed handles.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/host/players.rs",
+        "crates/sunrise-mod-vocab/src/host/players.rs",
         "docs/modding/src/concepts/trait-mods/025-fake-players.md"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -2100,13 +2100,13 @@ export const curated: Curated = {
       "note": "Vanilla permission levels and side-typed Host calls are available. A general provider or permission-node interface is unverified.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/host/players.rs",
-        "crates/horizon-mod-vocab/src/host/services.rs",
+        "crates/sunrise-mod-vocab/src/host/players.rs",
+        "crates/sunrise-mod-vocab/src/host/services.rs",
         "docs/modding/src/concepts/trait-mods.md"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -2128,13 +2128,13 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/host/mod_state.rs",
+        "crates/sunrise-mod-vocab/src/host/mod_state.rs",
         "docs/modding/src/how-to/attachments.md",
         "docs/modding/src/concepts/attachment-query-joins.md"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -2145,12 +2145,12 @@ export const curated: Curated = {
       "note": "Mod code can schedule and cancel server tasks through the Host. Join-time tasks have their own row.",
       "refs": [],
       "sources": [
-        "crates/horizon-mod-vocab/src/host/mod_state.rs",
-        "crates/horizon-mod-vocab/src/hooks/scheduled_task.rs"
+        "crates/sunrise-mod-vocab/src/host/mod_state.rs",
+        "crates/sunrise-mod-vocab/src/hooks/scheduled_task.rs"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     },
@@ -2167,18 +2167,18 @@ export const curated: Curated = {
         }
       ],
       "sources": [
-        "crates/horizon-mod-vocab/src/host/levels.rs",
-        "crates/horizon-mod-vocab/src/host/entities.rs",
+        "crates/sunrise-mod-vocab/src/host/levels.rs",
+        "crates/sunrise-mod-vocab/src/host/entities.rs",
         "docs/modding/src/concepts/level-extracted-state.md"
       ],
       "counterpart": [
         [
-          "Horizon API surface"
+          "Sunrise API surface"
         ]
       ]
     }
   ],
   "foot": [
-    "The older workspace RUST-API-STATUS.md is historical context. The sibling Horizon checkout’s docs/decompilation-status.md describes vanilla evidence coverage rather than native mod API coverage. NeoForge’s 26.1 guides are background for rows marked unverified. The 26.3 Javadoc returned HTTP 503. Source evidence is pinned to the stated Horizon revision. Public issue and board data reflect this sweep. Coverage is a source-level assessment."
+    "The older workspace RUST-API-STATUS.md is historical context. The game’s docs/decompilation-status.md describes vanilla evidence coverage rather than native mod API coverage. NeoForge’s 26.1 guides are background for rows marked unverified. The 26.3 Javadoc returned HTTP 503. Source evidence is pinned to the stated revision. Public issue and board data reflect this sweep. Coverage is a source-level assessment."
   ]
 };

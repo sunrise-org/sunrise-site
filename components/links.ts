@@ -1,7 +1,7 @@
-import { GAME_URL } from "@/components/game-repo";
+import { GAME_REPO, GAME_URL } from "@/components/game-repo";
 export const UPSTREAM_URL = "https://github.com/horizon-rust/horizon";
 export const NEOFORGE_URL = "https://neoforged.net";
-export const MOD_API_REPO = "arismoko/horizon";
+export const MOD_API_REPO = GAME_REPO;
 export const MOD_API_REPO_URL = `https://github.com/${MOD_API_REPO}`;
 export const MOD_API_AUTHOR_URL = "https://github.com/arismoko";
 export const PROFILER_HELPER_URL = "https://github.com/dontstopgorkingit";

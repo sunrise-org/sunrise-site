@@ -3,7 +3,7 @@ import type { DocGroup, EvidenceSummary, SymbolGroup } from "./types";
 export const HOST_GROUP = "Host methods";
 export const HOOK_GROUP = "Hook catalog and named counterparts";
 export const REGISTRAR_GROUP = "Registrar traits and registration methods";
-export const BOOK_GROUP = "Horizon modding book";
+export const BOOK_GROUP = "Sunrise modding book";
 export const LIVE_GROUPS = [HOST_GROUP, HOOK_GROUP, REGISTRAR_GROUP, BOOK_GROUP] as const;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
