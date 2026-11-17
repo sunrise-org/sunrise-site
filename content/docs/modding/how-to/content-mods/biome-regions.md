@@ -48,7 +48,7 @@ fn nether(biome: &str, temperature: f32, humidity: f32, offset: f32) -> BiomePoi
 #[derive(Default)]
 pub struct RegionsMod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for RegionsMod {
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
         // A deliberately simplified snowy layout, not vanilla's parameter points: the bands follow
@@ -104,7 +104,7 @@ refused. The call returns the `BiomeRegionError`, and the mods stop at startup w
 
 ## A world keeps the regions it was made with
 
-A new world saves the installed mods' regions, their points and weights, in `data/horizon/biome_regions.dat` before its
+A new world saves the installed mods' regions, their points and weights, in `data/sunrise/biome_regions.dat` before its
 first chunk generates. From then on that file decides, not the mods:
 
 - **A changed region** (new points or weight) or **a new mod's region** does not reach an existing world on its own.

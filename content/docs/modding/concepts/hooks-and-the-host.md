@@ -64,7 +64,7 @@ To emit a vibration-producing game event, use `level.game_event(host, event, at,
 its own crate:
 
 ```rust,ignore
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Protection {
     // Runs before mods at the default priority, 0; higher runs first.
     #[listener(priority = 100)]
@@ -73,7 +73,7 @@ impl Hooks for Protection {
     }
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Override {
     // Receives cancelled events and may clear cancellation.
     #[listener(priority = -100, receive_cancelled)]
@@ -103,7 +103,7 @@ Each hook method takes its host, where it has one, and one event:
 ```rust,ignore
 fn living_incoming_damage(
     &self,
-    _level: &mut dyn LevelRandomHost,
+    _level: &mut dyn HitHost,
     event: &mut LivingIncomingDamageEvent<'_>,
 ) -> Flow {
     if event.kind == "minecraft:pig" {
@@ -113,6 +113,12 @@ fn living_incoming_damage(
     Flow::Continue
 }
 ```
+
+For incoming damage, `event.weapon` is the direct entity's weapon, including a projectile's
+saved firing weapon. `event.causing_weapon` is instead the causing living entity's current
+main-hand weapon (`DamageSource.getEntity().getWeaponItem()`): an off-hand crossbow shot can
+name the saved crossbow in `weapon` and the shooter's main-hand sword in `causing_weapon`.
+An absent, unknown or non-living cause has no `causing_weapon`.
 
 The event is a generated struct named after the catalog hook, in CamelCase plus `Event`, with
 the hook point's arguments as public fields: values as values and borrowed ones as references (`event.kind`). A
@@ -162,12 +168,33 @@ load or reload, and `ClientPacketReceived { integrated_server }` for a client's 
 integrated client, whose server already updated the shared static data. Installing client tags
 announces the bound defaults; it does not rebind those defaults.
 
+Redstone and shape reads on `LevelHost`, for placement and survival: `signal(pos, direction)`
+(`SignalGetter.getSignal`), `direct_signal`, `direct_signal_to`, `best_neighbor_signal(pos)`,
+`has_neighbor_signal(pos)` (what a lamp's or a door's placement reads) and `collision_shape(pos)` (the block's
+collision boxes at `pos`, block-local, a block entity's published shape included, empty for no collision, `None`
+for an unloaded position). The signal reads are the game's own, `block_signal` and `should_check_weak_power`
+listeners included, and are the same ones `LevelRef` and the tick hooks give. `state_for_placement` and
+`can_survive` receive a level that answers them, so a block can place or survive by what powers it or what shape
+sits beside it. The levels of `state_for_placement`, `can_survive` and the level tick and shape-update hooks answer all of them;
+the levels other callbacks get (a damage hit's, a part's read view) may return `None` for any of them, signal reads
+and `collision_shape` alike.
+A signal read never asks `state_for_placement` or `can_survive`, so it cannot re-enter the hook it was read in.
+`LevelTicksHost`'s signal reads moved here and now return `Option`.
+
 `LevelHost` has no random access: a draw from a read-only hook inside a level write would shift the level's random sequence away from vanilla's order. A hook that may draw is given a `LevelRandomHost`.
 `LevelRandomHost` provides vanilla's `Level.random` so
 mod draws come in vanilla's order. `LevelTicksHost` adds scheduling through
 `schedule_block_tick` and `schedule_fluid_tick`, while
 `LevelWriteHost` adds random access, `set_block`, `set_block_property`, `play_sound` and
 `send_particles` and `level_event` (`levelEvent`, queued in order with the write's own events).
+A damage hit's listeners (`living_incoming_damage`, `living_damage_pre`, `living_damage_post`,
+`living_shield_block`, `living_use_totem`) are given a `HitHost`: a `LevelRandomHost` that also plays level
+sounds and draws from an entity's own random, and writes no block. `host.play_sound_at(sound, at, source,
+volume, pitch)` is `Level.playSound(null, x, y, z, ...)` and `host.play_sound_from(entity, ...)` is
+`Level.playSound(null, entity, ...)`: every player in range hears it, and a cancelled hit still plays what was
+queued. The seed is drawn at the call from the level's sound-seed stream, not from the level's random.
+`entity.next_float(host)`, `next_double`, `next_bool` and `next_int(host, bound)` draw from the entity's actual
+random stream, in listener order. A hit lends its attacker where the game applies a melee hit (the attacking player or mob, for player → mob, mob → mob and mob → player) and no entity at any other damage site (environment, projectiles, explosions, potions and the like); the attacking mob's own random is the one its AI draws from, and a hit built inside a mob's own tick lends none. Any other entity, a stale handle, a client and an out-of-range `bound` answer `None` (`false` for a sound).
 Outside a write, a `LevelRef` plays level events, and their global form for every player on the server
 ([Playing level events](../how-to/world/level-events.md)).
 `set_block(pos, state, flags)` is `Level.setBlock` on a whole state, as `LevelRef::set_block` takes it: it
@@ -183,9 +210,21 @@ the tick queue; mods do not pass it back to these helpers.
 
 Frame drawing through `DrawContext`, `BlockEntityDrawContext` and `WorldDrawContext` stays
 in `mod_api`. Raw GPU access is native-only, unstable and outside that API, in
-`mod_render::render` (`horizon-mod-render`). Replace its frame functions with native HEAD mixins compiled against the prebuilt game.
+`mod_render::render` (`sunrise-mod-render`). Replace its frame functions with native HEAD mixins compiled against the prebuilt game.
 `render_needs` collects requests; `world_drawn` runs before the hand and HUD, and
 `hand_drawn` runs after the hand, on the render thread. Use API draw contexts for API-typed drawing.
+
+## After a hook that can change the world
+
+A listener of a hook that gets a mutable host may remove, move or change objects. After such a hook
+returns without cancelling, the game does not use the list position or the state it worked out before
+the hook. It finds the object again by its entity id, checks the facts the action was decided on, and
+abandons the action if the object is gone or a fact changed; it never works the action out again. The
+hook still fires at its usual moment, and the check runs straight after it returns, before anything
+moves. Stack checks are shallow: they compare the item id and the count, not components. Each hook's
+doc names what it checks (`armor_stand_manipulate`, `entity_mount`, `cauldron_level_changed`,
+`hanging_break`, `player_shear_entity`, `living_change_target`). The effect writes on a living handle
+treat a mob that is marked removed but still listed as absent: they return false and change nothing.
 
 ## Hooks and injections
 

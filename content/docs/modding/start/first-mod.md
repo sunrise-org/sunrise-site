@@ -4,34 +4,34 @@ A native mod is a Rust crate that implements hooks from the mod API. The launche
 against the exact Sunrise build an instance plays, then runs that instance with your mod in it. In this page you
 make a mod that greets every player who joins.
 
-You need the Sunrise launcher (`horizon-launcher`) with an instance, and the `cargo horizon-mod` tool, which you
+You need the Sunrise launcher (`sunrise-launcher`) with an instance, and the `cargo sunrise-mod` tool, which you
 install with Rust's `cargo` ([as in the content mod tutorial](first-content-mod.md#1-install-the-mod-tool)). The
 native build itself uses the launcher's own pinned Rust toolchain, not yours.
 
 ## 1. Make the project
 
 ```sh
-cargo horizon-mod new greeter --template native
+cargo sunrise-mod new greeter --template native
 cd greeter
 ```
 
-This writes a flat project, pinned to the build of the current Nightly (or to `--horizon <build>`), and fetches
+This writes a flat project, pinned to the build of the current Nightly (or to `--sunrise <build>`), and fetches
 that build's [SDK](../reference/sdk.md):
 
 ```text
 greeter/
-├── horizon-mod.toml     # the manifest; [native] pins the exact Horizon build
-├── Cargo.toml           # depends on horizon-mod-api in .horizon/sdk/, never on the game
+├── sunrise-mod.toml     # the manifest; [native] pins the exact Sunrise build
+├── Cargo.toml           # depends on sunrise-mod-api in .sunrise/sdk/, never on the game
 ├── src/lib.rs           # the hooks
 ├── assets/
 ├── data/
-└── .horizon/sdk/        # the pinned SDK: fetched by the tool, never committed or packed
+└── .sunrise/sdk/        # the pinned SDK: fetched by the tool, never committed or packed
 ```
 
-After a fresh clone, run any `cargo horizon-mod` command once before opening the project in an editor: it fetches
-`.horizon/sdk/` again.
+After a fresh clone, run any `cargo sunrise-mod` command once before opening the project in an editor: it fetches
+`.sunrise/sdk/` again.
 
-`cargo horizon-mod update` moves the pin to a newer Sunrise later.
+`cargo sunrise-mod update` moves the pin to a newer Sunrise later.
 
 ## 2. Read the hook
 
@@ -43,7 +43,7 @@ use mod_api::{self, Hooks, PlayerLoggedInEvent, ServerHost, Text};
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     /// A player joined the server: greet them.
     fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
@@ -57,7 +57,7 @@ impl Hooks for Mod {
 
 - Each method of `Hooks` is one moment in the game. You implement only the ones you need; the game calls
   your mod only for those.
-- `#[mod_api::horizon_mod]` marks the one `impl Hooks` at the crate root and subscribes the mod to exactly the
+- `#[mod_api::sunrise_mod]` marks the one `impl Hooks` at the crate root and subscribes the mod to exactly the
   methods it implements.
 - The `host` is your handle on the game. A server hook gets a `ServerHost`, a client hook a `ClientHost`, so a call
   on the wrong side does not compile.
@@ -68,7 +68,7 @@ impl Hooks for Mod {
 ## 3. Build and play
 
 ```sh
-horizon-launcher native-build . --instance "My Instance" --trust-native-code
+sunrise-launcher native-build . --instance "My Instance" --trust-native-code
 ```
 
 The launcher downloads the prebuilt game for the pinned Sunrise build, compiles your crate against it, and makes

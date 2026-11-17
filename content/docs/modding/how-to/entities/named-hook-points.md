@@ -8,13 +8,13 @@ The optional `hash` pins the function fingerprint; when you omit it, the build
 uses the pinned game's catalog. The schema rejects `hook` and `hook_version`.
 See [Injections](../../concepts/injections.md).
 
-Native rendering callbacks such as `horizon_mod_render::render::world_drawn`,
+Native rendering callbacks such as `sunrise_mod_render::render::world_drawn`,
 `hand_drawn` and `world_views` use a HEAD mixin. The launcher compiles the patched
 function against the prebuilt game. Callbacks borrow the frame's GPU resources;
 `world_views` supplies additional camera views. The renderer refuses invalid,
 duplicate and oversized view requests by name, as `push` returns them.
 
-Use the geometry types re-exported as `horizon_mod_render::render::{Vertex, EntitySpan}`.
+Use the geometry types re-exported as `sunrise_mod_render::render::{Vertex, EntitySpan}`.
 Implement the `render_needs` callback to set `RenderNeeds` requests for world depth
 and entity geometry; these requests feed the engine's frame requirements so it
 retains the resources your drawing callbacks borrow.
@@ -64,6 +64,14 @@ delta, not an earlier listener's replacement. Later listeners do not run on that
 invocation, and the failed listener is disabled for this hook for the session;
 its other hooks remain enabled. Native and wasm listeners share this contract.
 
+A mod moves an entity through the same moment with `EntityRef::move_by(host, delta, cause)`
+(`Entity.move(cause, delta)`, server only): the collision scan stops it at blocks, the world border and
+entities, it steps up, and its ground flag follows; its velocity is left as it is, and it is no teleport. The
+`entity_move` hook fires once for it with `cause`, and a cancelled move returns `[0.0; 3]`. It returns how
+far the entity moved, and None for a stale handle, on a client, for a player (teleport it), for an entity
+outside the game's entity walk (a display, a painting, a frame, an End crystal, a dragon part) and for a delta
+that is not finite or beyond 64 blocks on an axis. Fall damage and block effects stay with the entity's tick.
+
 ## Teleport hooks
 
 `ender_pearl_teleport` covers player-owned and mob-owned pearls. Its `owner` is an
@@ -79,4 +87,26 @@ before use, including count and components. Cancellation ends further teleport
 attempts, not consumption. Fox callbacks run before that fox's living AI/movement
 and before the next mob ticks, with the full server host. Listener changes to an
 actor's item, position or eligibility survive rather than being overwritten by a
-stale teleport decision.
+stale teleport decision. A consumed stack the API can't carry, such as a saved item
+whose id isn't registered, isn't heard: the listeners aren't called and the teleport
+goes on as vanilla's.
+
+#### Item use lifecycle (native and wasm)
+
+`living_entity_use_item_tick` runs after the may-still-use check. Its `duration`
+replaces the remaining-ticks counter. Next come per-tick effects only above zero,
+the decrement, and server completion at zero or below.
+
+On the server, canceling Tick or setting duration to zero or below **finishes**
+the use: food is eaten or a potion applied, Finish fires, and use state clears.
+Setting one runs the effects and finishes in that same tick. This never calls
+release-using, so a bow fires nothing. A use-on-release item such as a crossbow
+does not finish here: its counter goes negative until release.
+
+On a client, cancellation sets the counter to -1 before decrement and skips effects. The negative countdown continues;
+the use remains active until server completion or release, so releasing still
+notifies the server.
+
+The neighbouring events differ: canceling Start prevents the use beginning,
+but duration zero does begin it. Canceling Stop skips only release-using, not
+clearing the use. Finish is not cancellable; its result stack can be replaced.

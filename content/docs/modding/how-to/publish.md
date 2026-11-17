@@ -3,7 +3,7 @@
 Sunrise's registry lists mods, modpacks, resource packs and shader packs made for Sunrise. Players find them at
 [playsunrise.net/mods](https://playsunrise.net/mods) and in the launcher. Each file is checked before installation.
 
-1. Run `cargo horizon-mod check target/horizon-mod/<id>.hmod` on your package and put its source in a public repository under a suitable licence.
+1. Run `cargo sunrise-mod check target/sunrise-mod/<id>.smod` on your package and put its source in a public repository under a suitable licence.
 2. Open [playsunrise.net/mods/submit](https://playsunrise.net/mods/submit), sign in with GitHub, and submit the page and version file. The service opens a pull request for review.
 3. Submit each new version's file through the same form. An update that changes only the version file merges once its checks pass; a change to the page waits for review. Published versions are pinned and never replaced: submit a new version instead.
 

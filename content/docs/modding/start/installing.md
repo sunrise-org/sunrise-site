@@ -10,9 +10,9 @@ file by hand into the game folder (the folder that holds `options.txt`):
 
 | Mod | Goes in | What happens next |
 | --- | --- | --- |
-| Content mod (`.hmod`, or a folder holding `horizon-mod.toml`) | `horizon-mods/` | Read when the game starts |
-| WebAssembly mod (`.hmod` with `mod.wasm`) | `horizon-mods/` | Loaded into the game's sandbox when the game starts |
-| Native mod (`.hmod` with Rust source) | `horizon-native-mods/` | The launcher builds it for that instance ([Native mods](../how-to/native-mods.md)) |
+| Content mod (`.smod`, or a folder holding `sunrise-mod.toml`) | `sunrise-mods/` | Read when the game starts |
+| WebAssembly mod (`.smod` with `mod.wasm`) | `sunrise-mods/` | Loaded into the game's sandbox when the game starts |
+| Native mod (`.smod` with Rust source) | `sunrise-native-mods/` | The launcher builds it for that instance ([Native mods](../how-to/native-mods.md)) |
 
 **Browse Mods** in the game lists content mods only, checked against the same registry as the launcher. Native and
 WebAssembly mods install from the launcher or by hand.
@@ -25,8 +25,8 @@ The data and assets inside a jar can be carried over; see
 
 A newly installed mod is off.
 
-- A mod installed from the launcher's **Mods** page turns on there, or with `horizon-launcher mods enable <project>`.
-- A mod you copied in by hand turns on with a line `mod.<id>:true` in `horizon-mods.txt`, beside `options.txt`.
+- A mod installed from the launcher's **Mods** page turns on there, or with `sunrise-launcher mods enable <project>`.
+- A mod you copied in by hand turns on with a line `mod.<id>:true` in `sunrise-mods.txt`, beside `options.txt`.
 
 A content mod that holds only assets and reloadable data (textures, models, sounds, languages, recipes, tags,
 loot, advancements and functions) starts working as soon as it is installed from Browse Mods: the game reloads
@@ -49,7 +49,7 @@ id, version, license, authors, credits and description:
 - **Config** opens the settings page of a mod that registers settings.
 - A mod that is installed but off says so. A mod that could not load shows the reason in red.
 
-The screen has no on/off switch; the launcher and `horizon-mods.txt` decide which mods run.
+The screen has no on/off switch; the launcher and `sunrise-mods.txt` decide which mods run.
 
 ## Sunrise's own mods
 
