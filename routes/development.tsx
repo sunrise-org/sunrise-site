@@ -1,7 +1,7 @@
 import { ApiGapsView } from "@/components/api-gaps-page";
 import { pageMetadata } from "@/components/site";
 import { getEvidence, getSync } from "@/lib/api-gaps/live";
-import { getTeamPulls } from "@/lib/api-gaps/team-prs";
+import { getMergedToday, getTeamPulls } from "@/lib/api-gaps/team-prs";
 
 export const metadata = pageMetadata({
   title: "Development · Sunrise",
@@ -10,6 +10,6 @@ export const metadata = pageMetadata({
 });
 
 export default async function DevelopmentPage() {
-  const [sync, evidence, teamPulls] = await Promise.all([getSync(), getEvidence(), getTeamPulls()]);
-  return <ApiGapsView sync={sync} evidence={evidence} teamPulls={teamPulls} />;
+  const [sync, evidence, teamPulls, merged] = await Promise.all([getSync(), getEvidence(), getTeamPulls(), getMergedToday()]);
+  return <ApiGapsView sync={sync} evidence={evidence} teamPulls={teamPulls} merged={merged} />;
 }

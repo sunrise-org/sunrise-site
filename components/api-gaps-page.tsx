@@ -4,7 +4,8 @@ import { ApiGapsFilter } from "@/components/api-gaps-filter";
 import { Ext, RichText } from "@/components/api-gaps-rich";
 import { Synced } from "@/components/api-gaps-synced";
 import { TeamPullsSection } from "@/components/api-gaps-team-prs";
-import type { TeamPulls } from "@/lib/api-gaps/team-prs-parse";
+import { MergedTodaySection } from "@/components/api-gaps-merged";
+import type { MergedPulls, TeamPulls } from "@/lib/api-gaps/team-prs-parse";
 import { TEAM_QUERY } from "@/lib/api-gaps/team-prs";
 import { curated } from "@/lib/api-gaps/capabilities";
 import { PROJECT, type ProjectState } from "@/lib/api-gaps/project";
@@ -124,7 +125,17 @@ function summaryOf(group: EvidenceGroup): EvidenceSummary {
   return summarize(group);
 }
 
-export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidence: LiveEvidence; teamPulls: TeamPulls | null }) {
+export function ApiGapsView({
+  sync,
+  evidence,
+  teamPulls,
+  merged,
+}: {
+  sync: Sync;
+  evidence: LiveEvidence;
+  teamPulls: TeamPulls | null;
+  merged: MergedPulls | null;
+}) {
   const counts = countByStatus(curated.capabilities);
   const total = curated.capabilities.length;
   const refs = new Map(sync.refs.map((r) => [r.number, r]));
@@ -235,6 +246,8 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
             Open Sunrise's issues<span className="sr-only"> (opens in a new tab)</span>
           </a>
         </aside>
+
+        <MergedTodaySection data={merged} />
 
         <TeamPullsSection data={teamPulls} query={TEAM_QUERY} />
 
