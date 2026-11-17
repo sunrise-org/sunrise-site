@@ -25,7 +25,7 @@ export const curated: Curated = {
     },
     {
       "text": "Project tracker",
-      "href": "https://github.com/arismoko/horizon/issues/771"
+      "href": "https://github.com/sunrise-org/sunrise/issues/1386"
     },
     {
       "text": "NeoForge guides",
@@ -55,66 +55,46 @@ export const curated: Curated = {
     ],
     "items": [
       {
-        "number": 2690,
+        "number": 1044,
         "title": "Let mods register configuration-phase tasks for a joining player",
         "note": [
           "The issue specifies the registrar, completion gate and timeout fixture. Typed payload work is a dependency. ",
           {
-            "text": "#813",
-            "href": "https://github.com/arismoko/horizon/issues/813"
+            "text": "#952",
+            "href": "https://github.com/sunrise-org/sunrise/issues/952"
           },
-          " · open · no public claim found"
-        ]
-      },
-      {
-        "number": 2740,
-        "title": "mob_submit can't read a mob's synced attachments",
-        "note": [
-          "The maintainer outlined a direct immutable existing-value lookup and asked for client-sync and stale-handle coverage."
+          ""
         ]
       }
     ],
     "more": [
       [
-        "Excluded from this list: ",
+        "Other open issues with written scope: ",
         {
-          "text": "#815",
-          "href": "https://github.com/arismoko/horizon/issues/815"
+          "text": "#953 Build mod worldgen features and placers",
+          "href": "https://github.com/sunrise-org/sunrise/issues/953"
         },
-        " · open · OlaHulleberg posted a claim before the maintainer reopened claiming (review the claim chronology and open evidence PR before taking this on), ",
+        ", ",
         {
-          "text": "#2554",
-          "href": "https://github.com/arismoko/horizon/issues/2554"
+          "text": "#1035 Build weighted biome regions for the Overworld and Nether",
+          "href": "https://github.com/sunrise-org/sunrise/issues/1035"
         },
-        " both scopes (claimed by Xmilon with PRs open), ",
+        ", ",
         {
-          "text": "#2640",
-          "href": "https://github.com/arismoko/horizon/issues/2640"
+          "text": "#1041 Mod API: a recipe viewer can't tell what a mod crafting grid's \"+\" lacks (transfer dry run)",
+          "href": "https://github.com/sunrise-org/sunrise/issues/1041"
         },
-        " (reporter has a working fork implementation and offered to port it), and ",
+        ", ",
         {
-          "text": "#857",
-          "href": "https://github.com/arismoko/horizon/issues/857"
-        },
-        " (the design still calls for approval of the worker contract)."
-      ],
-      [
-        "Other candidates to investigate: ",
-        {
-          "text": "#860 non-mob entity renderers",
-          "href": "https://github.com/arismoko/horizon/issues/860"
+          "text": "#963 Let mods add render passes while the frame is being set up",
+          "href": "https://github.com/sunrise-org/sunrise/issues/963"
         },
         " and ",
         {
-          "text": "#867 typed frame passes",
-          "href": "https://github.com/arismoko/horizon/issues/867"
+          "text": "#970 Build entity render state callbacks",
+          "href": "https://github.com/sunrise-org/sunrise/issues/970"
         },
-        ". Both have written scope. Check for linked or overlapping PRs before claiming. ",
-        {
-          "text": "#897 entity render state",
-          "href": "https://github.com/arismoko/horizon/issues/897"
-        },
-        " was reopened to claim after Ola’s comment and needs a shared render-preparation boundary."
+        ". Check each one's claim and linked pull requests before taking it on."
       ]
     ]
   },
@@ -444,7 +424,7 @@ export const curated: Curated = {
       "note": "Entity Parts and goals exist. The broader entity storage and lifecycle contract is still a proposal.",
       "refs": [
         {
-          "number": 792,
+          "number": 942,
           "state": "open"
         }
       ],
@@ -513,13 +493,8 @@ export const curated: Curated = {
       "note": "Mob rendering callbacks are present. Custom non-mob renderers are tracked separately.",
       "refs": [
         {
-          "number": 860,
+          "number": 970,
           "state": "open"
-        },
-        {
-          "number": 897,
-          "state": "open",
-          "claim": "OlaHulleberg posted a claim before the maintainer reopened claiming"
         }
       ],
       "sources": [
@@ -564,9 +539,8 @@ export const curated: Curated = {
       "note": "Existing registration is split into content and Parts. The extension design includes registries for mods to extend the API itself.",
       "refs": [
         {
-          "number": 2339,
-          "state": "open",
-          "claim": "arismoko"
+          "number": 1017,
+          "state": "open"
         }
       ],
       "sources": [
@@ -590,24 +564,7 @@ export const curated: Curated = {
       "note": "The design is in main. Registration, candidate storage, world wiring and Host reads are tracked as separate slices. Check their merge states below.",
       "refs": [
         {
-          "number": 811,
-          "state": "open",
-          "claim": "Xmilon"
-        },
-        {
-          "number": 2549,
-          "state": "open"
-        },
-        {
-          "number": 2751,
-          "state": "open"
-        },
-        {
-          "number": 2756,
-          "state": "open"
-        },
-        {
-          "number": 2757,
+          "number": 951,
           "state": "open"
         }
       ],
@@ -652,16 +609,7 @@ export const curated: Curated = {
       "note": "The design covers generation-scoped reads, optional or required client sync and publication. Snapshot and join tests are in review. Play-traffic gating, required-registry reconfiguration and wasm client projection remain open.",
       "refs": [
         {
-          "number": 811,
-          "state": "open",
-          "claim": "Xmilon"
-        },
-        {
-          "number": 2769,
-          "state": "open"
-        },
-        {
-          "number": 2808,
+          "number": 951,
           "state": "open"
         }
       ],
@@ -742,7 +690,7 @@ export const curated: Curated = {
       "note": "Main exposes named channels and raw bytes. Typed registration, codec negotiation and owned dispatch remain tracked work.",
       "refs": [
         {
-          "number": 813,
+          "number": 952,
           "state": "open"
         }
       ],
@@ -768,11 +716,11 @@ export const curated: Curated = {
       "note": "Raw channel payloads are available. The join-time task registrar depends on the typed payload work.",
       "refs": [
         {
-          "number": 2690,
+          "number": 1044,
           "state": "open"
         },
         {
-          "number": 813,
+          "number": 952,
           "state": "open"
         }
       ],
@@ -837,12 +785,8 @@ export const curated: Curated = {
       "note": "Immutable Host queries can read synced client attachments. A direct per-holder lookup and worker disk callbacks remain separate gaps.",
       "refs": [
         {
-          "number": 857,
-          "state": "open"
-        },
-        {
-          "number": 2740,
-          "state": "open"
+          "number": 960,
+          "state": "closed"
         }
       ],
       "sources": [
@@ -917,13 +861,7 @@ export const curated: Curated = {
       "title": "Reloadable registry annotations",
       "status": "Partial",
       "note": "Item and block maps load and reload. Public typed value reads are tracked separately.",
-      "refs": [
-        {
-          "number": 2722,
-          "state": "open",
-          "claim": "Mayonesu0"
-        }
-      ],
+      "refs": [],
       "sources": [
         "crates/sunrise-mod-vocab/src/hooks/data_map_types.rs",
         "crates/sunrise-mod-vocab/src/hooks/data_maps_updated.rs",
@@ -955,13 +893,7 @@ export const curated: Curated = {
       "title": "Advanced mergers, removers and client projection",
       "status": "Partial",
       "note": "The audited load path handles pack merge and remove. General mod-defined merge callbacks and network projections were not established.",
-      "refs": [
-        {
-          "number": 2722,
-          "state": "open",
-          "claim": "Mayonesu0"
-        }
-      ],
+      "refs": [],
       "sources": [
         "docs/modding/src/reference/neoforge-data.md",
         "crates/sunrise-mod-vocab/src/hooks/data_map_types.rs"
@@ -1004,8 +936,8 @@ export const curated: Curated = {
       "note": "The Sunrise data audit found no reader or application path for the modifier list. Code-level drop hooks cover a separate path. The maintainer identified a shared top-level roll seam as a design prerequisite.",
       "refs": [
         {
-          "number": 1270,
-          "state": "open"
+          "number": 999,
+          "state": "closed"
         }
       ],
       "sources": [
@@ -1029,9 +961,8 @@ export const curated: Curated = {
       "note": "The current context view and drop hooks cover narrower reads. A broader typed evaluation context is under design.",
       "refs": [
         {
-          "number": 2647,
-          "state": "open",
-          "claim": "OlaHulleberg"
+          "number": 1042,
+          "state": "open"
         }
       ],
       "sources": [
@@ -1068,15 +999,10 @@ export const curated: Curated = {
       "area": "worldgen",
       "title": "Custom worldgen features and placement modifiers",
       "status": "Missing",
-      "note": "The Sunrise design is merged. PR #2799 adds bytecode evidence and random oracle tests. It does not implement feature or placer callbacks. Ola’s claim predates the maintainer’s availability announcement.",
+      "note": "The Sunrise design is merged, with bytecode evidence and random oracle tests. Feature and placer callbacks are not implemented.",
       "refs": [
         {
-          "number": 815,
-          "state": "open",
-          "claim": "OlaHulleberg posted a claim before the maintainer reopened claiming"
-        },
-        {
-          "number": 2799,
+          "number": 953,
           "state": "open"
         }
       ],
@@ -1163,12 +1089,7 @@ export const curated: Curated = {
       "note": "Model and geometry seams exist. Pipeline and frame-pass registration remain tracked.",
       "refs": [
         {
-          "number": 884,
-          "state": "open",
-          "claim": "Hiuoy"
-        },
-        {
-          "number": 867,
+          "number": 963,
           "state": "open"
         }
       ],
@@ -1215,9 +1136,8 @@ export const curated: Curated = {
       "note": "Native settings and GUI building blocks exist. Game-rendered typed settings controls are tracked.",
       "refs": [
         {
-          "number": 2059,
-          "state": "open",
-          "claim": "umbx-dot"
+          "number": 1014,
+          "state": "open"
         }
       ],
       "sources": [
@@ -1363,13 +1283,7 @@ export const curated: Curated = {
       "title": "Custom entity sound routing",
       "status": "Partial",
       "note": "Playback exists. Content-mod living types using their own sounds are a tracked gap.",
-      "refs": [
-        {
-          "number": 2738,
-          "state": "open",
-          "claim": "OlaHulleberg"
-        }
-      ],
+      "refs": [],
       "sources": [
         "crates/sunrise-mod-vocab/src/hooks/level_sounds.rs",
         "crates/sunrise-mod-vocab/src/parts/entities.rs"
@@ -1431,21 +1345,7 @@ export const curated: Curated = {
       "title": "Biome tag and biome effect reads",
       "status": "Partial",
       "note": "Typed Host additions are in review. Vanilla pack tag processing is already available.",
-      "refs": [
-        {
-          "number": 2733,
-          "state": "open",
-          "claim": "Xmilon"
-        },
-        {
-          "number": 2742,
-          "state": "open"
-        },
-        {
-          "number": 2743,
-          "state": "open"
-        }
-      ],
+      "refs": [],
       "sources": [
         "crates/sunrise-mod-vocab/src/host/levels.rs",
         "crates/sunrise-mod-vocab/src/host/tags.rs"
@@ -1489,7 +1389,7 @@ export const curated: Curated = {
       "note": "Recipes and menus are queryable. A dry run explaining missing input for a mod crafting grid is tracked.",
       "refs": [
         {
-          "number": 2640,
+          "number": 1041,
           "state": "open"
         }
       ],
@@ -1525,9 +1425,8 @@ export const curated: Curated = {
       "note": "The surface includes typed criterion tests and progress observation. Player recipe/advancement views and crafted triggers remain tracked.",
       "refs": [
         {
-          "number": 950,
-          "state": "open",
-          "claim": "Xmilon"
+          "number": 975,
+          "state": "open"
         }
       ],
       "sources": [
@@ -1573,16 +1472,7 @@ export const curated: Curated = {
       "note": "Dimension sources are present. Explicit climate-point declarations and selection coverage are tracked in the scope 1 PRs.",
       "refs": [
         {
-          "number": 2554,
-          "state": "open",
-          "claim": "Xmilon (both scopes)"
-        },
-        {
-          "number": 2730,
-          "state": "open"
-        },
-        {
-          "number": 2749,
+          "number": 1035,
           "state": "open"
         }
       ],
@@ -1606,12 +1496,7 @@ export const curated: Curated = {
       "note": "The Sunrise issue identifies this as a TerraBlender comparison outside NeoForge core. Sunrise’s own scope 2 design is still in review.",
       "refs": [
         {
-          "number": 2554,
-          "state": "open",
-          "claim": "Xmilon (both scopes)"
-        },
-        {
-          "number": 2731,
+          "number": 1035,
           "state": "open"
         }
       ],
@@ -1635,9 +1520,8 @@ export const curated: Curated = {
       "note": "Sunrise already applies additions and removals in order through the content-pack path.",
       "refs": [
         {
-          "number": 2732,
-          "state": "open",
-          "claim": "Xmilon"
+          "number": 1047,
+          "state": "open"
         }
       ],
       "sources": [
@@ -1660,24 +1544,7 @@ export const curated: Curated = {
       "note": "The JSON route is merged. The native declaration and added operations are on stacked PRs. The changelog mentions a registry-access argument and removal of the no-op modifier; exact setter signatures are unverified.",
       "refs": [
         {
-          "number": 2732,
-          "state": "open",
-          "claim": "Xmilon"
-        },
-        {
-          "number": 2744,
-          "state": "open"
-        },
-        {
-          "number": 2745,
-          "state": "open"
-        },
-        {
-          "number": 2788,
-          "state": "open"
-        },
-        {
-          "number": 2800,
+          "number": 1047,
           "state": "open"
         }
       ],
@@ -1715,26 +1582,10 @@ export const curated: Curated = {
       "area": "biome-modifiers",
       "title": "Per-biome visuals, audio and replacement sync",
       "status": "Partial",
-      "note": "Pack effects and base biome sync already exist. Code declarations, effect edits and replacement acceptance are in review. The renderer has a pack-biome path. PR #2843 uses the active table for particles and adds fixture coverage for local loading, pack replacement and registry sync.",
+      "note": "Pack effects and base biome sync already exist. Code declarations, effect edits and replacement acceptance are in review. The renderer has a pack-biome path. Particles read the active table, with fixture coverage for local loading, pack replacement and registry sync.",
       "refs": [
         {
-          "number": 2734,
-          "state": "open"
-        },
-        {
-          "number": 2803,
-          "state": "open"
-        },
-        {
-          "number": 2811,
-          "state": "open"
-        },
-        {
-          "number": 2823,
-          "state": "open"
-        },
-        {
-          "number": 2843,
+          "number": 1048,
           "state": "open"
         }
       ],
@@ -1767,18 +1618,8 @@ export const curated: Curated = {
       "area": "structure-modifiers",
       "title": "Data-driven changes to existing structures",
       "status": "Partial",
-      "note": "Main reads add, remove and clear spawn overrides. Other JSON types are skipped, and the public 26.3 contract could not be checked. PR #2140 merged and closed #1269.",
-      "refs": [
-        {
-          "number": 1269,
-          "state": "closed",
-          "claim": "OlaHulleberg"
-        },
-        {
-          "number": 2140,
-          "state": "merged"
-        }
-      ],
+      "note": "Main reads add, remove and clear spawn overrides. Other JSON types are skipped, and the public 26.3 contract could not be checked.",
+      "refs": [],
       "sources": [
         "crates/sunrise-client/src/mod_content_structures.rs",
         "crates/sunrise-mod-vocab/src/parts/structures.rs"
@@ -1820,18 +1661,7 @@ export const curated: Curated = {
       "title": "Cauldron content for mod fluids",
       "status": "Partial",
       "note": "Fluid declaration and ticks exist. Mod-defined cauldron behavior has separate tracked work.",
-      "refs": [
-        {
-          "number": 2694,
-          "state": "open",
-          "claim": "JuanLuci"
-        },
-        {
-          "number": 1323,
-          "state": "open",
-          "claim": "arismoko"
-        }
-      ],
+      "refs": [],
       "sources": [
         "crates/sunrise-mod-vocab/src/parts/fluids.rs",
         "crates/sunrise-mod-vocab/src/hooks/fluid_tick.rs"
@@ -2117,14 +1947,12 @@ export const curated: Curated = {
       "note": "Indexed snapshots and transactions are documented. Broader holder coverage and query work remain tracked.",
       "refs": [
         {
-          "number": 1108,
-          "state": "open",
-          "claim": "claim history unverified"
+          "number": 995,
+          "state": "closed"
         },
         {
-          "number": 2497,
-          "state": "open",
-          "claim": "OlaHulleberg"
+          "number": 1029,
+          "state": "open"
         }
       ],
       "sources": [
@@ -2161,9 +1989,8 @@ export const curated: Curated = {
       "note": "Public level and entity handles provide reads and writes. The broader visibility contract is still tracked.",
       "refs": [
         {
-          "number": 1606,
-          "state": "open",
-          "claim": "arismoko"
+          "number": 1004,
+          "state": "open"
         }
       ],
       "sources": [

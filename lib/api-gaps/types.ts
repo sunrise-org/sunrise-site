@@ -9,7 +9,7 @@ export type Area = { id: string; name: string };
 
 export type RefName = "open" | "closed" | "merged";
 
-// A linked issue or pull request (links.ts's ISSUES_REPO) as it stood when the row was reviewed; the live state is laid over it.
+// A linked Sunrise issue or pull request as it stood when the row was reviewed; the live state is laid over it.
 export type RefBaseline = { number: number; state: RefName; claim?: string };
 
 // A capability row.

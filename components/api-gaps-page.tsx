@@ -312,7 +312,7 @@ export function ApiGapsView({
           <details className={`group mt-4 ${CARD} px-5 py-3`}>
             <summary className="ag-sum text-[15px] font-medium text-white">
               <Chevron />
-              Other issues and claim history
+              Other open issues
             </summary>
             <div className="mt-3 space-y-3 text-[15px]">
               {curated.claimable.more.map((rich, i) => (
