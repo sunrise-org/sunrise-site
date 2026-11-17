@@ -111,7 +111,7 @@ async function readSync(): Promise<Sync> {
   const tally: Tally = { api: 1, raw: 0 }; // the commit lookup is mainSha's
   const commit = await mainSha(REPO);
   if (!SHA.test(commit)) throw new Error("main's commit could not be read");
-  const tree = await readTree(commit, tally);
+  const [tree, committedAt] = await Promise.all([readTree(commit, tally), readCommitDate(commit, tally)]);
   const onMain = new Set(tree.entries.map((e) => e.path));
   const sources = [...new Set(curated.capabilities.flatMap((c) => c.sources))];
   const missing = tree.truncated ? [] : sources.filter((p) => !onMain.has(p));
@@ -124,11 +124,23 @@ async function readSync(): Promise<Sync> {
     refs = [...pageMemo.values()].flatMap((entry) => entry.refs);
     refsFresh = false;
   }
-  console.info(`[api-gaps] synced main ${commit.slice(0, 7)}: ${tally.api} GitHub API requests (commit, tree, ${tally.api - 2} pages of updated issues)`);
-  return { fresh: true, syncedAt: new Date().toISOString(), commit, missing, refs, refsFresh };
+  console.info(`[api-gaps] synced main ${commit.slice(0, 7)}: ${tally.api} GitHub API requests (commit, tree, commit date, ${tally.api - 3} pages of updated issues)`);
+  return { fresh: true, syncedAt: new Date().toISOString(), commit, committedAt, missing, refs, refsFresh };
 }
 
-const EMPTY_SYNC: Sync = { fresh: false, syncedAt: "", commit: "", missing: [], refs: [], refsFresh: false };
+// When main's commit was made; "" when GitHub would not say, and the page leaves the time out.
+async function readCommitDate(commit: string, tally: Tally): Promise<string> {
+  tally.api++;
+  const res = await githubFetch(`/repos/${REPO}/git/commits/${commit}`);
+  if (!res.ok) {
+    console.error(`[api-gaps] GitHub responded ${res.status} for main's commit date`);
+    return "";
+  }
+  const body = (await res.json()) as { committer?: { date?: string } };
+  return body.committer?.date ?? "";
+}
+
+const EMPTY_SYNC: Sync = { fresh: false, syncedAt: "", commit: "", committedAt: "", missing: [], refs: [], refsFresh: false };
 
 async function getSyncUncached(): Promise<Sync> {
   try {

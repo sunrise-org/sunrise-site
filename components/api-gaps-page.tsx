@@ -153,6 +153,21 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
               Where Sunrise stands today: what has shipped, what is being built and what comes later, then every capability of the
               native mod API, row by row.
             </p>
+            <p data-freshness className="mt-4 text-sm text-white/55">
+              {sync.commit ? (
+                <>
+                  As of main @ <Ext href={commitUrl(sync.commit)}>{sync.commit.slice(0, 7)}</Ext>
+                  {sync.committedAt ? (
+                    <>
+                      , <Synced iso={sync.committedAt} />
+                    </>
+                  ) : null}
+                  {stale ? " (GitHub could not be reached just now)" : ""}
+                </>
+              ) : (
+                "GitHub could not be reached just now, so this page has nothing from main"
+              )}
+            </p>
           </div>
           <RoomScene kind="development" />
         </div>

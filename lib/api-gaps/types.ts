@@ -55,6 +55,8 @@ export type Sync = {
   fresh: boolean;
   syncedAt: string;
   commit: string;
+  // When main's commit was made (ISO); "" when it could not be read.
+  committedAt: string;
   // Curated source paths that are no longer on main.
   missing: string[];
   // The linked issues and pull requests that changed since the review; the others stand as reviewed.
