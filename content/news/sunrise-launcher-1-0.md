@@ -48,9 +48,8 @@ You need a Microsoft account that owns Minecraft: Java Edition.
 ## Good to know
 
 - **Pre-release.** The launcher is an early release: 1.0.0 and 1.0.1 are marked pre-release on GitHub.
-- **Signing in.** Until Mojang approves Sunrise's own Microsoft app, sign-in goes through the Starling launcher's
-  approved app, with its owner's permission, so Microsoft's sign-in page names Starling. Your account is stored by the
-  Sunrise Launcher under its own name.
+- **Signing in.** From launcher 1.0.2, sign-in uses Sunrise's own Microsoft app, approved by Mojang. After the
+  launcher updates to 1.0.2, sign in once more.
 - **Windows** will likely show a SmartScreen or unknown-publisher warning: the launcher isn't Authenticode-signed
   yet.
 - **macOS:** the app is signed ad hoc and not notarized yet. Open it once, then allow it under System Settings ›
