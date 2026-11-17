@@ -1,9 +1,9 @@
 # Recipes: sounds and particles
 
-Add your own sounds, play them for everyone or for one player, and spawn particles: vanilla's or your own. Sound and texture files go in `assets/`, the code in `src/lib.rs`, all in the same `.hmod` with one `horizon-mod.toml`.
+Add your own sounds, play them for everyone or for one player, and spawn particles: vanilla's or your own. Sound and texture files go in `assets/`, the code in `src/lib.rs`, all in the same `.smod` with one `sunrise-mod.toml`.
 
 > [!NOTE] Checked against `de8b4e2`
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The block sound and particle examples and the client sound and particle fragments were compiled together against `horizon-mod-api`, with one mod registration impl.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The block sound and particle examples and the client sound and particle fragments were compiled together against `sunrise-mod-api`, with one mod registration impl.
 
 ## Who hears it: server or client
 
@@ -55,7 +55,7 @@ Add the subtitle's text to `assets/my_mod/lang/en_us.json`:
 
 **You get:** a block that plays your chime when right-clicked, heard by everyone nearby.
 
-**File:** `data/my_mod/horizon/block/chime.json`
+**File:** `data/my_mod/sunrise/block/chime.json`
 
 ```json
 { "template": "minecraft:stone" }
@@ -73,7 +73,7 @@ struct Mod;
 
 struct Chime;
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockPart for Chime {
     fn use_without_item(
         &self,
@@ -89,7 +89,7 @@ impl BlockPart for Chime {
     }
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let chime = r.block_key("my_mod:chime");
@@ -165,7 +165,7 @@ struct Mod;
 
 struct Burner;
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockPart for Burner {
     fn use_without_item(
         &self,
@@ -188,7 +188,7 @@ impl BlockPart for Burner {
     }
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let _ = FLAME.set(r.particle_key("minecraft:flame"));
@@ -242,7 +242,7 @@ More: [Client particles](/docs/modding/how-to/client/particles-and-movement-quer
 ```json
 {
   "textures": ["my_mod:spark_0", "my_mod:spark_1", "my_mod:spark_2"],
-  "horizon:behaviour": {
+  "sunrise:behaviour": {
     "velocity": [0, 0.05, 0],
     "velocity_jitter": [0.02, 0, 0.02],
     "gravity": 0.1,
@@ -269,18 +269,18 @@ let _ = SPARK.set(r.particle_key("my_mod:spark"));
 
 - The file's path names the particle: `assets/my_mod/particles/spark.json` is `my_mod:spark`. There is no registry file to add.
 - Use it with `send_particles` (server) or `add_particle` (client) like any other key.
-- `horizon:behaviour` is optional, and every key in it too. It is Sunrise's own addition to vanilla's format:
+- `sunrise:behaviour` is optional, and every key in it too. It is Sunrise's own addition to vanilla's format:
   - `velocity`: −16 to 16 blocks per tick per axis, added to the spawn velocity. `velocity_jitter`: 0 to 16 per axis, adding a random offset between minus and plus that value.
   - `gravity` (−100 to 100), `friction` (0 to 1), `lifetime` (1 to 12000 ticks).
   - `size` (0 to 16) and `alpha` (0 to 1): from the first number to the second over its life.
   - `animation`: `age` (first to last sprite over its life), `loop` (with `frame_ticks` from 1 to 200, default 2; only valid with `loop`), `random` or `first`.
-- A value out of range or an unknown key: the whole `horizon:behaviour` is ignored, with a warning in the log.
+- A value out of range or an unknown key: the whole `sunrise:behaviour` is ignored, with a warning in the log.
 - For code-defined movement, register a `ParticleProvider` with `Hooks::register_particle_providers`. Its `tick(&self, particle: &mut ModParticle)` edits the particle without a `Host`; the engine keeps the sprite rendering. Native and wasm mods use the same interface.
 
 **Try it:** spawn it with the burner above, using `SPARK` in place of `FLAME`.
 
 ## Beyond these recipes
 
-- **Code-defined particle movement:** use the provider above when the `horizon:behaviour` keys are not enough. Keep per-particle state in `ModParticle::state`, not in the shared provider.
+- **Code-defined particle movement:** use the provider above when the `sunrise:behaviour` keys are not enough. Keep per-particle state in `ModParticle::state`, not in the shared provider.
 - **Custom block sound sets:** a block JSON's `properties.sounds` takes a vanilla block's set, such as `"minecraft:amethyst_block"`. A `BlockPart::sound_type` listener can edit `event.sound` (`BlockSoundType`) for steps, falls, placement, breaking and digging, including your own sound events. Mining hit sounds use the separate client `BlockPart::play_hit_sound` method. These do not replace sculk growth sounds.
 - More: [Block hit sounds](/docs/modding/how-to/world/block-hit-sounds) and [Level sounds](/docs/modding/how-to/world/level-sounds).

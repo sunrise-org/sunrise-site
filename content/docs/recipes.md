@@ -5,13 +5,13 @@ Short, copy-paste answers to "how do I make X?": a block, a food, a mob, an ore,
 ## How to use a recipe
 
 1. Make a mod once:
-   - Only data (blocks, items, recipes): `cargo horizon-mod new my_mod`
-   - Data and Rust code: `cargo horizon-mod new my_mod --template native`
+   - Only data (blocks, items, recipes): `cargo sunrise-mod new my_mod`
+   - Data and Rust code: `cargo sunrise-mod new my_mod --template native`
 2. Find the recipe below and copy its files into your mod folder.
 3. Replace `my_mod` with your mod id everywhere: in paths, ids and names.
 4. Build and try it, as the recipe says.
 
-Everything goes into **one mod folder and one `.hmod` file**. A recipe with code puts its Rust in `src/lib.rs`, with `data/` and `assets/` at the root of the same mod. New to this? Read [How a mod works](/docs/how-mods-work) first.
+Everything goes into **one mod folder and one `.smod` file**. A recipe with code puts its Rust in `src/lib.rs`, with `data/` and `assets/` at the root of the same mod. New to this? Read [How a mod works](/docs/how-mods-work) first.
 
 ## What the status line means
 
@@ -22,7 +22,7 @@ Every recipe starts with one of these:
 - **Not yet:** the game can't do it. The recipe says what is missing and shows the closest thing that works, marked **Workaround**.
 
 > [!NOTE] Checked against one commit
-> These recipes were checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges: every type, hook, field and file path. Each page's note says which of its Rust snippets were compiled against `horizon-mod-api`; none were run in the game. If the compiler disagrees after you update, `cargo doc -p horizon-mod-api --open` shows the current API.
+> These recipes were checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges: every type, hook, field and file path. Each page's note says which of its Rust snippets were compiled against `sunrise-mod-api`; none were run in the game. If the compiler disagrees after you update, `cargo doc -p sunrise-mod-api --open` shows the current API.
 
 ## The recipes
 

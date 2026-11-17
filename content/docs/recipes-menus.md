@@ -2,10 +2,10 @@
 
 Put things on the player's screen: a container menu, a screen you draw yourself with buttons, and your own piece of the HUD. Everything goes into the same mod: the menu's JSON in `data/`, its textures in `assets/`, the code in `src/lib.rs`.
 
-Every recipe here needs the Rust part of a mod: start with `cargo horizon-mod new my_mod --template native`, or add code to a mod you have ([Add code to your mod](/docs/mod-code)).
+Every recipe here needs the Rust part of a mod: start with `cargo sunrise-mod new my_mod --template native`, or add code to a mod you have ([Add code to your mod](/docs/mod-code)).
 
 > [!NOTE] Checked against `de8b4e2`
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust examples below were compile-checked together in one mod crate against `horizon-mod-api`; they were not tried in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust examples below were compile-checked together in one mod crate against `sunrise-mod-api`; they were not tried in game.
 
 ## Where menus come from
 
@@ -30,7 +30,7 @@ This is the [storage block recipe](/docs/recipes-block-entities#a-storage-block-
 
 **You get:** a "press" block with 2 slots. Its screen draws a progress bar that fills as the block ticks, and a red square you click to reset it.
 
-**File:** `data/my_mod/horizon/block/press.json`
+**File:** `data/my_mod/sunrise/block/press.json`
 
 ```json
 { "template": "minecraft:chest" }
@@ -38,7 +38,7 @@ This is the [storage block recipe](/docs/recipes-block-entities#a-storage-block-
 
 Give it a full-cube model, as in [A plain block](/docs/recipes-blocks#a-plain-block). The template must be a block that opens a menu.
 
-**File:** `data/my_mod/horizon/menu/press.json`
+**File:** `data/my_mod/sunrise/menu/press.json`
 
 ```json
 { "slots": 2, "data_slots": 1, "results": [1] }
@@ -62,10 +62,10 @@ struct Mod;
 
 struct Press;
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockPart for Press {}
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockEntityPart for Press {
     // Tick on the server.
     fn block_entity_ticks(&self, _: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
@@ -120,7 +120,7 @@ impl BlockEntityPart for Press {
     }
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let block = r.block_key(PRESS);
@@ -174,7 +174,7 @@ const LAYER: &str = "my_mod:mana_bar";
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     // Client, once at start: add the layer and say where it goes.
     fn register_gui_layers(&self, _: &RegistrationContext, event: &mut RegisterGuiLayersEvent<'_>) {
@@ -261,7 +261,7 @@ fn button_rect(screen: &ScreenView<'_>) -> [f32; 4] {
     [w / 2.0 - 40.0 + BUTTON[0], h / 2.0 - 10.0 + BUTTON[1], BUTTON[2], BUTTON[3]]
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     // A client command, so the player can open it.
     fn register_client_commands(&self, _: &mut dyn ClientHost, event: &mut RegisterClientCommandsEvent<'_>) {
@@ -336,7 +336,7 @@ static WINDOWS: LazyLock<Mutex<HashMap<u128, i32>>> = LazyLock::new(Default::def
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let _ = DIAMOND.set(r.item_key("minecraft:diamond")); // ask for item keys once, at start

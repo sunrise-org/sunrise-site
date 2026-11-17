@@ -7,21 +7,21 @@ Three checks, in order: the file checker, your own unit tests, then the game. Ea
 Pack the mod and read it the way the mod registry will:
 
 ```sh
-cargo horizon-mod build
-cargo horizon-mod check target/horizon-mod/my_mod.hmod
+cargo sunrise-mod build
+cargo sunrise-mod check target/sunrise-mod/my_mod.smod
 ```
 
-Replace `my_mod` with the `id` in your `horizon-mod.toml`.
+Replace `my_mod` with the `id` in your `sunrise-mod.toml`.
 
 - **`build`** checks your data with the game's own rules. A block file with an unknown key fails here, not in a player's log.
-- **`check`** reads the `.hmod`: its size and SHA-256, its manifest, its data and, for code, its pins. It runs no mod code.
+- **`check`** reads the `.smod`: its size and SHA-256, its manifest, its data and, for code, its pins. It runs no mod code.
 
 Useful options for `check`:
 
 - `--json` prints the report as JSON, for scripts.
 - `--key <public key> --signature <file>.minisig` also checks your signature ([Publish](/docs/publish-a-mod#step-2-sign-it-optional-recommended)).
 
-It also reads `.hpack`, resource pack `.zip` and `.hshader` files.
+It also reads `.spack`, resource pack `.zip` and `.sshader` files.
 
 ## Check 2: unit tests
 
@@ -40,11 +40,11 @@ cargo test
 ### A mod with data only
 
 ```sh
-cargo horizon-mod run
+cargo sunrise-mod run
 ```
 
-- It packs the mod and starts `horizon-client` with it turned on.
-- Add `--game <path>` when `horizon-client` isn't on your `PATH`.
+- It packs the mod and starts `sunrise-client` with it turned on.
+- Add `--game <path>` when `sunrise-client` isn't on your `PATH`.
 - Arguments after `--` go to the game.
 - Using Sunrise's launcher instead? See [Try it in the game](/docs/build-your-first-block#step-9-try-it-in-the-game).
 
@@ -60,7 +60,7 @@ cargo horizon-mod run
 
 ### A mod with Rust code
 
-`cargo horizon-mod run` refuses a project with `Cargo.toml`. For a native mod, build it into a test instance with Sunrise's launcher instead:
+`cargo sunrise-mod run` refuses a project with `Cargo.toml`. For a native mod, build it into a test instance with Sunrise's launcher instead:
 
 ```sh
 horizon-launcher native-build . --instance Development --trust-native-code
@@ -80,7 +80,7 @@ Then play that instance and trigger each hook and Part you wrote.
 
 ### The same code in the sandbox
 
-For API-only code, build with `cargo horizon-mod build --wasm` and test the resulting `target/horizon-mod/<id>.hmod` on its own. It is the same source, but it crosses a sandbox boundary the native build doesn't have. A wasm mod has no `[native]` table: engine-code changes through `[[native.mixin]]`, `[[native.bridge]]`, `[[native.module]]` or `[[native.loop]]` are native only. See [WebAssembly mods](/docs/modding/how-to/wasm-mods).
+For API-only code, build with `cargo sunrise-mod build --wasm` and test the resulting `target/sunrise-mod/<id>.smod` on its own. It is the same source, but it crosses a sandbox boundary the native build doesn't have. A wasm mod has no `[native]` table: engine-code changes through `[[native.mixin]]`, `[[native.bridge]]`, `[[native.module]]` or `[[native.loop]]` are native only. See [WebAssembly mods](/docs/modding/how-to/wasm-mods).
 
 ## On a dedicated server
 

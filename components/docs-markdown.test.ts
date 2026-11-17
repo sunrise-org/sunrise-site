@@ -42,8 +42,8 @@ test("an alert quote becomes a titled callout, a plain quote stays a quote", () 
 });
 
 test("table code breaks only after / :: and _, so short names stay whole", () => {
-  const html = markdown("| Kind | File |\n| --- | --- |\n| Mod | `.hmod` in `crates/mod_content.rs` |");
-  assert.match(html, /<code>\.hmod<\/code>/);
+  const html = markdown("| Kind | File |\n| --- | --- |\n| Mod | `.smod` in `crates/mod_content.rs` |");
+  assert.match(html, /<code>\.smod<\/code>/);
   assert.match(html, /<code>crates\/<wbr>mod_<wbr>content\.rs<\/code>/);
 });
 

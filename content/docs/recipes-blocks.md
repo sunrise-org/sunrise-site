@@ -2,10 +2,10 @@
 
 Copy-paste blocks, from a plain cube to one that answers a right click. Replace `my_mod` with your mod id. New to blocks? [Build your first block](/docs/build-your-first-block) explains each file step by step.
 
-Block declarations here are files in `data/my_mod/horizon/block/`. Each **copies a vanilla block** (its `template`) and changes what differs. Your `horizon-mod.toml` needs `capabilities = ["registries"]` and `side = "both"` for content shared by the server and its clients.
+Block declarations here are files in `data/my_mod/sunrise/block/`. Each **copies a vanilla block** (its `template`) and changes what differs. Your `sunrise-mod.toml` needs `capabilities = ["registries"]` and `side = "both"` for content shared by the server and its clients.
 
 > [!NOTE]
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The bell's Rust example was compile-checked against `horizon-mod-api`; these recipes were not run in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The bell's Rust example was compile-checked against `sunrise-mod-api`; these recipes were not run in game.
 
 ## A plain block
 
@@ -13,7 +13,7 @@ Block declarations here are files in `data/my_mod/horizon/block/`. Each **copies
 
 **You get:** `my_mod:ruby_block`, a block you can place, mine with a pickaxe, and give yourself with `/give`.
 
-**File:** `data/my_mod/horizon/block/ruby_block.json`
+**File:** `data/my_mod/sunrise/block/ruby_block.json`
 
 ```json
 {
@@ -62,7 +62,7 @@ Block declarations here are files in `data/my_mod/horizon/block/`. Each **copies
 
 It still needs a loot table to drop itself: see [A block that drops itself](/docs/recipes-loot).
 
-**Try it:** `cargo horizon-mod build`, start the game with the mod, then `/give @s my_mod:ruby_block`.
+**Try it:** `cargo sunrise-mod build`, start the game with the mod, then `/give @s my_mod:ruby_block`.
 
 **Common mistakes:**
 
@@ -76,7 +76,7 @@ It still needs a loot table to drop itself: see [A block that drops itself](/doc
 
 **You get:** a block that lights up the dark, like glowstone.
 
-**File:** `data/my_mod/horizon/block/glow_ruby.json`
+**File:** `data/my_mod/sunrise/block/glow_ruby.json`
 
 ```json
 { "template": "minecraft:glowstone", "properties": { "light": 15, "sounds": "minecraft:amethyst_block" } }
@@ -117,7 +117,7 @@ Models use vanilla's resource pack format, including cuboid geometry in `element
 
 **You get:** a half-height block: the outline you aim at and what you walk on are half a block tall.
 
-**File:** `data/my_mod/horizon/block/ruby_step.json`
+**File:** `data/my_mod/sunrise/block/ruby_step.json`
 
 ```json
 {
@@ -141,7 +141,7 @@ Give it a model of the same shape: the shape doesn't change how it is drawn.
 
 **You get:** a block with a `lit` state and a `facing` state its template doesn't have.
 
-**File:** `data/my_mod/horizon/block/ruby_lamp.json`
+**File:** `data/my_mod/sunrise/block/ruby_lamp.json`
 
 ```json
 {
@@ -175,7 +175,7 @@ Your blockstate file then picks a model per state, in vanilla's format:
 
 **You get:** a thin block that joins its neighbours on all six sides, like a pipe.
 
-**File:** `data/my_mod/horizon/block/ruby_cable.json`
+**File:** `data/my_mod/sunrise/block/ruby_cable.json`
 
 ```json
 { "template": "minecraft:chorus_plant", "connects_to": "#my_mod:cable_connects", "thickness": 4 }
@@ -197,7 +197,7 @@ To make a post join fences instead, add it to `data/minecraft/tags/block/fences.
 
 **You get:** the block `my_mod:oil`, a copy of water with your texture, and the item `my_mod:oil_bucket`.
 
-**File:** `data/my_mod/horizon/fluid/oil.json`
+**File:** `data/my_mod/sunrise/fluid/oil.json`
 
 ```json
 { "sprite": "my_mod:block/oil", "world": { "tick_delay": 10 } }
@@ -215,7 +215,7 @@ Details: [Making a content mod](/docs/modding/how-to/content-mods).
 
 **You get:** a bell block. Right-click it with an empty hand: it rings and tells you so.
 
-**File:** `data/my_mod/horizon/block/ruby_bell.json`
+**File:** `data/my_mod/sunrise/block/ruby_bell.json`
 
 ```json
 { "template": "minecraft:stone" }
@@ -236,7 +236,7 @@ struct Mod;
 // The behaviour, attached to one block.
 struct Bell;
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockPart for Bell {
     // Right click with an empty main hand. Runs on the server.
     fn use_without_item(
@@ -252,7 +252,7 @@ impl BlockPart for Bell {
     }
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     // Once, at startup: attach the behaviour to the block.
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
@@ -266,7 +266,7 @@ impl Hooks for Mod {
 
 **Common mistakes:**
 
-- Forgetting `#[mod_api::horizon_part]` on the `impl`: the method is never called.
+- Forgetting `#[mod_api::sunrise_part]` on the `impl`: the method is never called.
 - Wanting to handle the item phase: use `use_item_on` on the same `BlockPart`. `use_without_item` runs only for the main hand after that phase returns `TryWithEmptyHand`.
 - The same works on a vanilla block: `r.block_key("minecraft:note_block")`.
 

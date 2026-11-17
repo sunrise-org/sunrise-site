@@ -26,11 +26,11 @@ The [status table](/#parity) shows what the harnesses covered when the project s
 
 This is the biggest change Sunrise brings. It is Sunrise's mod API.
 
-**One mod is one file.** Every mod ships as a single `.hmod` file, whatever it holds:
+**One mod is one file.** Every mod ships as a single `.smod` file, whatever it holds:
 
 - **Data:** blocks, items, recipes, loot tables, tags, models, textures and names in `assets/` and `data/`.
 - **Code:** Rust that hooks into the game, such as a HUD, a command or a new behaviour.
-- **Both at once,** in the same package, with one `horizon-mod.toml` manifest.
+- **Both at once,** in the same package, with one `sunrise-mod.toml` manifest.
 
 **Code has two build targets, using the same mod API:**
 
@@ -39,7 +39,7 @@ This is the biggest change Sunrise brings. It is Sunrise's mod API.
 | Native | The launcher compiles the mod's Rust crate against the pinned prebuilt game on the player's machine |
 | WebAssembly | The game runs `mod.wasm`, built from the same Rust, in a sandbox |
 
-`cargo horizon-mod` packages the mod. Typed hooks let the compiler check what your code may call.
+`cargo sunrise-mod` packages the mod. Typed hooks let the compiler check what your code may call.
 
 [How a mod works](/docs/how-mods-work) explains the new system. Have an older mod? [Older systems do not apply](/docs/what-changed).
 

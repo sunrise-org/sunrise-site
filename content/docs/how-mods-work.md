@@ -4,11 +4,11 @@ The few ideas behind every Sunrise mod: one file, ids and namespaces, registries
 
 ## A mod is one folder, then one file
 
-While you work, your mod is a **folder**. When you share it, it is one **`.hmod` file**: a zip containing the mod's manifest, content and code, not your build cache.
+While you work, your mod is a **folder**. When you share it, it is one **`.smod` file**: a zip containing the mod's manifest, content and code, not your build cache.
 
 ```text
 my_mod/
-├── horizon-mod.toml     the manifest: id, name, version
+├── sunrise-mod.toml     the manifest: id, name, version
 ├── icon.png             optional: the picture on the Mods screen
 ├── assets/my_mod/       how things look: models, textures, names
 ├── data/my_mod/         what things are: blocks, items, recipes, loot
@@ -17,7 +17,7 @@ my_mod/
 └── mod.wasm             for a wasm mod, produced by the wasm build
 ```
 
-`cargo horizon-mod build` packs it into `target/horizon-mod/my_mod.hmod`. The packaged files keep their paths relative to the mod folder. Use `cargo horizon-mod build --wasm` to compile and package the wasm module; plain `build` does not compile Rust.
+`cargo sunrise-mod build` packs it into `target/sunrise-mod/my_mod.smod`. The packaged files keep their paths relative to the mod folder. Use `cargo sunrise-mod build --wasm` to compile and package the wasm module; plain `build` does not compile Rust.
 
 ## Data and code live in the same file
 
@@ -25,7 +25,7 @@ There is no separate package format to choose. A mod holds the parts it needs:
 
 - **Data and assets** (`data/`, `assets/`) add blocks, items, recipes and the rest. The game reads them when it starts. Nothing compiles.
 - **Rust code** (`Cargo.toml`, `src/`) reacts to things that happen in the game: a player joins, a block breaks, a key is pressed.
-- **Both together** is normal. A machine mod has its block in `data/` and its behaviour in `src/lib.rs`, in one folder, one manifest and one `.hmod`.
+- **Both together** is normal. A machine mod has its block in `data/` and its behaviour in `src/lib.rs`, in one folder, one manifest and one `.smod`.
 
 > [!NOTE] Have an old mod?
 > Older mod systems do not apply to this API. See [What changed](/docs/what-changed).
@@ -37,7 +37,7 @@ Registered content in Minecraft has an **id** with two parts: `namespace:name`.
 - `minecraft:stone` is vanilla's stone. Its namespace is `minecraft`.
 - `my_mod:glowing_amethyst` is your block. Its namespace is your **mod id**, `my_mod`.
 
-Your mod id is set in `horizon-mod.toml`:
+Your mod id is set in `sunrise-mod.toml`:
 
 ```toml
 id = "my_mod"
@@ -56,7 +56,7 @@ When the game starts, it fills these lists: first with vanilla's entries, then w
 **Your mod adds an entry with one file.** For a block, the file's path gives the id:
 
 ```text
-data/my_mod/horizon/block/glowing_amethyst.json   →   the block my_mod:glowing_amethyst
+data/my_mod/sunrise/block/glowing_amethyst.json   →   the block my_mod:glowing_amethyst
 ```
 
 and the file says what the block copies from vanilla:
@@ -85,8 +85,8 @@ The path of a file says what it is. Replace `my_mod` with your mod id.
 
 **Things that exist** (`data/`):
 
-- A block: `data/my_mod/horizon/block/<name>.json`
-- An item: `data/my_mod/horizon/item/<name>.json`
+- A block: `data/my_mod/sunrise/block/<name>.json`
+- An item: `data/my_mod/sunrise/item/<name>.json`
 - A recipe: `data/my_mod/recipe/<name>.json`
 - What a block drops: `data/my_mod/loot_table/blocks/<name>.json`
 - Your own tags: `data/my_mod/tags/`
@@ -100,7 +100,7 @@ The path of a file says what it is. Replace `my_mod` with your mod id.
 - A texture: `assets/my_mod/textures/block/<name>.png`
 - The names players see: `assets/my_mod/lang/en_us.json`
 
-These recipes, loot tables, tags and assets use vanilla's data pack and resource pack formats. The declarations under `data/my_mod/horizon/` are Sunrise's content format. [Blocks, items and data files](/docs/mod-data) has the details.
+These recipes, loot tables, tags and assets use vanilla's data pack and resource pack formats. The declarations under `data/my_mod/sunrise/` are Sunrise's content format. [Blocks, items and data files](/docs/mod-data) has the details.
 
 ## When each part runs
 

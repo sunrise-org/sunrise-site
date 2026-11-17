@@ -125,7 +125,7 @@ function byHand(kind: string): ReactNode {
   if (kind === "mod")
     return (
       <>
-        put it in <code className={CODE}>horizon-mods/</code> beside <code className={CODE}>options.txt</code> in the game folder, then turn it on in the
+        put it in <code className={CODE}>sunrise-mods/</code> beside <code className={CODE}>options.txt</code> in the game folder, then turn it on in the
         game: Options, then Mods
       </>
     );

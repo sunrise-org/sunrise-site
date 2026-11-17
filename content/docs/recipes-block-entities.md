@@ -2,10 +2,10 @@
 
 A **block entity** is extra data that lives in one placed block: a chest's items, a furnace's progress, a sign's text. In Sunrise you add one with a little Rust beside your block's JSON, all in the same mod.
 
-Every recipe here needs the Rust part of a mod: start with `cargo horizon-mod new my_mod --template native`, or add the code to a mod you have ([Add code to your mod](/docs/mod-code)).
+Every recipe here needs the Rust part of a mod: start with `cargo sunrise-mod new my_mod --template native`, or add the code to a mod you have ([Add code to your mod](/docs/mod-code)).
 
 > [!NOTE]
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The counter, generator, crate and screen Rust examples below were compile-checked against `horizon-mod-api`; they were not run in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The counter, generator, crate and screen Rust examples below were compile-checked against `sunrise-mod-api`; they were not run in game.
 
 ## The three steps every block entity takes
 
@@ -22,7 +22,7 @@ r.block_entity_part(&kind, Counter).expect("native block entity type");
 
 - The type's id gets your mod's namespace: `"counter"` becomes `my_mod:counter`.
 - A type can't own a `minecraft:` block, and two types can't share a block. The game refuses it when it starts.
-- The Part implements **both** `BlockPart` and `BlockEntityPart`, each with `#[mod_api::horizon_part]`, even when one is empty.
+- The Part implements **both** `BlockPart` and `BlockEntityPart`, each with `#[mod_api::sunrise_part]`, even when one is empty.
 
 More: [Block entity types](/docs/modding/concepts/parts/block-entity-types).
 
@@ -32,7 +32,7 @@ More: [Block entity types](/docs/modding/concepts/parts/block-entity-types).
 
 **You get:** a counter block. Right-click it with an empty hand to add one and see the total, up to the maximum `i32` value. The number is saved with the world.
 
-**File:** `data/my_mod/horizon/block/counter.json`
+**File:** `data/my_mod/sunrise/block/counter.json`
 
 ```json
 { "template": "minecraft:stone" }
@@ -50,7 +50,7 @@ struct Mod;
 
 struct Counter;
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockPart for Counter {
     fn use_without_item(
         &self,
@@ -82,10 +82,10 @@ impl BlockPart for Counter {
 }
 
 // Empty, but needed: it makes Counter a block entity Part.
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockEntityPart for Counter {}
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let kind = r.block_entity_type("counter").blocks(&["my_mod:counter"]).build();
@@ -108,7 +108,7 @@ impl Hooks for Mod {
 
 **You get:** a generator that gains one `energy` each tick, up to 1000, saved with the world.
 
-**File:** `data/my_mod/horizon/block/generator.json`
+**File:** `data/my_mod/sunrise/block/generator.json`
 
 ```json
 { "template": "minecraft:stone" }
@@ -124,10 +124,10 @@ struct Mod;
 
 struct Generator;
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockPart for Generator {}
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockEntityPart for Generator {
     // Say that this block entity ticks. Asked once per state when a world opens.
     fn block_entity_ticks(&self, _: &dyn Host, event: &mut BlockEntityTicksEvent<'_>) {
@@ -144,7 +144,7 @@ impl BlockEntityPart for Generator {
     }
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let kind = r.block_entity_type("generator").blocks(&["my_mod:generator"]).build();
@@ -170,7 +170,7 @@ In `block_entity_tick`, `event.entity` has three things you can change:
 
 **You get:** a crate with 9 slots, shown in vanilla's 3 × 3 dispenser menu. Hoppers can fill and empty it.
 
-**File:** `data/my_mod/horizon/block/crate.json`
+**File:** `data/my_mod/sunrise/block/crate.json`
 
 ```json
 { "template": "minecraft:chest" }
@@ -190,13 +190,13 @@ struct Mod;
 
 struct Crate;
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockPart for Crate {}
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockEntityPart for Crate {}
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let kind = r.block_entity_type("crate").blocks(&[CRATE]).build();
@@ -234,7 +234,7 @@ More menu recipes: [Menus and screens](/docs/recipes-menus).
 
 **You get:** a menu type of your own, and a screen you draw.
 
-**File:** `data/my_mod/horizon/menu/press.json`
+**File:** `data/my_mod/sunrise/menu/press.json`
 
 ```json
 { "slots": 2, "data_slots": 2, "results": [1] }

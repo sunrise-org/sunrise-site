@@ -1,6 +1,6 @@
 # Add code to your mod
 
-Give a mod behaviour with Rust: a hook that greets each player who joins. The code sits in the same folder as your blocks and items, and ships in the same `.hmod` with one `horizon-mod.toml`.
+Give a mod behaviour with Rust: a hook that greets each player who joins. The code sits in the same folder as your blocks and items, and ships in the same `.smod` with one `sunrise-mod.toml`.
 
 ## What you will make
 
@@ -14,7 +14,7 @@ On the way you meet five ideas code mods use: **hooks, events, the host, handles
 
 ## Before you start
 
-- You have done the [quickstart](/docs/make-a-mod): Rust and `cargo horizon-mod` are installed. The tool installs with `cargo install --locked --git https://github.com/sunrise-org/sunrise cargo-horizon-mod`.
+- You have done the [quickstart](/docs/make-a-mod): Rust and `cargo sunrise-mod` are installed. The tool installs with `cargo install --locked --git https://github.com/sunrise-org/sunrise cargo-sunrise-mod`.
 - You have **Sunrise's launcher** ([Install Sunrise](/docs/install)): it compiles your code against the pinned prebuilt game. The book's [Installing and using mods](/docs/modding/start/installing) shows how to get it and prepare a game.
 - You know a little Rust. If not, [the Rust book](https://doc.rust-lang.org/book/)'s first chapters are enough.
 
@@ -23,7 +23,7 @@ On the way you meet five ideas code mods use: **hooks, events, the host, handles
 In your terminal, in your projects folder:
 
 ```sh
-cargo horizon-mod new sunrise_hello --template native
+cargo sunrise-mod new sunrise_hello --template native
 cd sunrise_hello
 ```
 
@@ -31,12 +31,12 @@ cd sunrise_hello
 
 ```text
 sunrise_hello/
-├── horizon-mod.toml   the manifest, with a [native] section
+├── sunrise-mod.toml   the manifest, with a [native] section
 ├── Cargo.toml         the Rust project
 ├── src/lib.rs         your code
 ├── assets/            empty, ready for models and textures
 ├── data/              empty, ready for blocks and items
-└── .horizon/sdk/      the pinned SDK, fetched by the tool, not packed
+└── .sunrise/sdk/      the pinned SDK, fetched by the tool, not packed
 ```
 
 > [!TIP] Already have a mod with blocks?
@@ -44,7 +44,7 @@ sunrise_hello/
 
 ## Step 2: Read the manifest
 
-**File:** `horizon-mod.toml`
+**File:** `sunrise-mod.toml`
 
 ```toml
 id = "sunrise_hello"
@@ -58,14 +58,14 @@ capabilities = ["registries"]
 
 [native]
 game = "26.3"
-horizon = "<40-character game commit>"
+sunrise = "<40-character game commit>"
 mixins = "<40-character horizon-mixins commit>"
 ```
 
 - The top is the same as for a mod with only data.
 - `[native]` selects native code and pins its build.
-- `horizon` pins the game build; `mixins` pins the horizon-mixins tool. The launcher compiles against the prebuilt game, never rebuilding the game for a mod.
-- The tool pins the current Nightly by default (or `--horizon <build>`). Keep the pins it writes.
+- `sunrise` pins the game build; `mixins` pins the horizon-mixins tool. The launcher compiles against the prebuilt game, never rebuilding the game for a mod.
+- The tool pins the current Nightly by default (or `--sunrise <build>`). Keep the pins it writes.
 
 The mod's id and version come from this file only, never from `Cargo.toml`.
 
@@ -80,11 +80,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }
 ```
 
 - It is an ordinary Rust project.
-- Its starter dependency is the mod API from the pinned SDK in `.horizon/sdk/`. Any `cargo horizon-mod` command fetches it again after a fresh clone.
+- Its starter dependency is the mod API from the pinned SDK in `.sunrise/sdk/`. Any `cargo sunrise-mod` command fetches it again after a fresh clone.
 - You rarely edit it. To add a crate from crates.io, see [Use other crates](#use-other-crates) below.
 
 ## Step 4: Read the code
@@ -97,7 +97,7 @@ use mod_api::{self, Hooks, PlayerLoggedInEvent, ServerHost, Text};
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     /// A player joined the server (NeoForge's `PlayerLoggedInEvent`): greet them.
     fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
@@ -113,7 +113,7 @@ Line by line:
 
 1. `struct Mod;` is your mod. It holds nothing yet.
 2. `impl Hooks for Mod` lists the moments your mod reacts to. Each method is one **hook**.
-3. `#[mod_api::horizon_mod]` subscribes the mod to exactly the hooks in that block, and no others.
+3. `#[mod_api::sunrise_mod]` subscribes the mod to exactly the hooks in that block, and no others.
 4. `player_logged_in` is the hook for "a player joined".
 5. `event` is the **event**: what happened. `event.name` is the player's name, `event.player` their id.
 6. `host` is the **host**: your way to reach the game. A server hook gets a `ServerHost`.
@@ -159,8 +159,8 @@ What each part means:
 ## Step 7: Pack it as one file
 
 ```sh
-cargo horizon-mod build
-cargo horizon-mod check target/horizon-mod/sunrise_hello.hmod
+cargo sunrise-mod build
+cargo sunrise-mod check target/sunrise-mod/sunrise_hello.smod
 ```
 
 - `build` packs the manifest, `Cargo.toml`, `src/`, and `assets/`, `data/`, `Cargo.lock` and `icon.png` when they hold something.
@@ -168,7 +168,7 @@ cargo horizon-mod check target/horizon-mod/sunrise_hello.hmod
 - `check` reports a mod with code and prints its pins and other checks. Its header includes:
 
 ```text
-sunrise_hello 0.1.0 (native-mod, format native-1/<horizon commit>/<mixins commit>, for 26.3)
+sunrise_hello 0.1.0 (native-mod, format native-1/<sunrise commit>/<mixins commit>, for 26.3)
 ```
 
 ## The five ideas, in one place
@@ -186,7 +186,7 @@ The reference book explains [hooks and the Host](/docs/modding/concepts/hooks-an
 In a checkout of [Sunrise's repository](https://github.com/sunrise-org/sunrise), this opens the API's documentation, with every hook, event and host method:
 
 ```sh
-cargo doc -p horizon-mod-api --open
+cargo doc -p sunrise-mod-api --open
 ```
 
 The book's [mod API reference](/docs/modding/reference/api) says more. For a complete starter, read [Your first native mod](/docs/modding/start/first-mod).
@@ -202,7 +202,7 @@ A mod may depend on crates from crates.io. Each registry package needs an exact 
    horizon-launcher native-lock .
    ```
 
-3. Keep `Cargo.lock` in the folder: it ships in the `.hmod`.
+3. Keep `Cargo.lock` in the folder: it ships in the `.smod`.
 
 - `--update-lock` replaces pins you made before.
 - Other Git dependencies and paths outside the mod are refused; local crates inside the mod are allowed.
@@ -211,7 +211,7 @@ A mod may depend on crates from crates.io. Each registry package needs an exact 
 ## Build it for the sandbox instead
 
 ```sh
-cargo horizon-mod build --wasm
+cargo sunrise-mod build --wasm
 ```
 
 builds the same crate to `mod.wasm`, records `[wasm]` in the manifest and packs it with its source. A package carries native or wasm code, not both; the wasm package has no `[native]` table. The game checks API layouts and the wasm toolchain before running it in its sandbox. Supported hooks and Parts use the same typed API; APIs marked `Not on wasm` are unavailable. See [Building a mod to mod.wasm](/docs/modding/how-to/wasm-mods).
@@ -221,7 +221,7 @@ builds the same crate to `mod.wasm`, records `[wasm]` in the manifest and packs 
 Your native binary targets one exact game build. API-only source can fit another build when the surface items it uses are unchanged. To move its SDK pin:
 
 ```sh
-cargo horizon-mod update
+cargo sunrise-mod update
 ```
 
 - It repins the mod to the current Nightly build.

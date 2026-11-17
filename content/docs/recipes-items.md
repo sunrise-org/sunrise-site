@@ -2,7 +2,7 @@
 
 Copy-paste items: a gem, a food, a sword, a pickaxe, a seed, a throwable, and items with code. Replace `my_mod` with your mod id.
 
-Every content item here is a file in `data/my_mod/horizon/item/`. It **copies a vanilla item** (its `template`) and changes what differs. Your manifest needs `capabilities = ["registries"]`.
+Every content item here is a file in `data/my_mod/sunrise/item/`. It **copies a vanilla item** (its `template`) and changes what differs. Your manifest needs `capabilities = ["registries"]`.
 
 ## How item data works
 
@@ -16,7 +16,7 @@ Every content item here is a file in `data/my_mod/horizon/item/`. It **copies a 
 
 **You get:** `my_mod:ruby`, a gem with a yellow name.
 
-**File:** `data/my_mod/horizon/item/ruby.json`
+**File:** `data/my_mod/sunrise/item/ruby.json`
 
 ```json
 { "template": "minecraft:diamond", "rarity": "uncommon", "max_stack_size": 64 }
@@ -58,7 +58,7 @@ Every content item here is a file in `data/my_mod/horizon/item/`. It **copies a 
 
 **You get:** a ruby apple: 6 hunger points, and Regeneration II for 5 seconds when eaten.
 
-**File:** `data/my_mod/horizon/item/ruby_apple.json`
+**File:** `data/my_mod/sunrise/item/ruby_apple.json`
 
 ```json
 {
@@ -89,7 +89,7 @@ Every content item here is a file in `data/my_mod/horizon/item/`. It **copies a 
 
 **You get:** a ruby sword: 900 uses and more damage than iron.
 
-**File:** `data/my_mod/horizon/item/ruby_sword.json`
+**File:** `data/my_mod/sunrise/item/ruby_sword.json`
 
 ```json
 {
@@ -116,7 +116,7 @@ Every content item here is a file in `data/my_mod/horizon/item/`. It **copies a 
 
 **You get:** a pickaxe that mines what iron mines, faster, with 800 uses.
 
-**File:** `data/my_mod/horizon/item/ruby_pickaxe.json`
+**File:** `data/my_mod/sunrise/item/ruby_pickaxe.json`
 
 ```json
 {
@@ -143,7 +143,7 @@ Add your pickaxe to the item tag `data/minecraft/tags/item/pickaxes.json`, along
 
 **You get:** seeds that place your crop block, as wheat seeds place wheat.
 
-**File:** `data/my_mod/horizon/item/ruby_seeds.json`
+**File:** `data/my_mod/sunrise/item/ruby_seeds.json`
 
 ```json
 { "template": "minecraft:wheat_seeds", "block": "my_mod:ruby_crop" }
@@ -160,13 +160,13 @@ For the crop itself, copy `minecraft:wheat` as its template, and see `random_tic
 
 **You get:** an ember you throw like a snowball. It deals 2 damage to what it hits.
 
-**File:** `data/my_mod/horizon/item/ember.json`
+**File:** `data/my_mod/sunrise/item/ember.json`
 
 ```json
 { "template": "minecraft:snowball" }
 ```
 
-**File:** `data/my_mod/horizon/entity_type/ember.json`
+**File:** `data/my_mod/sunrise/entity_type/ember.json`
 
 ```json
 { "template": "minecraft:snowball", "item": "my_mod:ember", "damage": 2.0 }
@@ -184,7 +184,7 @@ From code, `host.spawn_projectile_from_rotation(owner, &entity_type, &stack, off
 
 **You get:** a wand. Right-click a block with it: hearts appear above the block, and you hear a chime.
 
-**File:** `data/my_mod/horizon/item/wand.json`
+**File:** `data/my_mod/sunrise/item/wand.json`
 
 ```json
 { "template": "minecraft:stick", "max_stack_size": 1 }
@@ -202,7 +202,7 @@ struct Wand {
     heart: ParticleKey, // looked up once, at startup
 }
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl ItemPart for Wand {
     // Both sides answer; only the server sends particles and sound.
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
@@ -225,7 +225,7 @@ impl ItemPart for Wand {
     }
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let heart = r.particle_key("minecraft:heart");
@@ -267,8 +267,8 @@ Use `Text::translate("tooltip.my_mod.wand", vec![])` and a line in `en_us.json` 
 ## What isn't here yet
 
 - **Behaviour tied to a vanilla item's class.** **Not yet:** a copy of the trident doesn't throw, and a copy of the bow doesn't draw. Components carry over; code-only behaviour doesn't. Fishing rods are the exception: a `minecraft:fishing_rod` copy works. **Workaround:** give the item `ItemPart` methods for the behaviour you need, as the wand does.
-- **Putting your items in vanilla's creative tabs** needs code: the client-side `build_creative_mode_tab_contents` hook. A tab of your own needs only a file, `data/my_mod/horizon/creative_tab/<name>.json`: `{ "title": "Ruby", "icon": "my_mod:ruby", "items": ["my_mod:ruby", "my_mod:ruby_block"] }`. Details: [Making a content mod](/docs/modding/how-to/content-mods).
+- **Putting your items in vanilla's creative tabs** needs code: the client-side `build_creative_mode_tab_contents` hook. A tab of your own needs only a file, `data/my_mod/sunrise/creative_tab/<name>.json`: `{ "title": "Ruby", "icon": "my_mod:ruby", "items": ["my_mod:ruby", "my_mod:ruby_block"] }`. Details: [Making a content mod](/docs/modding/how-to/content-mods).
 - More gaps: [Development: items](/development#items).
 
 > [!NOTE]
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The wand and its tooltip method were compile-checked together against `horizon-mod-api`. These recipes were not tried in the game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The wand and its tooltip method were compile-checked together against `sunrise-mod-api`. These recipes were not tried in the game.

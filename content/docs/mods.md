@@ -4,7 +4,7 @@ Sunrise has its own mods, made for Sunrise. Java mods don't run, but their data 
 
 ## Sunrise mods
 
-A Sunrise mod is **one `.hmod` file**, with one `horizon-mod.toml`. What it can do depends on what is inside:
+A Sunrise mod is **one `.smod` file**, with one `sunrise-mod.toml`. What it can do depends on what is inside:
 
 - **Data and assets only:** new blocks, items, recipes, loot tables, tags, models, textures and structures, under `data/` and `assets/`. Nothing compiles: the game reads the files. This is also what the launcher's [modpack](/docs/modpacks) carry-over makes.
 - **Native Rust code as well:** a HUD, keys, commands, settings, new behaviour. The launcher compiles the mod's Rust source against the pinned prebuilt game on your computer; it does not rebuild the game.
@@ -14,8 +14,8 @@ Reviewed mods are listed at [playsunrise.net/mods](/mods) and on the launcher's 
 
 ### Install a mod
 
-1. Install it from the launcher's **Mods** page. Or copy its `.hmod` into the game folder ([where that is](/docs/install#first-launch)): content and wasm mods go in `horizon-mods/`, native source mods in `horizon-native-mods/`.
-2. Turn it on in the launcher. A mod copied in by hand turns on with `mod.<id>:true` in `horizon-mods.txt`, beside `options.txt`. Newly installed mods start off.
+1. Install it from the launcher's **Mods** page. Or copy its `.smod` into the game folder ([where that is](/docs/install#first-launch)): content and wasm mods go in `sunrise-mods/`, native source mods in `sunrise-native-mods/`.
+2. Turn it on in the launcher. A mod copied in by hand turns on with `mod.<id>:true` in `sunrise-mods.txt`, beside `options.txt`. Newly installed mods start off.
 3. Restart for registry entries, world-generation changes or wasm code; build native mods as below. Content with only assets and reloadable data can reload without a restart when installed through the game's **Browse Mods**. On someone else's server, content waits for the server.
 
 **Options > Mods** lists installed mods and their details, not on/off switches. A mod that failed to load says why, in red, on its row. **Browse Mods** in that screen installs content mods only.
@@ -35,7 +35,7 @@ Native code is not sandboxed: it can do anything you can on your computer. The l
 
 ### Make your own
 
-[Make a mod](/docs/make-a-mod) takes you from a project to a `.hmod`. The [modding book](/docs/modding) covers content, native and wasm mods.
+[Make a mod](/docs/make-a-mod) takes you from a project to a `.smod`. The [modding book](/docs/modding) covers content, native and wasm mods.
 
 ### Why Java mods don't run
 
@@ -66,7 +66,7 @@ The Mods page lists Fabric, NeoForge and Forge mods made for 26.3. Before offeri
 - **Partly:** its data carries over. The row lists what doesn't, such as machines, mobs, blocks with behaviour of their own, or Mixins.
 - **Doesn't run:** there is nothing to carry over, as with performance mods, libraries and mods that are all code. It is not offered.
 
-**Install** brings the mod over into `horizon-mods/<mod id>/` and turns it on. Start the game again to load it.
+**Install** brings the mod over into `sunrise-mods/<mod id>/` and turns it on. Start the game again to load it.
 
 > [!NOTE] Carried-over blocks are close, not exact
 > They take the closest vanilla block's shape, hardness and sounds, so one can break faster or slower than in Java. Read each mod's verdict and the list of what doesn't carry over.

@@ -8,7 +8,7 @@ The reference for a mod's data: common block and item fields, where vanilla-form
 - Recipes, loot tables, tags, models, textures and names use **vanilla 26.3's own formats**, as in data packs and resource packs.
 - Sunrise loads block and item declarations **at startup**. Rebuild and restart after changing them. The data files themselves need no compilation, even when their mod also has Rust code.
 
-These files sit in the same mod as any Rust code: one folder, one `.hmod`. See [How a mod works](/docs/how-mods-work).
+These files sit in the same mod as any Rust code: one folder, one `.smod`. See [How a mod works](/docs/how-mods-work).
 
 ## An example mod
 
@@ -16,9 +16,9 @@ A ruby gem and a block of ruby:
 
 ```text
 ruby/
-├── horizon-mod.toml
-├── data/ruby/horizon/block/ruby_block.json
-├── data/ruby/horizon/item/ruby.json
+├── sunrise-mod.toml
+├── data/ruby/sunrise/block/ruby_block.json
+├── data/ruby/sunrise/item/ruby.json
 ├── data/ruby/recipe/ruby_block.json
 ├── data/ruby/recipe/ruby_from_ruby_block.json
 ├── data/ruby/loot_table/blocks/ruby_block.json
@@ -34,7 +34,7 @@ ruby/
 └── assets/ruby/lang/en_us.json
 ```
 
-- `data/ruby/horizon/` declares the block and the item.
+- `data/ruby/sunrise/` declares the block and the item.
 - `data/ruby/recipe/` and `loot_table/` are vanilla data pack files.
 - `data/minecraft/tags/` adds the block to vanilla's tags.
 - `assets/ruby/` is vanilla resource pack files: how things look and what they are called.
@@ -43,7 +43,7 @@ Its manifest is the usual one, with `api = "0.2"` and `capabilities = ["registri
 
 ## Blocks
 
-**Where:** `data/<namespace>/horizon/block/<name>.json` becomes the block `<namespace>:<name>`. The namespace is your mod id or one listed in `namespaces`.
+**Where:** `data/<namespace>/sunrise/block/<name>.json` becomes the block `<namespace>:<name>`. The namespace is your mod id or one listed in `namespaces`.
 
 ```json
 {
@@ -70,7 +70,7 @@ Its manifest is the usual one, with `api = "0.2"` and `capabilities = ["registri
 
 ## Items
 
-**Where:** `data/<namespace>/horizon/item/<name>.json` becomes the item `<namespace>:<name>`, in a namespace your mod owns.
+**Where:** `data/<namespace>/sunrise/item/<name>.json` becomes the item `<namespace>:<name>`, in a namespace your mod owns.
 
 ```json
 { "template": "minecraft:diamond", "rarity": "uncommon" }
@@ -105,8 +105,8 @@ These follow vanilla 26.3 exactly, so the [Minecraft Wiki's data pack pages](htt
 
 - Your files go under your mod id: `assets/<id>/` and `data/<id>/`.
 - You may also write to `data/minecraft/tags/`, `data/c/tags/` and `assets/minecraft/atlases/`. Only tags and atlas files may use `minecraft`.
-- A mod made from a Java mod whose files use other names lists them in the manifest: `namespaces = ["kaisyn", "towns_and_towers"]`. Blocks and items may be declared under `data/<owned_namespace>/horizon/` too.
-- `minecraft`, `c` and `horizon` can't be listed.
+- A mod made from a Java mod whose files use other names lists them in the manifest: `namespaces = ["kaisyn", "towns_and_towers"]`. Blocks and items may be declared under `data/<owned_namespace>/sunrise/` too.
+- `minecraft`, `c` and `sunrise` can't be listed.
 - Two mods that are on can't own the same namespace. Sunrise keeps the first in load order, leaves the other's content out and logs the clash.
 
 ## Limits and errors
@@ -121,9 +121,9 @@ These follow vanilla 26.3 exactly, so the [Minecraft Wiki's data pack pages](htt
 A mod can use the assets and data of a Java mod's jar without copying them:
 
 ```sh
-cargo horizon-mod use-jar /path/to/original-mod.jar
+cargo sunrise-mod use-jar /path/to/original-mod.jar
 ```
 
 - It adds a `[[jar]]` table to the manifest, with the jar's id, version and SHA-512.
-- The jar stays outside the `.hmod`. Only its `assets/` and `data/` are read: no Java code runs.
+- The jar stays outside the `.smod`. Only its `assets/` and `data/` are read: no Java code runs.
 - Details: [Java jars as external assets](/docs/modding/how-to/content-mods#java-jars-as-external-assets).

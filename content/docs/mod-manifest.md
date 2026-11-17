@@ -1,20 +1,20 @@
-# The manifest and the .hmod file
+# The manifest and the .smod file
 
-The main fields of `horizon-mod.toml`, and what goes into the `.hmod`. The book's [Mod files](/docs/modding/reference/manifest) reference has the complete rules.
+The main fields of `sunrise-mod.toml`, and what goes into the `.smod`. The book's [Mod files](/docs/modding/reference/manifest) reference has the complete rules.
 
 ## One manifest per mod
 
-- **Where:** `horizon-mod.toml`, at the root of the mod's folder.
+- **Where:** `sunrise-mod.toml`, at the root of the mod's folder.
 - **What:** the mod's id, version and name, for data and code alike. `Cargo.toml`'s version is not the mod's version.
 - **Strict:** an unknown key is an error, so a typo never goes unnoticed.
 
-## What goes in the .hmod
+## What goes in the .smod
 
-`cargo horizon-mod build` packages selected source and resource files into `target/horizon-mod/<id>.hmod`, excluding `.git/` and `target/`. The file has the same flat layout:
+`cargo sunrise-mod build` packages selected source and resource files into `target/sunrise-mod/<id>.smod`, excluding `.git/` and `target/`. The file has the same flat layout:
 
 ```text
-my_mod.hmod
-├── horizon-mod.toml
+my_mod.smod
+├── sunrise-mod.toml
 ├── icon.png         optional
 ├── assets/my_mod/   when the mod has assets
 ├── data/my_mod/     when the mod has data
@@ -68,19 +68,19 @@ capabilities = ["registries"]
 
 ## Rust code: [native]
 
-`cargo horizon-mod new my_mod --template native` writes this section. `cargo horizon-mod update` repins it to a newer game build.
+`cargo sunrise-mod new my_mod --template native` writes this section. `cargo sunrise-mod update` repins it to a newer game build.
 
 ```toml
 [native]
 game = "26.3"
-horizon = "<40-character game commit>"
+sunrise = "<40-character game commit>"
 mixins = "<40-character horizon-mixins commit>"
 ```
 
 | Field | Rule |
 | --- | --- |
 | `game` | A nonempty Minecraft version, currently `"26.3"`. |
-| `horizon` | The exact game commit the mod builds against: 40 lowercase hex characters. |
+| `sunrise` | The exact game commit the mod builds against: 40 lowercase hex characters. |
 | `mixins` | The exact horizon-mixins commit: 40 lowercase hex characters. |
 
 - `[[native.module]]` adds optional support modules: an `id`, the game `file` that receives it, a module `name`, and a `source` file under `src/`.
@@ -89,7 +89,7 @@ mixins = "<40-character horizon-mixins commit>"
 
 ## Sandboxed code: [wasm]
 
-`cargo horizon-mod build --wasm` writes this section. Don't write it by hand.
+`cargo sunrise-mod build --wasm` writes this section. Don't write it by hand.
 
 | Field | Rule |
 | --- | --- |
@@ -125,7 +125,7 @@ extra = { version = "^2", optional = true }
 | A registry file, as downloaded | 64 MiB |
 | Selected source files, excluding the manifest, icon and resources | 511 files, 64 MiB unpacked in total |
 | Data and asset files | 65,536 files, 16 MiB each, 512 MiB in total |
-| `horizon-mod.toml` | 32 MiB |
+| `sunrise-mod.toml` | 32 MiB |
 | `icon.png` | 256 KiB encoded, 512 × 512 pixels |
 
 Next: [test your mod](/docs/test-a-mod).

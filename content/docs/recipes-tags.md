@@ -2,10 +2,10 @@
 
 Copy-paste tags: put your blocks and items in vanilla's tags, make tags of your own, share convention `c:` tags with other mods, and check a tag from code. Replace `my_mod` with your mod id.
 
-A **tag** is a named list of blocks, items, fluids or biomes. Vanilla uses them everywhere: which pickaxe mines what, what counts as a log, which biomes a village spawns in. Tags are **vanilla 26.3 data pack files**, inside your mod's folder and its one `.hmod`.
+A **tag** is a named list of blocks, items, fluids or biomes. Vanilla uses them everywhere: which pickaxe mines what, what counts as a log, which biomes a village spawns in. Tags are **vanilla 26.3 data pack files**, inside your mod's folder and its one `.smod`.
 
 > [!NOTE] Checked against `de8b4e2`
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. Rust snippets were compile-checked against `horizon-mod-api`; they were not tried in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. Rust snippets were compile-checked against `sunrise-mod-api`; they were not tried in game.
 
 ## Where tag files go
 
@@ -34,7 +34,7 @@ A **tag** is a named list of blocks, items, fluids or biomes. Vanilla uses them 
 
 Your file **adds** to vanilla's tag and to other mods' files for it. It doesn't replace them.
 
-**Try it:** `cargo horizon-mod build`, start the game, mine the block with a stone and an iron pickaxe.
+**Try it:** `cargo sunrise-mod build`, start the game, mine the block with a stone and an iron pickaxe.
 
 **Common mistakes:**
 
@@ -129,7 +129,7 @@ struct Mod;
 
 struct GemSocket;
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl BlockPart for GemSocket {
     // Right click with an item in hand. Runs on the server.
     fn use_item_on(
@@ -151,7 +151,7 @@ impl BlockPart for GemSocket {
     }
 }
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let socket = r.block_key("my_mod:gem_socket");
@@ -186,7 +186,7 @@ Both answer `None` when the world's tags or the required mappings are unavailabl
 
 **Status:** Works today, with Rust code.
 
-The server-side `loot_function` and `loot_condition` hooks get the tags as `event.tags`, the same read-only service as `host.tags()`, but no Host. Add this method to your `#[mod_api::horizon_mod] impl Hooks`:
+The server-side `loot_function` and `loot_condition` hooks get the tags as `event.tags`, the same read-only service as `host.tags()`, but no Host. Add this method to your `#[mod_api::sunrise_mod] impl Hooks`:
 
 ```rust
 fn loot_condition(&self, event: &mut LootConditionEvent<'_>) {
