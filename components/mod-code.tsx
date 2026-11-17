@@ -31,7 +31,7 @@ const TOKEN = /(\/\/\/[^\n]*|#\[[^\]]*\]|"[^"]*"|'_|\b[A-Za-z_][A-Za-z0-9_]*!?|[
 function highlight(code: string): ReactNode[] {
   return [...code.matchAll(TOKEN)].map(([text], i) => {
     const tone = text.startsWith("///")
-      ? "text-[#9c8a80] italic"
+      ? "text-[#a7978e] italic"
       : text.startsWith("#[")
         ? "text-[#c9a0dc]"
         : text.startsWith('"')
@@ -87,7 +87,7 @@ export function ModCode({ locale }: { locale: Locale }) {
             </span>
             <span className="ml-2">sunrise_hello/src/lib.rs</span>
           </div>
-          <pre className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.7] text-foreground/90"><code>{highlight(CODE)}</code></pre>
+          <pre tabIndex={0} className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.7] text-foreground/90"><code>{highlight(CODE)}</code></pre>
           <figcaption className="border-t border-line px-4 py-3 font-mono text-[11px] text-muted">{t.caption}</figcaption>
         </figure>
       </div>
