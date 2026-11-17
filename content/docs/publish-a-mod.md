@@ -44,22 +44,22 @@ Sunrise uses [minisign](https://jedisct1.github.io/minisign/).
 2. **Make a key pair, once:**
 
    ```sh
-   minisign -G -p horizon-mods.pub -s horizon-mods.key
+   minisign -G -p sunrise-mods.pub -s sunrise-mods.key
    ```
 
-   Your public key is the last line of `horizon-mods.pub`. It starts with `RW`.
+   Your public key is the last line of `sunrise-mods.pub`. It starts with `RW`.
 
 3. **Sign each file you publish, and check it:**
 
    ```sh
-   minisign -S -s horizon-mods.key -m ruby-1.0.0.smod
+   minisign -S -s sunrise-mods.key -m ruby-1.0.0.smod
    cargo sunrise-mod check ruby-1.0.0.smod --key "RW…your public key…" --signature ruby-1.0.0.smod.minisig
    ```
 
    The report then says "signature verified".
 
 > [!WARNING] Keep the secret key safe
-> Keep `horizon-mods.key` and its password private and backed up. If you lose it, the project's key can only be changed by hand, through the registry's maintainers.
+> Keep `sunrise-mods.key` and its password private and backed up. If you lose it, the project's key can only be changed by hand, through the registry's maintainers.
 
 ## Step 3: Fill in the form
 

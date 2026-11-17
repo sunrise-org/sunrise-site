@@ -2,9 +2,7 @@
 
 /* ── Text that breaks badly ─────────────────────────────────────────────── */
 
-/* `overflow-wrap: anywhere` lets a table column shrink until `.smod` breaks as ".sm" / "od". Inline code may still
-   wrap at a space or, as a last resort, inside a word that would otherwise overflow, but it never sets a column's
-   width below its longest word: a table that is too wide scrolls inside its frame instead. */
+/* Not `anywhere`, which would let a column shrink until `.smod` breaks as ".sm" / "od": a too-wide table scrolls. */
 .docs-lede code,
 .docs-prose :not(pre) > code {
   overflow-wrap: break-word;

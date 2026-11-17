@@ -76,7 +76,7 @@ export const KIND_NAMES: Record<string, string> = {
   datapack: "Data pack",
 };
 
-// Each kind's categories, as the registry checks them (horizon_mods::index::page::categories): a project picks 1 to 3.
+// Each kind's categories, as the registry checks them (sunrise_mod_package::index::page::categories): a project picks 1 to 3.
 const MOD_CATEGORIES = [
   "adventure",
   "decoration",

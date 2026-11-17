@@ -16,13 +16,13 @@ import {
 } from "@/components/mod-page-fields";
 import { CATEGORIES, KIND_NAMES, KINDS, type ModProject } from "@/components/mods-logic";
 import { AREA, CARD, Field, GHOST_SM, INPUT, LINK, PRIMARY, SECONDARY_SM } from "@/components/staff/ui";
-import { zipKind } from "@/components/zip-kind";
+import { smodKind, zipKind } from "@/components/zip-kind";
 
 const API = "/api/mods";
 const REGISTRY = "https://github.com/sunrise-org/sunrise-mods";
 const INDEX = "https://sunrise-org.github.io/sunrise-mods/index.json";
 const MAX_FILE = 64 << 20;
-// Each extension and its kinds: the form reads a .zip's folders or asks; a .smod's [native] table only the registry reads.
+// Each extension and the kinds it can be; where it can be several, the form reads the file (SNIFF) or asks (ASK).
 const EXTENSIONS: Record<string, string[]> = {
   smod: ["mod", "native-mod"],
   spack: ["modpack"],
@@ -39,7 +39,11 @@ const KIND_OPTIONS: Record<string, string> = {
   datapack: "Data pack (.zip)",
 };
 const ZIP_KINDS = "a Resource pack, a Data pack or a Shader pack (shaders/ folder)";
-const SMOD_NOTE = "A .smod is a mod, or a native mod when its sunrise-mod.toml has a [native] table: pick which under Kind.";
+const SNIFF: Record<string, (file: Blob) => Promise<string | null>> = { smod: smodKind, zip: zipKind };
+const ASK: Record<string, string> = {
+  smod: "Which kind of .smod is it? Pick Native mod if its sunrise-mod.toml has a [native] table, Mod if not.",
+  zip: `Which kind of .zip is it? Pick ${ZIP_KINDS} under Kind.`,
+};
 
 /** A project the registry lists: a submission with its id adds a version to it. */
 export type KnownProject = { id: string; kind: string; name: string; icon: string };
@@ -63,7 +67,7 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
   const form = useRef<HTMLFormElement>(null);
   const [kind, setKind] = useState("mod");
   const [id, setId] = useState("");
-  const [zipNote, setZipNote] = useState("");
+  const [kindNote, setKindNote] = useState("");
   const [description, setDescription] = useState("");
   const [categories, setCategories] = useState<string[]>([]);
   const [tags, setTags] = useState("");
@@ -134,7 +138,7 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
     const name = picked?.name ?? "";
     const kinds = EXTENSIONS[extension(name)];
     setProblems((p) => ({ ...p, file: undefined, kind: undefined }));
-    setZipNote("");
+    setKindNote("");
     const m = name.match(/^([a-z0-9_]{1,64})-([A-Za-z0-9][A-Za-z0-9._-]*)\.(smod|spack|zip|sshader)$/);
     if (m) {
       const version = control("version");
@@ -143,17 +147,13 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
     }
     if (!picked || !kinds) return;
     if (kinds.length === 1) return pickKind(kinds[0]);
-    if (extension(name) === "smod") {
-      if (!kinds.includes(kind)) pickKind("mod");
-      return setZipNote(SMOD_NOTE);
-    }
-    const sniffed = await zipKind(picked);
+    const sniffed = await SNIFF[extension(name)](picked);
     if (sniffed) {
       pickKind(sniffed);
-      setZipNote(`It reads as a ${KIND_NAMES[sniffed].toLowerCase()}: the kind is set to that. Change it if that's wrong.`);
+      setKindNote(`It reads as a ${KIND_NAMES[sniffed].toLowerCase()}: the kind is set to that. Change it if that's wrong.`);
     } else {
       if (!kinds.includes(kind)) setKind("");
-      setZipNote(`Which kind of .zip is it? Pick ${ZIP_KINDS} under Kind.`);
+      setKindNote(ASK[extension(name)]);
     }
   };
 
@@ -170,8 +170,7 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
     else if (!kinds) found.file = `${picked.name} isn't a .smod, .spack, .sshader or .zip.`;
     else if (picked.size > MAX_FILE) found.file = `${picked.name} is over 64 MB, the registry's limit.`;
     else if (!kinds.includes(kind))
-      found.kind =
-        extension(picked.name) === "smod" ? SMOD_NOTE : kinds.length > 1 ? `A .zip is ${ZIP_KINDS}: pick which.` : `A .${extension(picked.name)} is a ${KIND_NAMES[kinds[0]].toLowerCase()}: pick that kind.`;
+      found.kind = ASK[extension(picked.name)] ?? `A .${extension(picked.name)} is a ${KIND_NAMES[kinds[0]].toLowerCase()}: pick that kind.`;
     found.description = descriptionProblem(description);
     found.categories = categoriesProblem(categories);
     const parsed = parseTags(tags);
@@ -254,7 +253,7 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
         setIcon(null);
         setShots([]);
         setOwnWork(false);
-        setZipNote("");
+        setKindNote("");
         setFilled("");
       } else {
         setResult({ ok: false, message: json.error || `The service answered ${r.status}.` });
@@ -327,15 +326,14 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
               <input
                 name="file"
                 type="file"
-                // iOS greys out files whose extension it has no type for (.smod…): application/octet-stream lets
-                // any file through there, and submit checks the extension.
+                // iOS greys out unknown extensions (.smod…) without octet-stream; submit checks the extension.
                 accept=".smod,.spack,.zip,.sshader,application/zip,application/octet-stream"
                 required
                 onChange={onFile}
                 aria-invalid={Boolean(problems.file)}
                 className="block w-full text-sm text-muted file:mr-3 file:h-9 file:rounded-lg file:border-0 file:bg-lavender file:px-3 file:text-sm file:font-medium file:text-foreground hover:file:bg-sky-surface"
               />
-              {zipNote && <span className="mt-1.5 block text-[13px] text-muted">{zipNote}</span>}
+              {kindNote && <span className="mt-1.5 block text-[13px] text-muted">{kindNote}</span>}
               <Problem id="file-problem" text={problems.file} />
               <Hint>
                 A .smod (a content mod, or a native mod with a <code className={code}>[native]</code> table), a .spack, a .sshader, or a .zip: a resource pack, a data pack (<code className={code}>pack.mcmeta</code> and{" "}
