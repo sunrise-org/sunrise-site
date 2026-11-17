@@ -490,7 +490,7 @@ export const curated: Curated = {
       "area": "entities",
       "title": "Entity rendering registration",
       "status": "Partial",
-      "note": "Mob rendering callbacks are present. Custom non-mob renderers are tracked separately.",
+      "note": "Mob rendering callbacks are present.",
       "refs": [
         {
           "number": 970,
@@ -561,7 +561,7 @@ export const curated: Curated = {
       "area": "datapack-registries",
       "title": "Mod-owned datapack registry declarations and typed reads",
       "status": "Partial",
-      "note": "The design is in main. Registration, candidate storage, world wiring and Host reads are tracked as separate slices. Check their merge states below.",
+      "note": "The design is in main; the linked issue tracks the build.",
       "refs": [
         {
           "number": 951,
@@ -606,7 +606,7 @@ export const curated: Curated = {
       "area": "datapack-registries",
       "title": "Client snapshot negotiation and reload publication",
       "status": "Partial",
-      "note": "The design covers generation-scoped reads, optional or required client sync and publication. Snapshot and join tests are in review. Play-traffic gating, required-registry reconfiguration and wasm client projection remain open.",
+      "note": "The design covers generation-scoped reads, optional or required client sync and publication. Play-traffic gating, required-registry reconfiguration and wasm client projection remain open.",
       "refs": [
         {
           "number": 951,
@@ -860,7 +860,7 @@ export const curated: Curated = {
       "area": "data-maps",
       "title": "Reloadable registry annotations",
       "status": "Partial",
-      "note": "Item and block maps load and reload. Public typed value reads are tracked separately.",
+      "note": "Item and block maps load and reload.",
       "refs": [],
       "sources": [
         "crates/sunrise-mod-vocab/src/hooks/data_map_types.rs",
@@ -1282,7 +1282,7 @@ export const curated: Curated = {
       "area": "sounds",
       "title": "Custom entity sound routing",
       "status": "Partial",
-      "note": "Playback exists. Content-mod living types using their own sounds are a tracked gap.",
+      "note": "Playback exists. Content-mod living types using their own sounds are not covered.",
       "refs": [],
       "sources": [
         "crates/sunrise-mod-vocab/src/hooks/level_sounds.rs",
@@ -1344,7 +1344,7 @@ export const curated: Curated = {
       "area": "tags",
       "title": "Biome tag and biome effect reads",
       "status": "Partial",
-      "note": "Typed Host additions are in review. Vanilla pack tag processing is already available.",
+      "note": "Vanilla pack tag processing is available.",
       "refs": [],
       "sources": [
         "crates/sunrise-mod-vocab/src/host/levels.rs",
@@ -1469,7 +1469,7 @@ export const curated: Curated = {
       "area": "dimensions",
       "title": "Explicit multi-noise points in a mod's dimension",
       "status": "Partial",
-      "note": "Dimension sources are present. Explicit climate-point declarations and selection coverage are tracked in the scope 1 PRs.",
+      "note": "Dimension sources are present. Explicit climate-point declarations and selection coverage are tracked in the linked issue.",
       "refs": [
         {
           "number": 1035,
@@ -1493,7 +1493,7 @@ export const curated: Curated = {
       "area": "dimensions",
       "title": "Weighted region injection in existing vanilla dimensions",
       "status": "Not applicable",
-      "note": "The Sunrise issue identifies this as a TerraBlender comparison outside NeoForge core. Sunrise’s own scope 2 design is still in review.",
+      "note": "The linked issue identifies this as a TerraBlender comparison outside NeoForge core.",
       "refs": [
         {
           "number": 1035,
@@ -1541,7 +1541,7 @@ export const curated: Curated = {
       "area": "biome-modifiers",
       "title": "Code registration, carvers and late modification",
       "status": "Partial",
-      "note": "The JSON route is merged. The native declaration and added operations are on stacked PRs. The changelog mentions a registry-access argument and removal of the no-op modifier; exact setter signatures are unverified.",
+      "note": "The JSON route is merged. The changelog mentions a registry-access argument and removal of the no-op modifier; exact setter signatures are unverified.",
       "refs": [
         {
           "number": 1047,
@@ -1582,7 +1582,7 @@ export const curated: Curated = {
       "area": "biome-modifiers",
       "title": "Per-biome visuals, audio and replacement sync",
       "status": "Partial",
-      "note": "Pack effects and base biome sync already exist. Code declarations, effect edits and replacement acceptance are in review. The renderer has a pack-biome path. Particles read the active table, with fixture coverage for local loading, pack replacement and registry sync.",
+      "note": "Pack effects and base biome sync already exist. The renderer has a pack-biome path. Particles read the active table, with fixture coverage for local loading, pack replacement and registry sync.",
       "refs": [
         {
           "number": 1048,
@@ -1660,7 +1660,7 @@ export const curated: Curated = {
       "area": "fluids",
       "title": "Cauldron content for mod fluids",
       "status": "Partial",
-      "note": "Fluid declaration and ticks exist. Mod-defined cauldron behavior has separate tracked work.",
+      "note": "Fluid declaration and ticks exist. Mod-defined cauldron behavior is not covered.",
       "refs": [],
       "sources": [
         "crates/sunrise-mod-vocab/src/parts/fluids.rs",
