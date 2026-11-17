@@ -152,7 +152,7 @@ export async function DownloadPage() {
           <div className="glass-panel max-w-2xl rounded-2xl border border-line p-7">
             <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">Coming soon</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-muted">
-              Sunrise&apos;s first launcher hasn&apos;t been released yet. When it is, its downloads for Windows and Linux appear here.
+              Sunrise&apos;s first launcher hasn&apos;t been released yet. When it is, its downloads for Windows, macOS and Linux appear here.
             </p>
           </div>
         ) : launcher ? (

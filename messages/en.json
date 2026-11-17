@@ -2,7 +2,7 @@
   "languageName": "English",
   "meta": {
     "title": "Sunrise: Minecraft Rust Edition, Java 26.3 rewritten in Rust",
-    "description": "Minecraft: Java Edition 26.3 rewritten in Rust, free and source available. Follow its progress against vanilla and build mods with the SDK. The launcher is coming."
+    "description": "Minecraft: Java Edition 26.3 rewritten in Rust, free and source available. Get the launcher, follow its progress against vanilla and build mods with the SDK."
   },
   "common": {
     "newTab": "(opens in a new tab)",
@@ -276,8 +276,8 @@
   },
   "releases": {
     "meta": {
-      "title": "Sunrise releases: the mod SDK now, the game and launcher soon",
-      "description": "Every Sunrise release as it ships, with its notes and downloads, straight from GitHub. The mod SDK is out; game and launcher releases are coming."
+      "title": "Sunrise releases: the launcher, the nightly builds and the mod SDK",
+      "description": "Every Sunrise release as it ships, with its notes and downloads, straight from GitHub: the launcher, the game's nightly builds and the mod SDK."
     },
     "eyebrow": "Releases",
     "title": "Every release,",
