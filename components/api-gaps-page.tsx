@@ -65,7 +65,8 @@ function RefChip({ base, live }: { base: RefBaseline; live: RefState | undefined
 function CapabilityRow({ capability, sync, missing, refs }: { capability: Capability; sync: Sync; missing: ReadonlySet<string>; refs: ReadonlyMap<number, RefState> }) {
   const drift = driftOf(capability, missing, refs);
   const reasons = [...drift.missing.map((p) => `${sourceLabel(p)} is no longer on main`), ...drift.changed.map((r) => `#${r.number} is now ${r.state}`)];
-  const commit = sync.commit || curated.reviewed.commit;
+  // Without main's commit the links follow main: the reviewed commit predates the crates' rename.
+  const commit = sync.commit || "main";
   return (
     <article data-row data-status={capability.status} className="ag-row">
       <div>
