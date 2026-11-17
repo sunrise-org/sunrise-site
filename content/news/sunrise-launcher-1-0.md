@@ -47,6 +47,7 @@ You need a Microsoft account that owns Minecraft: Java Edition.
 
 ## Good to know
 
+- **Pre-release.** The launcher is an early release: 1.0.0 and 1.0.1 are marked pre-release on GitHub.
 - **Signing in.** Until Mojang approves Sunrise's own Microsoft app, sign-in goes through the Starling launcher's
   approved app, with its owner's permission, so Microsoft's sign-in page names Starling. Your account is stored by the
   Sunrise Launcher under its own name.
