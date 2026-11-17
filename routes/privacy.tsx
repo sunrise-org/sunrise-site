@@ -5,7 +5,7 @@ import { pageMetadata } from "@/components/site";
 export const metadata = pageMetadata({
   title: "Privacy · Sunrise",
   description:
-    "What this website keeps about you: no cookies for visitors, no analytics, nothing about your address on disk, a count of release views and the performance captures you upload.",
+    "What this site keeps about you: no cookies for visitors, no ads or cross-site tracking, anonymous visit counts, release view counts and the captures you upload.",
   path: "/privacy",
 });
 
@@ -39,7 +39,11 @@ export default function PrivacyPage() {
         <Part title="In short">
           <ul className="list-disc space-y-2 pl-5 marker:text-white/30">
             <li>
-              No cookies for visitors, no analytics, no trackers and no ads.
+              No cookies for visitors, no ads and no tracking across sites.
+            </li>
+            <li>
+              Cloudflare Web Analytics counts visits anonymously and without
+              cookies.
             </li>
             <li>
               Opening a release adds one to its count. Nothing about you is
@@ -73,6 +77,28 @@ export default function PrivacyPage() {
             Your browser remembers which releases it has counted, and the
             server remembers in memory, for a day, a keyed hash of your
             address, so opening one again doesn&apos;t count twice.
+          </p>
+        </Part>
+
+        <Part title="Visit counts">
+          <p>
+            Cloudflare, which serves this site, adds its Web Analytics script to
+            every page. It records which page was viewed, the site that linked
+            to it, your country, your browser, operating system and kind of
+            device, and how fast the page loaded. It sets no cookies, stores
+            nothing in your browser, doesn&apos;t fingerprint you and builds no
+            profile of you; the site sees only totals. Cloudflare handles this
+            under its{" "}
+            <a
+              href="https://www.cloudflare.com/privacypolicy/"
+              target="_blank"
+              rel="noreferrer"
+              className={LINK}
+            >
+              privacy policy
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            .
           </p>
         </Part>
 

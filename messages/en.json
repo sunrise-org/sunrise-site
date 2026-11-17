@@ -39,7 +39,7 @@
     "licencesTitle": "Licences",
     "licences": "Sunrise's code is under <polyform>PolyForm Shield 1.0.0</polyform>; code that came from Horizon keeps its <mit>MIT notices</mit>. The fonts are Inter, Geist and Geist Mono, with Bricolage Grotesque on share cards, under the <ofl>SIL Open Font License</ofl>. Every asset on this site is listed in LEGAL.md.",
     "privacyTitle": "Privacy",
-    "privacy": "This site sets no cookies for visitors and has no analytics or trackers. Opening a release stores a keyed hash of your IP address, and sharing a performance capture stores the file you upload; downloads come from GitHub, under <github>GitHub's privacy statement</github>. The launcher sends nothing unless you allow it: <telemetry>what it can send, and how to delete it</telemetry>.",
+    "privacy": "This site sets no cookies for visitors, shows no ads and doesn't track you across sites; Cloudflare Web Analytics counts visits anonymously, without cookies. Opening a release stores a keyed hash of your IP address, and sharing a performance capture stores the file you upload; downloads come from GitHub, under <github>GitHub's privacy statement</github>. The launcher sends nothing unless you allow it: <telemetry>what it can send, and how to delete it</telemetry>.",
     "legal": {
       "privacy": "Privacy policy"
     },
@@ -484,7 +484,7 @@
       },
       {
         "q": "What data does this site keep?",
-        "a": "Almost nothing: no cookies for visitors, no analytics, no trackers and no ads. The details are on the <privacy>privacy page</privacy>."
+        "a": "Almost nothing: no cookies for visitors, no ads and no tracking across sites, only anonymous, cookieless visit counts through Cloudflare Web Analytics. The details are on the <privacy>privacy page</privacy>."
       }
     ]
   }

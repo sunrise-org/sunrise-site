@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const CDN = "https://cdn.playsunrise.net";
+// Cloudflare Web Analytics' edge-injected beacon loads from here (a versioned path) and reports to this site's own /cdn-cgi/rum.
+export const CF_BEACON = "https://static.cloudflareinsights.com/beacon.min.js/";
 
 // Every inline script a browser would run, hashed; data blocks (JSON-LD) aren't run, so they need none.
 export function inlineScriptHashes(html) {
@@ -28,7 +30,7 @@ export function htmlFiles(dir) {
 export function contentSecurityPolicy(hashes, { perf = false } = {}) {
   return [
     "default-src 'self'",
-    ["script-src 'self'", ...(perf ? ["'wasm-unsafe-eval'"] : []), ...hashes].join(" "),
+    ["script-src 'self'", CF_BEACON, ...(perf ? ["'wasm-unsafe-eval'"] : []), ...hashes].join(" "),
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${CDN}`,
     "font-src 'self'",

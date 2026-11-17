@@ -104,8 +104,10 @@ reduced-motion and tab-visibility controls; the tiny cat layer is softened separ
 `scripts/caddyfile.mjs` writes the Caddyfile from `dist/` at build time:
 
 - **CSP:** hash-based. Pages carry no inline script (the build checks every HTML file and hashes any it finds), so
-  `script-src` is `'self'`; `style-src` keeps `'unsafe-inline'` for React's style attributes. Images may come from
-  `cdn.playsunrise.net`, the only other host a page loads; avatars come through `/api/image`. The perf pages add
+  `script-src` is `'self'` plus `https://static.cloudflareinsights.com/beacon.min.js/`, the versioned path Cloudflare
+  Web Analytics' edge-injected beacon loads from (a plain `src` tag with SRI, so it needs no hash); it reports to this
+  site's own `/cdn-cgi/rum`, so `connect-src` stays `'self'`. `style-src` keeps `'unsafe-inline'` for React's style
+  attributes. Images may come from `cdn.playsunrise.net`; avatars come through `/api/image`. The perf pages add
   `'wasm-unsafe-eval'` and `connect-src` to 127.0.0.1 and localhost (`horizon-perf open`). Astro 7's own CSP option
   (stable since 6.0) writes a `<meta>` tag, which can't set `frame-ancestors`, and hashes inline scripts the site no
   longer has, so it isn't used.
@@ -123,8 +125,10 @@ reduced-motion and tab-visibility controls; the tiny cat layer is softened separ
   under the headline, in the phone menu, the footer and the 404 page.
 - No Minecraft logo or wordmark; "Minecraft" appears only descriptively. No game files are offered or linked.
 - Parity is worded as what the harnesses compare, never as a percentage.
-- No cookies, analytics, trackers, third-party fonts or scripts: the fonts are bundled (`@fontsource-variable`), Astro's
-  telemetry is off in every script, and pages load nothing from another host but the CDN's images.
+- No cookies, ads, tracking across sites, third-party fonts or scripts of our own: the fonts are bundled
+  (`@fontsource-variable`), Astro's telemetry is off in every script, and pages load nothing from another host but the
+  CDN's images and Cloudflare Web Analytics' beacon, which Cloudflare injects at the edge (cookieless, anonymous visit
+  counts; the privacy page says what it collects).
 - Motion stops under `prefers-reduced-motion`; nothing hijacks the scroll.
 - The site has one (dark) colour scheme; `scripts/axe.mjs` runs with the browser set to dark and to light.
 
