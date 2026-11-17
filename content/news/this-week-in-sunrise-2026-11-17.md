@@ -1,13 +1,12 @@
 ---
 title: This week in Sunrise: a launcher, the first Nightly and its SDK
 date: 2026-11-17
-summary: You can install and play Sunrise with its own launcher now, the first Nightly shipped with a matching mod SDK, and more than 260 pull requests were merged in its first day.
+summary: You can install and play Sunrise with its own launcher now, and the first Nightly shipped with a matching mod SDK after a busy first day.
 ---
 
 
 Sunrise's first week has been a short one, and a busy one. You can now install and play Sunrise with its own
-launcher. The first Nightly built from Sunrise shipped together with a mod SDK built from the same commit. And more
-than 260 pull requests were merged in its first day.
+launcher, and the first Nightly built from Sunrise shipped together with a mod SDK built from the same commit.
 
 ![The Sunrise Launcher's Versions page](/media/news/launcher-versions.webp)
 
