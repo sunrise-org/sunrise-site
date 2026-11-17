@@ -56,7 +56,7 @@ Linux x86-64, macOS on Apple Silicon or Intel, and Windows x64 or ARM64. See [su
 
 ## Are shader packs supported?
 
-Yes. Sunrise's own `.hshader` packs and Iris/OptiFine packs both load from the `shaderpacks` folder; pick one in Options > Sunrise Settings > Shader Packs. See [Settings](/docs/settings#shader-packs).
+Yes. Sunrise's own `.sshader` packs and Iris/OptiFine packs both load from the `shaderpacks` folder; pick one in Options > Sunrise Settings > Shader Packs. See [Settings](/docs/settings#shader-packs).
 
 ## Does Sunrise collect data?
 

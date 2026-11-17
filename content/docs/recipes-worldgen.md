@@ -2,10 +2,10 @@
 
 Copy-paste world generation: an ore, taking a vanilla feature out, changing a biome's weather and colours, a biome of your own, a dimension, and a house in vanilla's villages. Replace `my_mod` with your mod id.
 
-World generation uses **vanilla 26.3's worldgen files** and **NeoForge's biome modifier files**, inside your mod's folder and its one `.hmod`, with one `horizon-mod.toml`. A dimension of your own takes a few lines of Rust in the same mod.
+World generation uses **vanilla 26.3's worldgen files** and **NeoForge's biome modifier files**, inside your mod's folder and its one `.smod`, with one `sunrise-mod.toml`. A dimension of your own takes a few lines of Rust in the same mod.
 
 > [!NOTE] Source check
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The dimension registration Rust snippet was compile-checked against `horizon-mod-api`; the JSON examples were checked against the source, not run in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The dimension registration Rust snippet was compile-checked against `sunrise-mod-api`; the JSON examples were checked against the source, not run in game.
 
 ## How worldgen files work
 
@@ -73,7 +73,7 @@ First make the ore block itself: [A plain block](/docs/recipes-blocks#a-plain-bl
 - A second target with `"tag": "minecraft:deepslate_ore_replaceables"` and a deepslate ore block puts a deepslate form below.
 - `biomes` is an id, a `#tag` or a list of ids. `features` is an id or a list.
 
-**Try it:** `cargo horizon-mod build`, copy `target/horizon-mod/my_mod.hmod` into your game folder's `horizon-mods/`, start Sunrise, and create a new world. `/place feature my_mod:ore_ruby` places one blob where you stand.
+**Try it:** `cargo sunrise-mod build`, copy `target/sunrise-mod/my_mod.smod` into your game folder's `sunrise-mods/`, start Sunrise, and create a new world. `/place feature my_mod:ore_ruby` places one blob where you stand.
 
 **Common mistakes:**
 
@@ -111,7 +111,7 @@ First make the ore block itself: [A plain block](/docs/recipes-blocks#a-plain-bl
 
 ```json
 {
-  "type": "horizon:modify_biome",
+  "type": "sunrise:modify_biome",
   "biomes": "#minecraft:is_forest",
   "temperature": 0.3,
   "has_precipitation": true,
@@ -126,7 +126,7 @@ First make the ore block itself: [A plain block](/docs/recipes-blocks#a-plain-bl
 - In Rust, `Registrar::declare_biome_modifier(path, modifier)` declares a `BiomeModifier` with the same operations. Declared modifiers apply when a world loads, just like files.
 
 > [!NOTE] Sunrise's own type
-> `horizon:modify_biome` is not a NeoForge type. NeoForge's own modifiers only add and remove. A modifier with a bad value is skipped with a warning naming your mod and file.
+> `sunrise:modify_biome` is not a NeoForge type. NeoForge's own modifiers only add and remove. A modifier with a bad value is skipped with a warning naming your mod and file.
 
 Details, with the `attributes` keys: [Making a content mod](/docs/modding/how-to/content-mods#namespaces-and-limits) (scroll to the biome modifiers).
 
@@ -149,12 +149,12 @@ Use this as the modifier's `biomes`:
   "type": "neoforge:and",
   "values": [
     "#minecraft:is_overworld",
-    { "type": "horizon:climate", "temperature": { "min": 0.8 }, "downfall": { "max": 0.5 } }
+    { "type": "sunrise:climate", "temperature": { "min": 0.8 }, "downfall": { "max": 0.5 } }
   ]
 }
 ```
 
-- `horizon:climate` reads a biome's base `temperature` and `downfall`. Each range takes `min`, `max` or both.
+- `sunrise:climate` reads a biome's base `temperature` and `downfall`. Each range takes `min`, `max` or both.
 - `neoforge:any`, `neoforge:or`, `neoforge:and` and `neoforge:not` combine sets.
 - Climate sets work in `biomes` only, not in `features`.
 
@@ -189,7 +189,7 @@ use mod_api::*;
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     // Once, at startup.
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
@@ -226,7 +226,7 @@ Details, and how to read a level's shape from code: [Dimension shape](/docs/modd
 
 ```json
 {
-  "horizon:add_to": "minecraft:village/plains/houses",
+  "sunrise:add_to": "minecraft:village/plains/houses",
   "elements": [
     {
       "weight": 5,
@@ -241,7 +241,7 @@ Details, and how to read a level's shape from code: [Dimension shape](/docs/modd
 }
 ```
 
-- `horizon:add_to` appends your elements to a pool you don't own. This file is not a pool itself.
+- `sunrise:add_to` appends your elements to a pool you don't own. This file is not a pool itself.
 - `location` names your structure file: `data/my_mod/structure/village/plains/ruby_house.nbt`, saved with a structure block.
 - Structure sets and processor lists take additions the same way, with `"structures"` or `"processors"`.
 - NeoForge structure spawn modifiers also work: `data/my_mod/neoforge/structure_modifier/` reads `neoforge:add_spawns`, `neoforge:remove_spawns` and `neoforge:clear_spawns` for the named `structures`.

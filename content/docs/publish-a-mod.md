@@ -1,23 +1,23 @@
 # Publish a mod
 
-Take your `.hmod` from your computer to the mod registry, where players find it at [playsunrise.net/mods](/mods) and on the launcher's Mods page. A person reviews every project before it is published.
+Take your `.smod` from your computer to the mod registry, where players find it at [playsunrise.net/mods](/mods) and on the launcher's Mods page. A person reviews every project before it is published.
 
 ## Step 1: Get the file ready
 
-1. **Set a new version.** Change `version` in [`horizon-mod.toml`](/docs/mod-manifest). Each published version needs a new one, and a published file never changes.
+1. **Set a new version.** Change `version` in [`sunrise-mod.toml`](/docs/mod-manifest). Each published version needs a new one, and a published file never changes.
 2. **Build it:**
 
    ```sh
-   cargo horizon-mod build
+   cargo sunrise-mod build
    ```
 
-   This writes `target/horizon-mod/<id>.hmod`, whatever the mod holds. Add `--wasm` for a sandboxed build.
+   This writes `target/sunrise-mod/<id>.smod`, whatever the mod holds. Add `--wasm` for a sandboxed build.
 
-3. **Rename it** to `<id>-<version>.hmod`, such as `ruby-1.0.0.hmod`. The form reads the id and version from the name.
+3. **Rename it** to `<id>-<version>.smod`, such as `ruby-1.0.0.smod`. The form reads the id and version from the name.
 4. **Check it:**
 
    ```sh
-   cargo horizon-mod check ruby-1.0.0.hmod
+   cargo sunrise-mod check ruby-1.0.0.smod
    ```
 
    It must pass. See [Test a mod](/docs/test-a-mod#check-1-the-file).
@@ -25,14 +25,14 @@ Take your `.hmod` from your computer to the mod registry, where players find it 
 5. **Publish the source.** Put it in a public repository, under a licence players may use: MIT, Apache-2.0, GPL and so on, as an [SPDX](https://spdx.org/licenses/) name. Reviewers read it, and the file must be built from it.
 
 > [!TIP] Shader packs
-> A shader pack in Sunrise's own format is packed with `horizon-shader pack <folder>`, which writes `<id>-<version>.hshader` ([the format](/docs/api/shaders)). The rest of this page is the same.
+> A shader pack in Sunrise's own format is packed with `sunrise-shader pack <folder>`, which writes `<id>-<version>.sshader` ([the format](/docs/api/shaders)). The rest of this page is the same.
 
 ## What the registry accepts today
 
 - **A mod with data only:** yes, through the form below.
-- **A mod with Rust code:** not through the form yet. Its code-mod kind is still the old `.hnmod` bundle, which Sunrise doesn't load ([older mod systems](/docs/what-changed)).
+- **A mod with Rust code:** not through the form yet. Its code-mod kind is still the old `.smod` bundle, which Sunrise doesn't load ([older mod systems](/docs/what-changed)).
 
-Until the form takes a `.hmod` with code, publish a code mod as a release of your own GitHub repository, and say in its README which game build it pins. Players install a native mod from there with **Add from GitHub** ([Install from GitHub](/docs/modding/how-to/native-mods/install-from-github)).
+Until the form takes a `.smod` with code, publish a code mod as a release of your own GitHub repository, and say in its README which game build it pins. Players install a native mod from there with **Add from GitHub** ([Install from GitHub](/docs/modding/how-to/native-mods/install-from-github)).
 
 ## Step 2: Sign it (optional, recommended)
 
@@ -52,8 +52,8 @@ Sunrise uses [minisign](https://jedisct1.github.io/minisign/).
 3. **Sign each file you publish, and check it:**
 
    ```sh
-   minisign -S -s horizon-mods.key -m ruby-1.0.0.hmod
-   cargo horizon-mod check ruby-1.0.0.hmod --key "RW…your public key…" --signature ruby-1.0.0.hmod.minisig
+   minisign -S -s horizon-mods.key -m ruby-1.0.0.smod
+   cargo sunrise-mod check ruby-1.0.0.smod --key "RW…your public key…" --signature ruby-1.0.0.smod.minisig
    ```
 
    The report then says "signature verified".
@@ -69,7 +69,7 @@ Open [playsunrise.net/mods/submit](/mods/submit) and sign in with GitHub. The pa
 - **Its page:** the name, a one-line summary, a description in Markdown, the authors, the licence, the source address, 1 to 3 categories and, for a new project, a square PNG icon of 64 to 1024 pixels and at most 256 KiB.
 - **Signature:** your public key, for a new project, and the file's `.minisig`.
 
-Press **Submit for review**. It checks the file again and opens a pull request in [sunrise-org/sunrise-mods](https://github.com/sunrise-org/sunrise-mods) that adds `mods/<id>.toml`, with you as the project's owner. The repository's checks run `cargo horizon-mod check` again and post the report.
+Press **Submit for review**. It checks the file again and opens a pull request in [sunrise-org/sunrise-mods](https://github.com/sunrise-org/sunrise-mods) that adds `mods/<id>.toml`, with you as the project's owner. The repository's checks run `cargo sunrise-mod check` again and post the report.
 
 ## Step 4: Review
 

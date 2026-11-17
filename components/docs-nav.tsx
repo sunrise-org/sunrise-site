@@ -16,7 +16,7 @@ type DocsNavProps = { groups: DocsNavGroup[]; index: DocIndexEntry[] };
 const PARTS: Record<string, string> = {
   Overview: "What Sunrise is, what it can do and who makes it.",
   Play: "Install, play, add mods and host a server.",
-  Modding: "Make a mod: one folder, one .hmod file.",
+  Modding: "Make a mod: one folder, one .smod file.",
   API: "Formats, commands and the server and launcher APIs.",
 };
 

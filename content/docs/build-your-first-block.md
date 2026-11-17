@@ -4,7 +4,7 @@ Make Glowing Amethyst: a block that gives light, can be crafted, and drops itsel
 
 ## Before you start
 
-- You have done the [quickstart](/docs/make-a-mod): Rust and `cargo horizon-mod` are installed.
+- You have done the [quickstart](/docs/make-a-mod): Rust and `cargo sunrise-mod` are installed.
 - You have a text editor. Any one works; [VS Code](https://code.visualstudio.com) is a good free choice.
 - You know what an id like `sunrise_example:glowing_amethyst` is. If not, read [How a mod works](/docs/how-mods-work) first: it is short.
 
@@ -13,7 +13,7 @@ Make Glowing Amethyst: a block that gives light, can be crafted, and drops itsel
 In your terminal, in the folder where you keep projects:
 
 ```sh
-cargo horizon-mod new sunrise_example --name "Sunrise Example"
+cargo sunrise-mod new sunrise_example --name "Sunrise Example"
 cd sunrise_example
 ```
 
@@ -21,7 +21,7 @@ Then open the `sunrise_example` folder in your editor. The tool wrote these file
 
 ```text
 sunrise_example/
-├── horizon-mod.toml
+├── sunrise-mod.toml
 ├── assets/sunrise_example/
 │   ├── blockstates/glowing_amethyst.json
 │   ├── items/glowing_amethyst.json
@@ -30,7 +30,7 @@ sunrise_example/
 └── data/
     ├── minecraft/tags/block/mineable/pickaxe.json
     └── sunrise_example/
-        ├── horizon/block/glowing_amethyst.json
+        ├── sunrise/block/glowing_amethyst.json
         ├── loot_table/blocks/glowing_amethyst.json
         └── recipe/glowing_amethyst.json
 ```
@@ -39,7 +39,7 @@ Nine files, plus a `.gitignore` for Git. The next steps go through them one at a
 
 ## Step 2: The manifest
 
-**File:** `horizon-mod.toml`
+**File:** `sunrise-mod.toml`
 
 ```toml
 id = "sunrise_example"
@@ -63,7 +63,7 @@ capabilities = ["registries"]
 
 ## Step 3: The block
 
-**File:** `data/sunrise_example/horizon/block/glowing_amethyst.json`
+**File:** `data/sunrise_example/sunrise/block/glowing_amethyst.json`
 
 ```json
 {
@@ -184,11 +184,11 @@ This adds your block to vanilla's "mineable with a pickaxe" tag, so a pickaxe mi
 In the terminal, inside `sunrise_example`:
 
 ```sh
-cargo horizon-mod build
-cargo horizon-mod check target/horizon-mod/sunrise_example.hmod
+cargo sunrise-mod build
+cargo sunrise-mod check target/sunrise-mod/sunrise_example.smod
 ```
 
-- `build` validates the content with the same checks the game uses, then writes `target/horizon-mod/sunrise_example.hmod`.
+- `build` validates the content with the same checks the game uses, then writes `target/sunrise-mod/sunrise_example.smod`.
 - `check` reads that file as the mod registry would. It answers like this:
 
 ```text
@@ -207,10 +207,10 @@ Pick one of two ways.
 **With the Sunrise launcher:**
 
 1. Open the launcher's **Settings**.
-2. In **Game arguments**, put `--dev-mod` and the full path of your `.hmod`, in quotes. For example, on Windows:
+2. In **Game arguments**, put `--dev-mod` and the full path of your `.smod`, in quotes. For example, on Windows:
 
    ```text
-   --dev-mod "C:\Users\you\Documents\sunrise_example\target\horizon-mod\sunrise_example.hmod"
+   --dev-mod "C:\Users\you\Documents\sunrise_example\target\sunrise-mod\sunrise_example.smod"
    ```
 
 3. Press **Play**. The mod is on while that argument is there. Remove it when you are done.
@@ -218,7 +218,7 @@ Pick one of two ways.
 **With a game you built yourself:**
 
 ```sh
-cargo horizon-mod run --game /path/to/horizon-client
+cargo sunrise-mod run --game /path/to/sunrise-client
 ```
 
 This packs the mod again and starts that game with it turned on.
@@ -254,7 +254,7 @@ In the block file, set `"light": 15`, vanilla's brightest.
 
 A ruby gem, copying vanilla's diamond. Three new JSON files, a texture and one extra name:
 
-**File:** `data/sunrise_example/horizon/item/ruby.json`
+**File:** `data/sunrise_example/sunrise/item/ruby.json`
 
 ```json
 { "template": "minecraft:diamond", "rarity": "uncommon" }

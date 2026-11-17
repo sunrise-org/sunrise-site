@@ -18,7 +18,7 @@ const TRACKS = [
     title: "Make a mod",
     lead: "From an empty folder to a mod other people can install.",
     steps: [
-      { href: "/docs/make-a-mod", title: "Make a mod: quickstart", note: "Install the mod tool and pack your first .hmod." },
+      { href: "/docs/make-a-mod", title: "Make a mod: quickstart", note: "Install the mod tool and pack your first .smod." },
       { href: "/docs/how-mods-work", title: "How a mod works", note: "One file, ids, registries and when each part runs." },
       { href: "/docs/build-your-first-block", title: "Build your first block", note: "A glowing block, crafted and mined, with no code." },
       { href: "/docs/mod-code", title: "Add code to your mod", note: "A Rust hook that greets each player who joins." },

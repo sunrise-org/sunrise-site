@@ -6,7 +6,7 @@ Sunrise is built to be built on. Mods, shaders, agents, server panels, launchers
 
 | Surface | For | Today | Stability |
 | --- | --- | --- | --- |
-| **Mods** | mod authors | One `.hmod` per mod: data-driven blocks, items, recipes and structures, plus optional Rust code on the game's hooks (tick, HUD, keys, commands, blocks, mobs, damage, loot, menus, rendering and more) through the typed `Hooks` trait, compiled by the launcher against the prebuilt game or built to `mod.wasm` for the game's sandbox | experimental |
+| **Mods** | mod authors | One `.smod` per mod: data-driven blocks, items, recipes and structures, plus optional Rust code on the game's hooks (tick, HUD, keys, commands, blocks, mobs, damage, loot, menus, rendering and more) through the typed `Hooks` trait, compiled by the launcher against the prebuilt game or built to `mod.wasm` for the game's sandbox | experimental |
 | **Shaders** | shader authors | a new shader API in WGSL is being designed: stages with typed inputs, options, reload on save, a debug overlay | planned |
 | **Agent control** | AI agents, scripts, tests | `horizon-ctl` and its MCP server: 96 commands to watch and play the game | preview |
 | **Servers** | hosts, panels, bots | `horizon-server`'s commands, `server.toml` and a local HTTP control API | stable |

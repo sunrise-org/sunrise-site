@@ -7,7 +7,7 @@ import { avatarUrl, memberOf, profileUrl } from "@/components/team";
 // Who builds the mod API. Names come from the shared roster (components/team.ts), so a rename happens in one place.
 const MEMBERS = [
   { login: "arismoko", role: "Leads the typed mod API and the modding book, in arismoko/horizon." },
-  { login: "Xmilon", role: "The single-file .hmod, the mod tooling and the modding guides on this site." },
+  { login: "Xmilon", role: "The single-file .smod, the mod tooling and the modding guides on this site." },
   { login: "levzzz5154", role: "Modding maintainer: hooks, packs, mod loading and menus." },
 ] as const;
 
@@ -19,7 +19,7 @@ export function ModdingTeamPage() {
         The <span className="text-accent">modding team</span>
       </h1>
       <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted">
-        The people behind the typed mod API, the <code className="font-mono text-[0.9em] text-[#fff0e2]">.hmod</code> file and the{" "}
+        The people behind the typed mod API, the <code className="font-mono text-[0.9em] text-[#fff0e2]">.smod</code> file and the{" "}
         <Link href="/docs/make-a-mod" className="sun-link text-accent-ink">
           modding guides
         </Link>

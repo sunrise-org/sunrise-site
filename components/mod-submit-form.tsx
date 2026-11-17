@@ -22,24 +22,24 @@ const API = "/api/mods";
 const REGISTRY = "https://github.com/sunrise-org/sunrise-mods";
 const INDEX = "https://sunrise-org.github.io/sunrise-mods/index.json";
 const MAX_FILE = 64 << 20;
-// Each extension and the kinds it can be. A .zip is one of three: the form reads its folders, or asks.
+// Each extension and its kinds: the form reads a .zip's folders or asks; a .smod's [native] table only the registry reads.
 const EXTENSIONS: Record<string, string[]> = {
-  hmod: ["mod"],
-  hnmod: ["native-mod"],
-  hpack: ["modpack"],
-  hshader: ["shader"],
+  smod: ["mod", "native-mod"],
+  spack: ["modpack"],
+  sshader: ["shader"],
   zip: ["resourcepack", "datapack", "shaderpack"],
 };
 const KIND_OPTIONS: Record<string, string> = {
-  mod: "Mod (.hmod)",
-  "native-mod": "Native mod (.hnmod)",
-  modpack: "Modpack (.hpack)",
+  mod: "Mod (.smod)",
+  "native-mod": "Native mod (.smod with [native])",
+  modpack: "Modpack (.spack)",
   resourcepack: "Resource pack (.zip)",
-  shader: "Shader pack (.hshader, Sunrise's own format)",
+  shader: "Shader pack (.sshader, Sunrise's own format)",
   shaderpack: "Shader pack (.zip with a shaders/ folder)",
   datapack: "Data pack (.zip)",
 };
 const ZIP_KINDS = "a Resource pack, a Data pack or a Shader pack (shaders/ folder)";
+const SMOD_NOTE = "A .smod is a mod, or a native mod when its sunrise-mod.toml has a [native] table: pick which under Kind.";
 
 /** A project the registry lists: a submission with its id adds a version to it. */
 export type KnownProject = { id: string; kind: string; name: string; icon: string };
@@ -135,7 +135,7 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
     const kinds = EXTENSIONS[extension(name)];
     setProblems((p) => ({ ...p, file: undefined, kind: undefined }));
     setZipNote("");
-    const m = name.match(/^([a-z0-9_]{1,64})-([A-Za-z0-9][A-Za-z0-9._-]*)\.(hmod|hnmod|hpack|zip|hshader)$/);
+    const m = name.match(/^([a-z0-9_]{1,64})-([A-Za-z0-9][A-Za-z0-9._-]*)\.(smod|spack|zip|sshader)$/);
     if (m) {
       const version = control("version");
       if (!id) setId(m[1]);
@@ -143,6 +143,10 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
     }
     if (!picked || !kinds) return;
     if (kinds.length === 1) return pickKind(kinds[0]);
+    if (extension(name) === "smod") {
+      if (!kinds.includes(kind)) pickKind("mod");
+      return setZipNote(SMOD_NOTE);
+    }
     const sniffed = await zipKind(picked);
     if (sniffed) {
       pickKind(sniffed);
@@ -163,10 +167,11 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
     const found: Problems = {};
     const kinds = picked ? EXTENSIONS[extension(picked.name)] : undefined;
     if (!picked) found.file = "Pick the file to submit.";
-    else if (!kinds) found.file = `${picked.name} isn't a .hmod, .hnmod, .hpack, .hshader or .zip.`;
+    else if (!kinds) found.file = `${picked.name} isn't a .smod, .spack, .sshader or .zip.`;
     else if (picked.size > MAX_FILE) found.file = `${picked.name} is over 64 MB, the registry's limit.`;
     else if (!kinds.includes(kind))
-      found.kind = kinds.length > 1 ? `A .zip is ${ZIP_KINDS}: pick which.` : `A .${extension(picked.name)} is a ${KIND_NAMES[kinds[0]].toLowerCase()}: pick that kind.`;
+      found.kind =
+        extension(picked.name) === "smod" ? SMOD_NOTE : kinds.length > 1 ? `A .zip is ${ZIP_KINDS}: pick which.` : `A .${extension(picked.name)} is a ${KIND_NAMES[kinds[0]].toLowerCase()}: pick that kind.`;
     found.description = descriptionProblem(description);
     found.categories = categoriesProblem(categories);
     const parsed = parseTags(tags);
@@ -322,9 +327,9 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
               <input
                 name="file"
                 type="file"
-                // iOS greys out files whose extension it has no type for (.hmod…): application/octet-stream lets
+                // iOS greys out files whose extension it has no type for (.smod…): application/octet-stream lets
                 // any file through there, and submit checks the extension.
-                accept=".hmod,.hnmod,.hpack,.zip,.hshader,application/zip,application/octet-stream"
+                accept=".smod,.spack,.zip,.sshader,application/zip,application/octet-stream"
                 required
                 onChange={onFile}
                 aria-invalid={Boolean(problems.file)}
@@ -333,9 +338,9 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
               {zipNote && <span className="mt-1.5 block text-[13px] text-muted">{zipNote}</span>}
               <Problem id="file-problem" text={problems.file} />
               <Hint>
-                A .hmod, a native mod&apos;s .hnmod, a .hpack, a .hshader, or a .zip: a resource pack, a data pack (<code className={code}>pack.mcmeta</code> and{" "}
+                A .smod (a content mod, or a native mod with a <code className={code}>[native]</code> table), a .spack, a .sshader, or a .zip: a resource pack, a data pack (<code className={code}>pack.mcmeta</code> and{" "}
                 <code className={code}>data/</code>) or a shader pack with a <code className={code}>shaders/</code> folder. At most 64 MB. Run{" "}
-                <code className={code}>cargo horizon-mod check</code> on a mod first. A .hshader is what <code className={code}>horizon-shader pack</code> makes (
+                <code className={code}>cargo sunrise-mod check</code> on a mod first. A .sshader is what <code className={code}>sunrise-shader pack</code> makes (
                 <Link href="/docs/api/shaders" className={LINK}>
                   Sunrise&apos;s own format
                 </Link>

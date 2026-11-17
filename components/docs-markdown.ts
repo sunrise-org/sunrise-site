@@ -123,7 +123,7 @@ function cells(row: string) {
   return out.map((c) => c.trim());
 }
 
-// Long paths and names in table code may break after `/`, `::` or `_`, and nowhere else, so `.hmod` stays whole.
+// Long paths and names in table code may break after `/`, `::` or `_`, and nowhere else, so `.smod` stays whole.
 const breakable = (html: string) =>
   html.replace(/<code>([^<]*)<\/code>/g, (_, code: string) => `<code>${code.replace(/(\/|::|_)/g, "$1<wbr>")}</code>`);
 

@@ -2,10 +2,10 @@
 
 Copy-paste drops: a block that drops itself, an ore with Fortune and Silk Touch, a chest's loot, and loot rules of your own in code. Replace `my_mod` with your mod id.
 
-Loot tables are **vanilla 26.3 data pack files** in `data/my_mod/loot_table/`, inside your mod's folder and its one `.hmod`. The path gives the table's id: `data/my_mod/loot_table/blocks/ruby_block.json` is `my_mod:blocks/ruby_block`.
+Loot tables are **vanilla 26.3 data pack files** in `data/my_mod/loot_table/`, inside your mod's folder and its one `.smod`. The path gives the table's id: `data/my_mod/loot_table/blocks/ruby_block.json` is `my_mod:blocks/ruby_block`.
 
 > [!NOTE] Checked against `de8b4e2`
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The three Rust examples below were compile-checked together against `horizon-mod-api`; they were not tried in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The three Rust examples below were compile-checked together against `sunrise-mod-api`; they were not tried in game.
 
 ## How loot files work
 
@@ -38,9 +38,9 @@ Loot tables are **vanilla 26.3 data pack files** in `data/my_mod/loot_table/`, i
 }
 ```
 
-This follows the sample block table from `cargo horizon-mod new`, with the mod id and block name replaced.
+This follows the sample block table from `cargo sunrise-mod new`, with the mod id and block name replaced.
 
-**Try it:** `cargo horizon-mod build`, install `target/horizon-mod/my_mod.hmod` in your game folder's `horizon-mods/`, start Sunrise, place the block in survival and mine it.
+**Try it:** `cargo sunrise-mod build`, install `target/sunrise-mod/my_mod.smod` in your game folder's `sunrise-mods/`, start Sunrise, place the block in survival and mine it.
 
 **Common mistakes:**
 
@@ -171,7 +171,7 @@ use mod_api::*;
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     // Once per table, as the server loads its data. Change the table's JSON.
     fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {
@@ -222,7 +222,7 @@ use mod_api::*;
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     // Every function `type` outside `minecraft:` comes here: check the kind.
     fn loot_function(&self, event: &mut LootFunctionEvent<'_>) {
@@ -267,7 +267,7 @@ use mod_api::*;
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     // `holds` starts false: set it for your own kind.
     fn loot_condition(&self, event: &mut LootConditionEvent<'_>) {

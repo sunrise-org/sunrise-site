@@ -2,10 +2,10 @@
 
 Keep your own values on players, entities, block entities, chunks and whole levels, saved with the world. Sunrise calls these **attachments**, as NeoForge does. Java modders may know them as data attachments or persistent data.
 
-Every recipe here needs the Rust part of a mod: start with `cargo horizon-mod new my_mod --template native`, or add code to a mod you have ([Add code to your mod](/docs/mod-code)). Nothing here needs a data file: the values live in the world's save.
+Every recipe here needs the Rust part of a mod: start with `cargo sunrise-mod new my_mod --template native`, or add code to a mod you have ([Add code to your mod](/docs/mod-code)). Nothing here needs a data file: the values live in the world's save.
 
 > [!NOTE]
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The login-count and mana HUD examples were compile-checked against `horizon-mod-api`, as were the level, chunk and entity fragments with supporting declarations and function wrappers. The examples were not run in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The login-count and mana HUD examples were compile-checked against `sunrise-mod-api`, as were the level, chunk and entity fragments with supporting declarations and function wrappers. The examples were not run in game.
 
 ## How an attachment works
 
@@ -52,7 +52,7 @@ static LOGINS: AttachmentType<i32> = AttachmentType {
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
         let holder = Holder::Player(event.player);
@@ -112,7 +112,7 @@ const LAYER: &str = "my_mod:mana_bar";
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     // Server: spend 10 mana on each login, as a stand-in for a spell.
     fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
@@ -191,7 +191,7 @@ let _ = BOSSES.set(host, Holder::Level, total);
 ```
 
 - `Holder::Level` is the dimension the hook runs in. The Overworld and the Nether each have their own.
-- It is saved in that dimension's `data/horizon/attachments.dat`, not in `level.dat`.
+- It is saved in that dimension's `data/sunrise/attachments.dat`, not in `level.dat`.
 - For one value for the whole save, always write it from the Overworld.
 
 ## Data on a chunk or a mob

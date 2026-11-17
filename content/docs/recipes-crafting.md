@@ -2,16 +2,16 @@
 
 Copy-paste recipes for the crafting table, the furnaces, the stonecutter and the smithing table. Replace `my_mod` with your mod id. The examples assume your mod already defines the ruby items and blocks they use.
 
-Recipes are **vanilla 26.3 data pack files**. Each one is a file in `data/my_mod/recipe/`, inside your mod's folder and its one `.hmod`, alongside `horizon-mod.toml`. The file's path gives the recipe's id: `data/my_mod/recipe/ruby_block.json` is `my_mod:ruby_block`.
+Recipes are **vanilla 26.3 data pack files**. Each one is a file in `data/my_mod/recipe/`, inside your mod's folder and its one `.smod`, alongside `sunrise-mod.toml`. The file's path gives the recipe's id: `data/my_mod/recipe/ruby_block.json` is `my_mod:ruby_block`.
 
 > [!NOTE] Checked against the mod API
-> This page was checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust ingredient-hook example was compile-checked against `horizon-mod-api`; the recipes were not tried in game.
+> This page was checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust ingredient-hook example was compile-checked against `sunrise-mod-api`; the recipes were not tried in game.
 
 ## How recipe files work
 
 - An **ingredient** is an item id (`"minecraft:diamond"`), a tag with `#` (`"#c:gems/ruby"`), or a list of ids (`["minecraft:coal", "minecraft:charcoal"]`).
 - A **result** is an object: `{ "id": "my_mod:ruby", "count": 9 }`. Leave out `count` for one.
-- Sunrise reads recipes when loading data, and reads world data packs again on `/reload`. After changing a file in your mod, rebuild the `.hmod` and restart the game.
+- Sunrise reads recipes when loading data, and reads world data packs again on `/reload`. After changing a file in your mod, rebuild the `.smod` and restart the game.
 
 ## A shaped recipe
 
@@ -35,7 +35,7 @@ Recipes are **vanilla 26.3 data pack files**. Each one is a file in `data/my_mod
 - `key` says which ingredient each character stands for.
 - `category` is the recipe book tab: `building`, `redstone`, `equipment` or `misc`.
 
-**Try it:** `cargo horizon-mod build`, start the game with the mod, then `/give @s my_mod:ruby 9` and use a crafting table.
+**Try it:** `cargo sunrise-mod build`, start the game with the mod, then `/give @s my_mod:ruby 9` and use a crafting table.
 
 **Common mistakes:**
 
@@ -236,7 +236,7 @@ use mod_api::*;
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     // At load: candidate items for this custom ingredient.
     // Built-in kinds are handled by the loader; check our kind first.

@@ -35,7 +35,7 @@ export type DocIndexEntry = { path: string; title: string; group: string; lede: 
 const API_TITLES: Record<string, string> = {
   api: "Sunrise APIs",
   "api/stability": "API stability and versioning",
-  "api/mod-index": "The registry index and .hpack",
+  "api/mod-index": "The registry index and .spack",
   "api/server": "Server API",
   "api/server-reference": "Server reference",
   "api/agent-control": "Agent control API",

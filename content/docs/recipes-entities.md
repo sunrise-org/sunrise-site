@@ -5,7 +5,7 @@ A mob of your own, what it drops, where it spawns, and how to spawn one from cod
 > [!NOTE] Start with a vanilla mob
 > A content-defined mob is a **copy of a vanilla mob** under its own id, with its own stats, sounds and drops. Code can add goals or register a renderer for its own model and texture; a Java-style class of your own is not there yet.
 >
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust registration, entity Part and spawn examples were compile-checked against `horizon-mod-api`; they were not run in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust registration, entity Part and spawn examples were compile-checked against `sunrise-mod-api`; they were not run in game.
 
 ## A mob of your own
 
@@ -13,7 +13,7 @@ A mob of your own, what it drops, where it spawns, and how to spawn one from cod
 
 **You get:** `my_mod:ghoul`, a zombie with 40 health that walks a little faster.
 
-**File:** `data/my_mod/horizon/entity_type/ghoul.json`
+**File:** `data/my_mod/sunrise/entity_type/ghoul.json`
 
 ```json
 {
@@ -118,7 +118,7 @@ use mod_api::*;
 #[derive(Default)]
 struct MyMod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for MyMod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         r.declare_spawn_placement("ghoul", SpawnPlacementRule {
@@ -171,7 +171,7 @@ use mod_api::*;
 
 struct GhoulGoals;
 
-#[mod_api::horizon_part]
+#[mod_api::sunrise_part]
 impl EntityPart for GhoulGoals {
     fn register_goals(&self, _goals: &mut GoalRegistrar<'_>) {
         // _goals.add_goal(priority, YourGoal::default());

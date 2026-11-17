@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 
-const [checkout, rev, repo = "arismoko/horizon"] = process.argv.slice(2);
+const [checkout, rev, repo = "sunrise-org/sunrise"] = process.argv.slice(2);
 if (!checkout || !rev) {
   console.error("usage: node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo]");
   process.exit(2);
@@ -41,7 +41,7 @@ function include(from, target) {
 }
 
 // "Horizon" names the game, the launcher or the project in the book's prose; on this site that is Sunrise. Fenced code,
-// inline code and link targets are left alone, so `horizon-mod.toml`, `horizon-ctl` and URLs keep their real names.
+// inline code and link targets are left alone, so `sunrise-mod.toml`, `sunrise-ctl` and URLs keep their real names.
 function sunriseNaming(text) {
   let fence = "";
   return text

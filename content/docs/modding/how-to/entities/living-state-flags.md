@@ -24,6 +24,14 @@ beside the bed with the normal wake animation, teleport and pose sync; the usual
 occupying a bed or playing a wake animation. The next entity sync publishes the changed pose and bed to clients.
 Villagers use `start_sleeping`/`stop_sleeping`, not the raw player position setters.
 
+## Sprinting
+
+`EntityRef::is_sprinting` reads `Entity.isSprinting` and `EntityRef::set_sprinting(host, sprinting)` sets it
+(`Entity.setSprinting`, server only): a player's flag with the movement speed modifier that goes with it, or a mob's flag, which the
+mob's movement speed already reads as that modifier (a cat's or ocelot's own AI may set it again on its next step). It returns `false` for a stale
+handle, on a client and for a kind with no sprinting flag. It is the flag `Entity.isSprinting` reads, not
+the player's sprint key: a player's own client sets its flag again from its input.
+
 ## Portals and leashes
 
 `EntityRef::portal_cooldown` takes `&dyn Host` and reads the remaining portal cooldown in ticks from the
@@ -54,6 +62,9 @@ fence as `Leashable.setLeashedTo` does: the entity lets go of any other holder a
 `canBeLeashed` nor the distance is asked, so a holder too far away snaps the lead on the next tick. `detach_leash`
 drops the lead as an item or removes it; a mob's removal fires `entity_unleash`.
 
+A successful mob mount through `EntityRef::start_riding` drops the mob's lead as an item without a sound
+and emits `entity_unleash`. A refused mount leaves the leash alone. Natural mob boarding follows the same rule.
+
 ## Physics
 
 `EntityRef::no_physics` takes `&dyn Host` and reads `Entity.noPhysics`: whether the entity's moves pass
@@ -83,10 +94,13 @@ selectors, its navigation and its controls, for brain mobs (allays, piglins, vil
 `LivingEntity.aiStep` runs with every move input and the jump flag zeroed, so it still falls, swims, is pushed,
 knocked back, hurt and killed, which `NoAI` does not allow. Its path, move target, target, running goals and brain
 memories are kept and resume on the next AI step, and the navigation timeout does not count the pause. `NoAI` is
-neither read nor written. The pause is saved with the mob as an attachment-style value (`horizon:attachments`,
-`horizon` / `ai_paused`, never a vanilla key) and read back on load. A refusal is a `MobAiPauseRefusal`: `Stale`
+neither read nor written. The pause is saved with the mob as an attachment-style value (`sunrise:attachments`,
+`sunrise` / `ai_paused`, never a vanilla key) and read back on load. A refusal is a `MobAiPauseRefusal`: `Stale`
 (another epoch's handle or no such entity), `Client`, `HeldOut` (a mob held out of the level for its own tick),
 `NoAiStep` (the dragon and its parts) or `NotAMob` (a player, an armor stand). None changes anything.
+
+For an Allay, the expiring liked-player memory, liked-note-block cooldown and item-pickup cooldown also
+stop during the pause. Passive healing, the duplication countdown, dancing and animation continue.
 
 ```rust
 // A spawner's movable no-AI mob: paused once, and still paused after a reload.

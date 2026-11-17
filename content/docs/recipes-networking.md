@@ -1,11 +1,11 @@
 # Recipes: networking
 
-Send data between your mod's server half and its client half: a message to a player, a request from a client, a struct instead of loose bytes, and a command that sends data. Both halves are the same mod, in the same `.hmod` and the same `src/lib.rs`.
+Send data between your mod's server half and its client half: a message to a player, a request from a client, a struct instead of loose bytes, and a command that sends data. Both halves are the same mod, in the same `.smod` and the same `src/lib.rs`.
 
-Every recipe here needs the Rust part of a mod: start with `cargo horizon-mod new my_mod --template native`, or add code to a mod you have ([Add code to your mod](/docs/mod-code)).
+Every recipe here needs the Rust part of a mod: start with `cargo sunrise-mod new my_mod --template native`, or add code to a mod you have ([Add code to your mod](/docs/mod-code)).
 
 > [!NOTE] Checked against the mod API at `de8b4e2`
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust examples below were compile-checked against horizon-mod-api, with the final command methods added to the mana example's `Hooks` implementation. They were not tried in game.
+> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust examples below were compile-checked against sunrise-mod-api, with the final command methods added to the mana example's `Hooks` implementation. They were not tried in game.
 
 ## Before you start: one mod, two sides
 
@@ -38,7 +38,7 @@ static HELLO: OnceLock<ToClient<Hello>> = OnceLock::new();
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let mut payloads = r.payload_handlers();
@@ -88,7 +88,7 @@ static PING: OnceLock<ToServer<Ping>> = OnceLock::new();
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let mut payloads = r.payload_handlers();
@@ -155,7 +155,7 @@ static MANA: OnceLock<ToClient<ManaUpdate>> = OnceLock::new();
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         let mut payloads = r.payload_handlers();

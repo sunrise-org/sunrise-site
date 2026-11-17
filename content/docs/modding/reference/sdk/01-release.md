@@ -36,7 +36,7 @@ number, removing or redefining one changes it.
 | `build.nightly` | The Nightly name that ships this build, when one does. |
 | `package_format` | The prebuilt package's layout number. A reader takes only the number it was made for. |
 | `toolchain.rust` | The Rust release everything in the SDK was compiled with. |
-| `content_api` | The content manifest's version: the `api` key of `horizon-mod.toml`. |
+| `content_api` | The content manifest's version: the `api` key of `sunrise-mod.toml`. |
 | `surface.hash` | `surface.json`'s own hash: equal hashes, equal surface. |
 | `surface.previous` | The build id of the SDK published before this one, which it is compared with. Absent on the first. |
 | `surface.source` | That comparison in one word, its worst change: `identical`, `additive`, `conditional` or `breaking` ([classes](02-surface.md#what-a-change-is)). |
