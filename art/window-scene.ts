@@ -500,6 +500,7 @@ export function startWindowScene(canvas: HTMLCanvasElement, opts: { paused?: () 
   buttons.forEach((button) => button.addEventListener("click", react));
   const sized = new ResizeObserver(() => { size(); clock.paint(); });
   sized.observe(canvas);
+  sized.observe(canvas.parentElement!);
   return () => {
     clock.stop(); sized.disconnect(); timers.forEach(clearTimeout); timers.clear();
     buttons.forEach((button) => button.removeEventListener("click", react));

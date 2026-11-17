@@ -27,7 +27,7 @@ export async function Hero({ locale }: { locale: Locale }) {
       <WindowScene locale={locale} className="absolute inset-0 z-0" />
       <div aria-hidden className="h-18 shrink-0" />
 
-      <div className="pointer-events-none relative z-10 mx-auto w-full max-w-7xl flex-1 px-6 pt-14 pb-10 sm:pt-24 lg:px-12">
+      <div className="pointer-events-none relative z-10 mx-auto w-full max-w-7xl flex-1 px-6 pt-14 pb-10 sm:pt-24 min-[56.001rem]:grid min-[56.001rem]:items-center min-[56.001rem]:py-10 lg:px-12">
         <div className="@container pointer-events-auto relative isolate max-w-[27rem] text-center before:absolute before:-inset-x-16 before:-inset-y-12 before:-z-10 before:bg-[radial-gradient(closest-side,#1e181cc4,#1e181c8c_55%,transparent)]">
           <p className="rise flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-sm font-medium text-muted" style={delay(0)}>
             <span className="inline-flex items-center gap-2">

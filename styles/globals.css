@@ -1333,7 +1333,8 @@ select optgroup {
 
 .window-scene :is(img, canvas) {
   position: absolute;
-  top: 0;
+  top: 50%;
+  transform: translateY(-50%);
   right: 0;
   /* The curtain starts at 162/384 of the art: leave 32rem for the intro and gutter. */
   width: min(100%, 160cqh, calc((100% - 32rem) * 384 / 222));
@@ -1353,6 +1354,7 @@ select optgroup {
   .window-scene :is(img, canvas) {
     top: auto;
     bottom: 0;
+    transform: none;
     width: min(100%, 28rem);
     aspect-ratio: 1;
   }
