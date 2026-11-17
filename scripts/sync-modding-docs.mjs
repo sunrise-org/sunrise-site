@@ -40,8 +40,7 @@ function include(from, target) {
   return body.map((l) => l.slice(indent)).join("\n");
 }
 
-// "Horizon" names the game, the launcher or the project in the book's prose; on this site that is Sunrise. Fenced code,
-// inline code and link targets are left alone, so `sunrise-mod.toml`, `sunrise-ctl` and URLs keep their real names.
+// Prose "Horizon" becomes Sunrise; fenced code, inline code and link targets keep their real names.
 function sunriseNaming(text) {
   let fence = "";
   return text
