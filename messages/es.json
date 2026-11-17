@@ -39,7 +39,7 @@
     "licencesTitle": "Licencias",
     "licences": "El código de Sunrise está bajo <polyform>PolyForm Shield 1.0.0</polyform>; el código que vino de Horizon conserva sus <mit>avisos MIT</mit>. Las fuentes son Inter, Geist y Geist Mono, con Bricolage Grotesque en las tarjetas para compartir, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
     "privacyTitle": "Privacidad",
-    "privacy": "Este sitio no usa cookies para los visitantes y no tiene analíticas ni rastreadores. Abrir una versión guarda un hash con clave de tu dirección IP, y compartir una captura de rendimiento guarda el archivo que subes; las descargas vienen de GitHub, bajo la <github>declaración de privacidad de GitHub</github>. El launcher no envía nada salvo que lo permitas: <telemetry>qué puede enviar y cómo borrarlo</telemetry>.",
+    "privacy": "Este sitio no usa cookies para los visitantes, no muestra anuncios y no te rastrea entre sitios; Cloudflare Web Analytics cuenta las visitas de forma anónima y sin cookies. Abrir una versión guarda un hash con clave de tu dirección IP, y compartir una captura de rendimiento guarda el archivo que subes; las descargas vienen de GitHub, bajo la <github>declaración de privacidad de GitHub</github>. El launcher no envía nada salvo que lo permitas: <telemetry>qué puede enviar y cómo borrarlo</telemetry>.",
     "legal": {
       "privacy": "Política de privacidad"
     },
@@ -484,7 +484,7 @@
       },
       {
         "q": "¿Qué datos guarda este sitio?",
-        "a": "Casi ninguno: sin cookies para los visitantes, sin analíticas, sin rastreadores y sin anuncios. Los detalles están en la <privacy>página de privacidad</privacy>."
+        "a": "Casi ninguno: sin cookies para los visitantes, sin anuncios y sin rastreo entre sitios; solo recuentos de visitas anónimos y sin cookies con Cloudflare Web Analytics. Los detalles están en la <privacy>página de privacidad</privacy>."
       }
     ]
   }
