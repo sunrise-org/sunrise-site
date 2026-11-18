@@ -40,13 +40,13 @@ cargo test
 ### A mod with data only
 
 ```sh
-cargo sunrise-mod run
+cargo sunrise-mod run --game <path to sunrise-client> -- --resources <folder> \
+  --game-dir target/sunrise-mod/game --home target/sunrise-mod/home
 ```
 
-- It packs the mod and starts `sunrise-client` with it turned on.
-- Add `--game <path>` when `sunrise-client` isn't on your `PATH`.
-- Arguments after `--` go to the game.
-- Using Sunrise's launcher instead? See [Try it in the game](/docs/build-your-first-block#step-9-try-it-in-the-game).
+- It packs the mod and starts `sunrise-client` with it turned on. The game is in the download for your computer in the [Nightly release](https://github.com/sunrise-org/sunrise/releases/tag/nightly).
+- Arguments after `--` go to the game. `--resources` names [resources prepared from your own Minecraft](/docs/modding/start/first-mod#prepared-resources), by its full path.
+- `--game-dir` and `--home` keep the test game's saves, settings and logs under your project's `target/`.
 
 **Try each of these:**
 
@@ -60,13 +60,13 @@ cargo sunrise-mod run
 
 ### A mod with Rust code
 
-`cargo sunrise-mod run` refuses a project with `Cargo.toml`. For a native mod, build it into a test instance with Sunrise's launcher instead:
+First run `cargo sunrise-mod check` after each edit: it compiles your code against the pinned SDK and names what is wrong. Then play it:
 
 ```sh
-horizon-launcher native-build . --instance Development --trust-native-code
+cargo sunrise-mod run --resources <folder> -- --world Test --creative
 ```
 
-Then play that instance and trigger each hook and Part you wrote.
+`run` builds the mod against the prebuilt game and starts the game with it, inside `target/sunrise-mod/run/`, so your own worlds are untouched. Trigger each hook and Part you wrote. On Linux without a display, start `run` under `xvfb-run`.
 
 **Try each of these:**
 

@@ -41,7 +41,7 @@ Benchmarks (`--benchmark`) never load mods.
 
 ## The Mods screen
 
-The **Mods** button on the title screen (also **Options > Mods**) lists Minecraft and Sunrise first, then each
+The **Mods** button on the title screen (also **Options > Mods**) lists Minecraft first (and Sunrise, in the official game with its Sunrise layer on), then each
 installed mod with its icon, name and version. Search the list and sort it A–Z or Z–A. Select a mod to read its
 id, version, license, authors, credits and description:
 
@@ -50,6 +50,11 @@ id, version, license, authors, credits and description:
 - A mod that is installed but off says so. A mod that could not load shows the reason in red.
 
 The screen has no on/off switch; the launcher and `sunrise-mods.txt` decide which mods run.
+
+## Making a mod
+
+[Install the mod tool](../start/install-tool.md), then follow [Your first native mod](../start/first-mod.md) or
+[Your first content mod](../start/first-content-mod.md).
 
 ## Sunrise's own mods
 
@@ -61,8 +66,7 @@ Sunrise's optional extras are native mods in
 | FPS Counter | `native/fps-overlay` | The frame rate on screen |
 | Keystrokes | `native/keystrokes` | The movement and mouse keys you press |
 | Zoom | `native/zoom` | A zoom key |
-| Minimap | `native/minimap` | A minimap |
 | Recipes | `native/recipes` | An item panel and recipe pages |
 | Coordinates HUD | `native/coords-hud` | Position and facing, `/where` and `/coords`: a small example mod |
 
-The game keeps the parts that must be fast, such as drawing the minimap's map, and the mod chooses the options.
+The game keeps the parts that must be fast, such as applying the zoom to the view, and the mod chooses the options.

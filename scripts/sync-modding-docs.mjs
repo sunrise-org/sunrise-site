@@ -84,6 +84,8 @@ const EVERYWHERE = [
   [/https:\/\/github\.com\/arismoko\/horizon\/blob\/main\/docs\//g, `${GAME}/blob/main/docs/`],
   [/\(https:\/\/github\.com\/arismoko\/horizon\)/g, `(${GAME})`],
   [/at your `horizon` commit on \[GitHub\]\(https:\/\/github\.com\/arismoko\/horizon\)/g, `at your \`horizon\` commit on [GitHub](${GAME})`],
+  // The book's own published pages are these pages here.
+  [/https:\/\/sunrise-org\.github\.io\/sunrise\/([\w/-]+)\.html/g, "https://playsunrise.net/docs/modding/$1"],
 ];
 
 function edit(file, text) {

@@ -22,7 +22,7 @@ Every command on these pages is typed in a terminal, then run with Enter.
 
 ## Step 2: Install Rust
 
-The mod tool is written in Rust, and Rust's installer also gives you `cargo`, which runs it.
+The mod tool runs through `cargo`, Rust's build tool, and builds code mods with Rust. You need Rust 1.95 or newer.
 
 1. Go to [rustup.rs](https://rustup.rs).
 2. **Windows:** download and run `rustup-init.exe`. If it offers to install the Visual Studio C++ build tools, accept: Rust needs them on Windows.
@@ -43,22 +43,20 @@ The mod tool is written in Rust, and Rust's installer also gives you `cargo`, wh
 
 ## Step 3: Install the mod tool
 
-`cargo sunrise-mod` makes, packs and checks mods. Install it from Sunrise's repository:
+`cargo sunrise-mod` makes, checks, builds and runs mods. It is all you install: you don't need Sunrise's launcher to make or test a mod. Sunrise publishes it ready-built for Linux (x86_64), macOS (Apple silicon) and Windows (x64), signed with Sunrise's release key.
 
-```sh
-cargo install --locked --git https://github.com/sunrise-org/sunrise cargo-sunrise-mod
-```
+1. Open [Install the mod tool](/docs/modding/start/install-tool) and paste the block for your computer into this terminal. It takes the tool from the release the current Nightly names, checks Sunrise's signature and the tool's checksum, and only then puts `cargo-sunrise-mod` on your `PATH`.
+2. Check it worked:
 
-- It compiles the tool from source.
-- Run the same line again later to update it.
+   ```sh
+   cargo sunrise-mod --help
+   ```
 
-Check it worked by running it with nothing after it:
+   It prints the tool's usage, a long line that starts with `usage: cargo sunrise-mod new <path>`. An older tool prints the same line after `error:`; that also means it is installed. `error: no such command: sunrise-mod` means the tool's folder is not on your `PATH` yet: open a new terminal and try again.
 
-```sh
-cargo sunrise-mod
-```
-
-It answers with a long line that starts with `error: usage: cargo sunrise-mod new <path>`. The "error" only means you gave it no command: the tool is installed.
+- To update the tool later, run the same block again.
+- No ready-built tool for your computer? Build it from source: `cargo install --locked --git https://github.com/sunrise-org/sunrise cargo-sunrise-mod`.
+- [Install the mod tool](/docs/modding/start/install-tool) also says when to take the newest tool from main instead of the Nightly's.
 
 ## Step 4: Make your mod folder
 
@@ -114,18 +112,22 @@ That `.smod` is your whole mod. You can now [test it](/docs/test-a-mod), or send
 - **[Build your first block](/docs/build-your-first-block).** Walks through every file the tool just made, then adds your own.
 - **[Add code to your mod](/docs/mod-code).** One Rust file that greets players when they join.
 - **[How a mod works](/docs/how-mods-work).** Registries, ids and where each file goes, explained in plain words.
+- **[Using an AI agent](/docs/modding/for-agents).** The same steps on one page, written for a coding agent to follow.
 
 ## The tool's commands
 
 Run them inside your mod's folder.
 
 - `cargo sunrise-mod new <folder>` makes a mod from the example template. Add `--name "Name"` to set its display name.
-- `cargo sunrise-mod new <folder> --template native` makes a mod with Rust code: the manifest, `Cargo.toml` and `src/lib.rs`.
-- `cargo sunrise-mod build` checks your files and packs them into `target/sunrise-mod/<id>.smod`. For native mods it packs Rust source; Sunrise's launcher builds the installed mod against the pinned prebuilt game.
+- `cargo sunrise-mod new <folder> --template native` makes a mod with Rust code (the manifest, `Cargo.toml` and `src/lib.rs`), pins it to the current Nightly's build and fetches that build's SDK into `.sunrise/sdk/`. `--template wasm` makes one for the game's sandbox.
+- `cargo sunrise-mod check`, in a mod with Rust code, compiles it against the pinned SDK for your computer and for wasm32, and lists what it uses of the API. It is the quick loop after each edit.
+- `cargo sunrise-mod build` checks your files and packs them into `target/sunrise-mod/<id>.smod`. For a native mod it then compiles your code against the prebuilt game of the pinned build. The first build downloads that build's compiled parts once, for every project.
 - `cargo sunrise-mod build --wasm` first builds your Rust to `mod.wasm`, for the game's sandbox.
-- `cargo sunrise-mod run --game <path to sunrise-client>` packs a content mod, then starts that game with it turned on. This is for a game you built yourself; code mods run through Sunrise's launcher.
+- `cargo sunrise-mod run` builds the mod and starts the game with it turned on. For a native mod, name your [prepared resources](/docs/modding/start/first-mod#prepared-resources) with `--resources <folder>`. For a content mod, name the game with `--game <path to sunrise-client>`. Arguments after `--` go to the game.
 - `cargo sunrise-mod check <file>` reads a `.smod` the way the mod registry does. Add `--json` for JSON.
+- `cargo sunrise-mod hooks <words>` searches the pinned build's hooks, offline.
 - `cargo sunrise-mod update` repins a native mod to the current Nightly build. Use `--sunrise <build>` to select a build.
+- `cargo sunrise-mod --version` prints the commit the tool was built from.
 
 > [!NOTE] Which build these guides follow
-> These guides were checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The templates and commands on these pages were compared with that source but not run; the Rust greeting in [Add code to your mod](/docs/mod-code) was compile-checked against `sunrise-mod-api`.
+> These guides were last compared with the modding book and the mod tool's source at [sunrise-org/sunrise `9367467`](https://github.com/sunrise-org/sunrise/tree/9367467d522e6581ebf050962c37e169a7afd463). The book's pages on this site, under [Modding Sunrise](/docs/modding), are copied from that same commit. The commands were compared with that source, not run.
