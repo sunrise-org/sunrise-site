@@ -188,7 +188,7 @@ export function AppealForm() {
               </Field>
             ))}
             <p className="text-[13px] leading-relaxed text-muted">
-              Only the mods (for the Minecraft server, its ops) and Ludovic read it. One appeal per action; another one 7 days after a decision (
+              Only the Sunrise Team reads it. One appeal per action; another one 7 days after a decision (
               <Link href="/privacy" className={LINK}>
                 privacy
               </Link>

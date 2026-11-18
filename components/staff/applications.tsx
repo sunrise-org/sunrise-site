@@ -13,9 +13,9 @@ const ACTION: Record<string, string> = {
   "ballot-changed": "changed their vote",
   recused: "recused themselves",
   extended: "not enough votes: 48 more hours",
-  stalled: "still not enough votes: sent to Ludovic",
-  "to-owner": "too few active voters: sent to Ludovic",
-  passed: "the vote passed: Ludovic's 12-hour veto window opened",
+  stalled: "still not enough votes: sent to the owners",
+  "to-owner": "too few active voters: sent to the owners",
+  passed: "the vote passed: a 12-hour window opened before it takes effect",
   veto: "vetoed it",
   accepted: "accepted",
   declined: "declined",
@@ -31,9 +31,9 @@ export function standing(a: Application, now = Date.now()) {
     const votes = v.needed > 0 ? `${v.cast} of ${v.quorum} votes needed` : `${plural(v.cast, "vote")}, enough`;
     return `${votes} · closes in ${left(v.closesAt, now)}${v.extended ? " (extended once)" : ""}`;
   }
-  if (a.status === "veto-window") return `Passed · goes through in ${left(a.veto?.until ?? now, now)} unless Ludovic vetoes it`;
-  if (a.status === "stalled") return "Not enough votes, even after 48 more hours · Ludovic decides";
-  if (a.status === "owner") return "Too few active voters · Ludovic decides";
+  if (a.status === "veto-window") return `Passed · goes through in ${left(a.veto?.until ?? now, now)} unless it is vetoed`;
+  if (a.status === "stalled") return "Not enough votes, even after 48 more hours · the owners decide";
+  if (a.status === "owner") return "Too few active voters · the owners decide";
   if (a.status === "accepted") return `Accepted ${when(a.decidedAt)}${a.revoked ? ` · role taken back ${when(a.revoked.at)}` : ""}`;
   return `Declined ${when(a.decidedAt)}`;
 }
@@ -235,7 +235,7 @@ function ApplicationCard({ a, people, dashboard, onDone }: { a: Application; peo
   const tally = a.vote.tally || a.tally;
   const r = a.result;
   const notes: string[] = [];
-  if (a.githubManual && ["veto-window", "accepted"].includes(a.status)) notes.push("Accepting gives only the Discord role: GitHub organisation access is Ludovic's to give, by hand.");
+  if (a.githubManual && ["veto-window", "accepted"].includes(a.status)) notes.push("Accepting gives only the Discord role: GitHub organisation access is given separately.");
   if (r && a.status === "accepted" && !r.granted) notes.push(`The role was not given${r.error ? `: ${r.error}` : ""}.`);
   if (r && r.dmSent === false) notes.push(`The DM was not sent${r.error ? `: ${r.error}` : ""}.`);
   if (a.revoked?.result?.error) notes.push(`Taking the role back: ${a.revoked.result.error}.`);
@@ -317,7 +317,7 @@ export function Applications({ apps, people, dashboard, onDone }: { apps: Applic
           </Guard>
         ))
       ) : (
-        <Empty>No application waiting. New ones appear here when someone sends the form from /apply.</Empty>
+        <Empty>No application waiting.</Empty>
       )}
       {done.length > 0 && (
         <details className="pt-2">

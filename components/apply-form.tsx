@@ -131,7 +131,7 @@ export function ApplyForm() {
             </Field>
           ))}
           <p className="text-[13px] leading-relaxed text-muted">
-            Only the members who vote on applications for this role and Ludovic read it. Your answers are deleted 90 days after the decision (
+            Only the Sunrise Team reads it. Your answers are deleted 90 days after the decision (
             <Link href="/privacy" className={LINK}>
               privacy
             </Link>
