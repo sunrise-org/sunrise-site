@@ -30,10 +30,13 @@ export function ModAccount() {
 
   const signOut = async () => {
     setBusy(true);
-    await fetch("/api/mods/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => {});
-    setMe(null);
+    const ok = await fetch("/api/mods/auth/logout", { method: "POST", credentials: "same-origin" })
+      .then((r) => r.ok)
+      .catch(() => false);
     setBusy(false);
+    if (!ok) return setDone("Signing out didn't work: try again in a moment.");
     setDone("You're signed out on this browser.");
+    setMe(null);
   };
 
   if (me === undefined) return <p className="mt-8 text-muted">Checking who you are…</p>;
@@ -61,6 +64,11 @@ export function ModAccount() {
 
   return (
     <div className="mt-8 space-y-4">
+      {done && (
+        <p role="status" className="rounded-xl bg-danger-ink/10 px-4 py-3 text-[14px] text-danger-ink">
+          {done}
+        </p>
+      )}
       <section className={`${TILE} flex flex-wrap items-center gap-5`}>
         <Image
           src={`https://avatars.githubusercontent.com/${me.login}?size=128`}

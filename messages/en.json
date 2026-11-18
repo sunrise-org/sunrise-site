@@ -341,7 +341,6 @@
       "mine": "Your mods",
       "submit": "Submit yours",
       "kindGroup": "Kind",
-      "orderGroup": "Order",
       "all": "All",
       "kinds": {
         "mod": "Mods",
@@ -368,7 +367,6 @@
         "name": "Name"
       },
       "category": "Category",
-      "everyCategory": "Every category",
       "categories": {
         "adventure": "Adventure",
         "decoration": "Decoration",
@@ -463,7 +461,8 @@
       "filters": "Filters",
       "updatedOn": "Updated {date}",
       "sortLabel": "Sort",
-      "account": "Your account"
+      "account": "Your account",
+      "by": "by {name}"
     }
   },
   "faq": {

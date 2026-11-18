@@ -11,8 +11,11 @@ export function ModTabs({ tabs }: { tabs: ModTab[] }) {
 
   useEffect(() => {
     const fromHash = () => {
-      const id = window.location.hash.slice(1);
-      setActive(tabs.some((t) => t.id === id) ? id : tabs[0].id);
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id || tabs.some((t) => t.id === id)) return setActive(id || tabs[0].id);
+      // A heading's anchor (#install, from a changelog's Markdown) opens the tab it is in rather than hiding it.
+      const panel = document.getElementById(id)?.closest<HTMLElement>("[data-mod-panel]")?.dataset.modPanel;
+      if (panel && tabs.some((t) => t.id === panel)) setActive(panel);
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);

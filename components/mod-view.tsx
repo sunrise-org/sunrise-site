@@ -161,7 +161,7 @@ function Publisher({ p, editable }: { p: ModProject; editable: boolean }) {
   return (
     <div className="rounded-2xl border border-line/70 bg-surface/92 p-5 backdrop-blur-md">
       <h2 className="text-[17px] font-semibold text-foreground">Publisher</h2>
-      <dl className="space-y-3 text-[14px]">
+      <dl className="mt-3 space-y-3 text-[14px]">
         {people.length > 0 && (
           <div>
             <dt className="text-muted">Published by</dt>
@@ -368,8 +368,8 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
             <Panel id="description" title="Description">
               {p.kind === "native-mod" && (
                 <p className="mb-6 rounded-2xl border border-danger-ink/30 bg-danger-ink/8 px-4 py-3 text-[14px] leading-relaxed text-danger-ink">
-                  Native mod: not sandboxed. The launcher builds it into a game of its own after a warning that names it, and a reviewer read its source before
-                  it was listed.{" "}
+                  Native mod: not sandboxed, so it can do anything you can on this computer. A reviewer read its source before it was listed, and the launcher
+                  builds it into a game of its own after a warning that names it. Read the source yourself before you build it.{" "}
                   <Link href="/docs/mods" className="underline underline-offset-4 hover:text-foreground">
                     How native mods work
                   </Link>

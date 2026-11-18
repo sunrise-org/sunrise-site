@@ -87,7 +87,8 @@ function fromAddress() {
   const category = q.get("category") ?? "";
   return {
     kind,
-    category: CATEGORIES[kind]?.includes(category) ? category : "",
+    // "All" takes any kind's category, as its rail lists them.
+    category: (kind === "all" ? Object.values(CATEGORIES).some((list) => list.includes(category)) : CATEGORIES[kind]?.includes(category)) ? category : "",
     text: q.get("q") ?? "",
     order: isSort(q.get("sort")) ? (q.get("sort") as Sort) : "updated",
   };
@@ -167,7 +168,8 @@ export function ModsList({
     return t;
   }, [projects, kind]);
   // A kind lists its own categories; "All" lists the ones its projects use.
-  const categories = kind === "all" ? Object.keys(inCategory).sort() : (CATEGORIES[kind] ?? []);
+  // The picked one stays listed even when no project uses it, so it can be turned off.
+  const categories = kind === "all" ? [...new Set([...Object.keys(inCategory), ...(category ? [category] : [])])].sort() : (CATEGORIES[kind] ?? []);
   const pickView = (v: View) => {
     setView(v);
     try {
@@ -393,7 +395,7 @@ export function ModsList({
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-baseline gap-x-2">
                         <span className="text-[17px] font-semibold text-foreground">{p.name}</span>
-                        {by(p) && <span className="text-[13px] text-muted">by {by(p)}</span>}
+                        {by(p) && <span className="text-[13px] text-muted">{format(t.by, { name: by(p) })}</span>}
                         <span className="ml-auto hidden text-[13px] text-muted tabular-nums sm:inline">{p.version}</span>
                       </span>
                       <span className="mt-1 line-clamp-2 block text-[14px] leading-snug text-muted">{p.summary}</span>
@@ -430,7 +432,7 @@ export function ModsList({
                         />
                         <span className={`min-w-0 ${view === "gallery" ? "pt-7" : ""}`}>
                           <span className="block truncate text-[16px] font-semibold text-foreground">{p.name}</span>
-                          {by(p) && <span className="block truncate text-[13px] text-muted">by {by(p)}</span>}
+                          {by(p) && <span className="block truncate text-[13px] text-muted">{format(t.by, { name: by(p) })}</span>}
                         </span>
                       </span>
                       <span className="line-clamp-2 text-[14px] leading-snug text-muted">{p.summary}</span>

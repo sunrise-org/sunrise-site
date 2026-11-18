@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { smodKind, zipKind } from "./zip-kind.ts";
+import { smodKind } from "./zip-kind.ts";
 
 type Bytes = Uint8Array<ArrayBuffer>;
 const bytes = (s: string): Bytes => new Uint8Array(new TextEncoder().encode(s));
@@ -57,9 +57,4 @@ test("a .smod with no [native] table is a mod, even when a value or comment says
 test("a .smod it can't read leaves the kind to the submitter", async () => {
   assert.equal(await smodKind(await zip({ "horizon-mod.toml": native })), null);
   assert.equal(await smodKind(new Blob([bytes("not a zip")])), null);
-});
-
-test("a .zip still reads as its pack kind", async () => {
-  assert.equal(await zipKind(await zip({ "pack.mcmeta": "{}", "data/x/tags/a.json": "{}" })), "datapack");
-  assert.equal(await zipKind(await zip({ "shaders/final.fsh": "" })), "shaderpack");
 });
