@@ -4,7 +4,11 @@ import { absolute, SITE_URL } from "@/components/site";
 
 const PAGES = [
   ["Download and releases", "/releases", "every release with its notes and downloads: the mod SDK now, game and launcher releases to come"],
-  ["Mods", "/mods", "mods, modpacks and resource packs made for Sunrise, each reviewed before it was listed"],
+  [
+    "Mods",
+    "/mods",
+    "mods, modpacks and shader packs in Sunrise's own formats (.smod, .spack, .sshader), each reviewed before it was listed; resource and data packs come from Modrinth",
+  ],
   ["Team", "/team", "who makes Sunrise and this site"],
   ["News", "/news", "launches and big additions to Sunrise, newest first, with an RSS feed at /news/feed.xml"],
 ];

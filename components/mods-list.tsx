@@ -5,7 +5,7 @@ import Link from "@/components/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Messages } from "@/components/i18n";
 import { format } from "@/components/i18n-text";
-import { GitHubIcon, SearchIcon } from "@/components/icons";
+import { ChevronDownIcon, GitHubIcon, SearchIcon } from "@/components/icons";
 import {
   CATEGORIES,
   KINDS,
@@ -196,7 +196,7 @@ export function ModsList({
       {[
         ["/docs/make-a-mod", t.make],
         ["/mods/mine", t.mine],
-        ["/mods/account", t.account],
+        ["/account", t.account],
         ["/mods/policy", t.policy],
       ].map(([href, label]) => (
         <Link key={href} href={href} className={railItem(false)}>
@@ -294,7 +294,7 @@ export function ModsList({
             />
           </label>
           <Link
-            href="/mods/account"
+            href="/account"
             className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-lavender px-5 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent"
           >
             <GitHubIcon className="size-4" />
@@ -311,8 +311,11 @@ export function ModsList({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <aside className="hidden self-start rounded-2xl border border-line/60 bg-surface p-3 lg:sticky lg:top-24 lg:block">{filters}</aside>
-        <details className="rounded-2xl border border-line/60 bg-surface p-3 lg:hidden">
-          <summary className="cursor-pointer px-2.5 py-1 text-[15px] font-medium text-foreground">{t.filters}</summary>
+        <details className="group rounded-2xl border border-line/60 bg-surface p-3 lg:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-2.5 py-1 text-[15px] font-medium text-foreground [&::-webkit-details-marker]:hidden">
+            {t.filters}
+            <ChevronDownIcon className="size-4 text-muted transition-transform group-open:rotate-180" />
+          </summary>
           <div className="mt-3">{filters}</div>
         </details>
 
@@ -328,17 +331,20 @@ export function ModsList({
             </p>
             <label className="ml-auto flex items-center gap-2 text-sm text-muted">
               {t.sortLabel}
-              <select
-                value={order}
-                onChange={(e) => setOrder(e.target.value as Sort)}
-                className="h-9 rounded-lg bg-surface px-2.5 text-[14px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                {SORTS.map(([value]) => (
-                  <option key={value} value={value}>
-                    {t.sorts[value]}
-                  </option>
-                ))}
-              </select>
+              <span className="relative">
+                <select
+                  value={order}
+                  onChange={(e) => setOrder(e.target.value as Sort)}
+                  className="h-9 appearance-none rounded-lg bg-surface pr-9 pl-3 text-[14px] text-foreground outline-none transition-colors hover:bg-lavender focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  {SORTS.map(([value]) => (
+                    <option key={value} value={value}>
+                      {t.sorts[value]}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDownIcon aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" />
+              </span>
             </label>
             <div role="group" aria-label={t.views.group} className="flex rounded-lg bg-surface p-1">
               {VIEWS.map((v) => (
@@ -424,12 +430,7 @@ export function ModsList({
                       ))}
                     <span className="flex flex-1 flex-col gap-2 p-4">
                       <span className={`flex items-center gap-3 ${view === "gallery" ? "-mt-10" : ""}`}>
-                        <ModIcon
-                          id={p.id}
-                          icon={p.icon}
-                          size={view === "gallery" ? 56 : 48}
-                          className={view === "gallery" ? "rounded-2xl ring-4 ring-surface" : ""}
-                        />
+                        <ModIcon id={p.id} icon={p.icon} size={view === "gallery" ? 56 : 48} className={view === "gallery" ? "rounded-2xl" : ""} />
                         <span className={`min-w-0 ${view === "gallery" ? "pt-7" : ""}`}>
                           <span className="block truncate text-[16px] font-semibold text-foreground">{p.name}</span>
                           {by(p) && <span className="block truncate text-[13px] text-muted">{format(t.by, { name: by(p) })}</span>}

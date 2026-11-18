@@ -1,6 +1,6 @@
 import { githubFetch } from "@/components/github-api";
 import { rawMainUrl } from "@/components/github-fresh";
-import { KINDS, type ModProject, type Ratings } from "@/components/mods-logic";
+import { KINDS, readRevoked, withoutRevoked, type ModProject, type Ratings } from "@/components/mods-logic";
 import { cached } from "@/lib/cache";
 
 // In the browser both come through the site service, which caches them; MODS_INDEX_URL points a build at another index.
@@ -17,9 +17,10 @@ const KNOWN = new Set<string>(KINDS.map(([k]) => k));
 
 function readIndex(index: unknown): ModProject[] | null {
   if (!index || typeof index !== "object") return null;
-  const { schema, projects } = index as { schema?: number; projects?: unknown };
+  const { schema, projects, revoked } = index as { schema?: number; projects?: unknown; revoked?: unknown };
   if (typeof schema !== "number" || schema > SCHEMA || !Array.isArray(projects)) return null;
-  return projects.filter(
+  // A taken-down file is never offered: its version goes, and so does a project with none left (index.md, `revoked`).
+  const listed = projects.filter(
     (p): p is ModProject =>
       p &&
       typeof p === "object" &&
@@ -30,6 +31,7 @@ function readIndex(index: unknown): ModProject[] | null {
       p.versions.length > 0 &&
       typeof p.versions[0]?.file?.name === "string",
   );
+  return withoutRevoked(listed, readRevoked(revoked));
 }
 
 async function getModsUncached(): Promise<ModProject[] | null> {
@@ -79,7 +81,15 @@ async function getSubmissionsUncached(login: string): Promise<Submission[] | nul
     const res = await githubFetch(`/search/issues?q=${encodeURIComponent(query)}&sort=created&order=desc&per_page=50`);
     if (!res.ok) throw new Error(`GitHub responded ${res.status} ${res.statusText}`);
     const { items } = (await res.json()) as {
-      items?: { number: number; title: string; state: string; html_url: string; created_at: string; body?: string; pull_request?: { merged_at?: string | null } }[];
+      items?: {
+        number: number;
+        title: string;
+        state: string;
+        html_url: string;
+        created_at: string;
+        body?: string;
+        pull_request?: { merged_at?: string | null };
+      }[];
     };
     return (items ?? [])
       .filter((i) => (i.body ?? "").toLowerCase().includes(marker))
@@ -110,4 +120,3 @@ async function getModPolicyUncached(): Promise<string | null> {
   }
 }
 export const getModPolicy = cached("getModPolicy", getModPolicyUncached);
-

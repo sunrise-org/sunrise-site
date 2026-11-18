@@ -124,20 +124,14 @@
       "progress": "En curso",
       "planned": "Previsto",
       "items": {
-        "shipped": [
-          "El launcher, en Windows, macOS y Linux",
-          "Mods de contenido y mods nativos en Rust",
-          "Un perfilador integrado que puedes compartir"
-        ],
+        "shipped": ["El launcher, en Windows, macOS y Linux", "Mods de contenido y mods nativos en Rust", "Un perfilador integrado que puedes compartir"],
         "progress": [
           "Paridad con vanilla en 26.3, primero redstone",
           "La API de mods nativa",
           "Mods de Forge con una capa de compatibilidad",
           "Más de una versión del juego"
         ],
-        "planned": [
-          "Mods de Fabric, después de Forge"
-        ]
+        "planned": ["Mods de Fabric, después de Forge"]
       }
     },
     "community": {
@@ -346,19 +340,13 @@
         "mod": "Mods",
         "native-mod": "Mods nativos",
         "modpack": "Modpacks",
-        "resourcepack": "Paquetes de recursos",
-        "shader": "Paquetes de shaders",
-        "shaderpack": "Paquetes de shaders (carpeta shaders/)",
-        "datapack": "Paquetes de datos"
+        "shader": "Paquetes de shaders"
       },
       "kindNames": {
         "mod": "Mod",
         "native-mod": "Mod nativo",
         "modpack": "Modpack",
-        "resourcepack": "Paquete de recursos",
-        "shader": "Paquete de shaders",
-        "shaderpack": "Paquete de shaders (carpeta shaders/)",
-        "datapack": "Paquete de datos"
+        "shader": "Paquete de shaders"
       },
       "sorts": {
         "updated": "Actualizados recientemente",

@@ -43,7 +43,7 @@ Java mod jars call and patch Minecraft's Java classes, and Sunrise has none. Wha
 
 ## Finding resource packs and modpacks
 
-The launcher's **Mods** page searches [Modrinth](https://modrinth.com) for Java mods, resource packs, modpacks and data packs, and Sunrise's registry for its own packages.
+The launcher's **Mods** page searches [Modrinth](https://modrinth.com) for Java mods, resource packs, data packs, shader packs and modpacks, and Sunrise's registry for Sunrise's own formats: mods (`.smod`), modpacks (`.spack`) and shader packs (`.sshader`).
 
 - Each result says how well it runs: **Works**, **Partly** or **Doesn't run**. For Java mods and resource packs, the default search selects versions made for 26.3; **Show everything** includes other versions. Things that don't run aren't offered for install.
 - **Install** downloads the file, checks it against the source's checksum, refuses anything that doesn't match, and puts it in the right folder with the packs it needs.

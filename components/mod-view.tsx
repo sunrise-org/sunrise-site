@@ -1,11 +1,12 @@
 import Image from "@/components/image";
 import Link from "@/components/link";
-import type { ReactNode } from "react";
-import { markdown } from "@/components/docs-markdown";
+import { Fragment, type ReactNode } from "react";
+import { markdown, type DocHeading } from "@/components/docs-markdown";
 import { DocsProse } from "@/components/docs-page-tools";
 import { CheckIcon, ChevronDownIcon, DownloadIcon, ShieldIcon, XIcon } from "@/components/icons";
 import { ModDownload } from "@/components/mod-download";
 import { ModEditLink } from "@/components/mod-edit-link";
+import { ModFileLink } from "@/components/mod-file-link";
 import { ModGallery } from "@/components/mod-gallery";
 import { ModRating } from "@/components/mod-rating";
 import { ModTabs, type ModTab } from "@/components/mod-tabs";
@@ -16,6 +17,7 @@ import {
   REGISTRY,
   apiLabel,
   buildsOn,
+  calendarDate,
   categoriesOf,
   categoryLabel,
   downloadsText,
@@ -72,26 +74,15 @@ function byHand(kind: string): ReactNode {
         the Native mods instance
       </>
     );
-  if (kind === "resourcepack")
-    return (
-      <>
-        put it in <code className={CODE}>resourcepacks/</code> beside <code className={CODE}>options.txt</code>, then turn it on in Options, then Resource Packs
-      </>
-    );
   if (kind === "modpack") return "a modpack lists registry mods: install them one by one, or wait for the launcher to install modpacks";
-  if (kind === "datapack")
+  if (kind === "shader")
     return (
       <>
-        put it in <code className={CODE}>datapacks/</code> inside a world&apos;s folder (<code className={CODE}>saves/WORLD/datapacks/</code>), then open the
-        world, or run <code className={CODE}>/reload</code> in it
+        put it in <code className={CODE}>shaderpacks/</code> beside <code className={CODE}>options.txt</code>, then pick it in Options, then Sunrise Settings,
+        then Shader Packs
       </>
     );
-  return (
-    <>
-      put it in <code className={CODE}>shaderpacks/</code> beside <code className={CODE}>options.txt</code>, then pick it in Options, then Sunrise Settings,
-      then Shader Packs
-    </>
-  );
+  return "install it with the launcher";
 }
 
 const CHIP =
@@ -132,9 +123,9 @@ function FileFacts({ p }: { p: ModProject }) {
         <div>
           <dt className="text-muted">Name</dt>
           <dd className="mt-0.5 break-all">
-            <a href={https(v.file.url)} className={LINK}>
+            <ModFileLink id={p.id} sha256={v.file.sha256} href={https(v.file.url)} className={LINK}>
               {v.file.name}
-            </a>
+            </ModFileLink>
           </dd>
         </div>
         <div>
@@ -239,7 +230,15 @@ function Links({ p }: { p: ModProject }) {
 
 function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={`panel-${id}`} data-mod-panel={id} role="tabpanel" aria-label={title} className="min-w-0">
+    <section
+      id={`panel-${id}`}
+      data-mod-panel={id}
+      role="tabpanel"
+      aria-labelledby={`tab-${id}`}
+      aria-label={title}
+      tabIndex={0}
+      className="min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xl"
+    >
       {children}
     </section>
   );
@@ -278,6 +277,9 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
     { id: "changelog", label: "Changelog" },
     { id: "versions", label: "Versions", count: p.versions.length },
   ];
+  // One id list for the description and every changelog, starting with the tabs' ids: a heading's anchor is unique on
+  // the page and never a tab's (a "Versions" heading becomes #versions-2), so the tabs can tell the two apart.
+  const headings: DocHeading[] = tabs.map((t) => ({ level: 2, text: t.label, id: t.id }));
 
   return (
     <main id="main-content" tabIndex={-1}>
@@ -301,7 +303,7 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
           <div className="mt-6 overflow-hidden rounded-3xl border border-line/70 bg-surface/92 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.6)] backdrop-blur-md">
             <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
               <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-start">
-                <ModIcon id={p.id} icon={https(p.icon)} size={104} className="rounded-3xl ring-4 ring-background" />
+                <ModIcon id={p.id} icon={https(p.icon)} size={104} className="rounded-3xl" />
                 <div className="min-w-0">
                   <p className="text-sm text-muted">
                     {KIND_NAMES[p.kind] ?? p.kind}
@@ -329,10 +331,10 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                       </>
                     )}
                     <span>{p.license}</span>
-                    {v.published && (
+                    {calendarDate(v.published) && (
                       <>
                         <Dot />
-                        <span>Updated {v.published}</span>
+                        <span>Updated {calendarDate(v.published)}</span>
                       </>
                     )}
                   </p>
@@ -341,6 +343,8 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
               </div>
               <div className="min-w-0 lg:max-w-[24rem] lg:pb-1">
                 <ModDownload
+                  id={p.id}
+                  sha256={v.file.sha256}
                   name={p.name}
                   url={https(v.file.url)}
                   fileName={v.file.name}
@@ -385,7 +389,7 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
               </p>
               {p.description && (
                 <div className="mt-6">
-                  <DocsProse html={markdown(p.description)} />
+                  <DocsProse html={markdown(p.description, headings)} />
                 </div>
               )}
               {(v.requires ?? []).length > 0 && (
@@ -416,11 +420,12 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                   <li key={x.version} className="relative">
                     <span aria-hidden className="absolute top-2 -left-[29px] size-2.5 rounded-full bg-accent ring-4 ring-background" />
                     <h2 className="text-[18px] font-semibold text-foreground">
-                      {x.version} <span className="text-sm font-normal text-muted">{[x.published, `Minecraft ${x.game}`].filter(Boolean).join(" · ")}</span>
+                      {x.version}{" "}
+                      <span className="text-sm font-normal text-muted">{[calendarDate(x.published), `Minecraft ${x.game}`].filter(Boolean).join(" · ")}</span>
                     </h2>
                     {x.changelog ? (
                       <div className="mt-2 text-[15px]">
-                        <DocsProse html={markdown(x.changelog)} />
+                        <DocsProse html={markdown(x.changelog, headings)} />
                       </div>
                     ) : (
                       <p className="mt-2 text-[15px] text-muted">No notes for this version.</p>
@@ -447,40 +452,49 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                     {p.versions.map((x, i) => {
                       const b = buildsOn(x);
                       return (
-                        <tr key={x.version} className="border-t border-line">
-                          <td className="px-4 py-3 font-semibold text-foreground">
-                            {x.version}
-                            {i === 0 && (
-                              <span className="ml-2 rounded-md bg-success-ink/15 px-1.5 py-0.5 text-[11px] font-medium text-success-ink">Latest</span>
-                            )}
-                          </td>
-                          <td className="px-4 py-3">{x.game}</td>
-                          <td className="px-4 py-3 text-muted">{x.published ?? "–"}</td>
-                          <td className="px-4 py-3 text-muted tabular-nums">{fileSize(x.file.size)}</td>
-                          <td className={`px-4 py-3 ${b ? (b.ok ? "text-success-ink" : "text-danger-ink") : "text-muted"}`} title={b?.text ?? apiLabel(x.api)}>
-                            {b ? (
-                              <span className="inline-flex items-center gap-1">
-                                {b.ok ? <CheckIcon className="size-3.5" /> : <XIcon className="size-3.5" />}
-                                {b.ok ? "Builds" : "Broken"}
-                              </span>
-                            ) : apiLabel(x.api) ? (
-                              "Pinned"
-                            ) : (
-                              "–"
-                            )}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            {https(x.file.url) && (
-                              <a
-                                href={https(x.file.url)}
-                                className="inline-flex h-8 items-center rounded-lg bg-lavender px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-sky-surface"
-                              >
-                                <DownloadIcon className="mr-1.5 size-3.5" />
-                                Download
-                              </a>
-                            )}
-                          </td>
-                        </tr>
+                        <Fragment key={x.version}>
+                          <tr className="border-t border-line">
+                            <td className="px-4 pt-3 pb-1 font-semibold text-foreground">
+                              {x.version}
+                              {i === 0 && (
+                                <span className="ml-2 rounded-md bg-success-ink/15 px-1.5 py-0.5 text-[11px] font-medium text-success-ink">Latest</span>
+                              )}
+                            </td>
+                            <td className="px-4 pt-3 pb-1">{x.game}</td>
+                            <td className="px-4 pt-3 pb-1 text-muted">{calendarDate(x.published) || "–"}</td>
+                            <td className="px-4 pt-3 pb-1 text-muted tabular-nums">{fileSize(x.file.size)}</td>
+                            <td className={`px-4 pt-3 pb-1 ${b ? (b.ok ? "text-success-ink" : "text-danger-ink") : "text-muted"}`}>
+                              {b ? (
+                                <span className="inline-flex items-center gap-1">
+                                  {b.ok ? <CheckIcon className="size-3.5 shrink-0" /> : <XIcon className="size-3.5 shrink-0" />}
+                                  {b.label}
+                                </span>
+                              ) : (
+                                apiLabel(x.api) || "–"
+                              )}
+                            </td>
+                            <td className="px-4 pt-3 pb-1 text-right">
+                              {https(x.file.url) && (
+                                <ModFileLink
+                                  id={p.id}
+                                  sha256={x.file.sha256}
+                                  href={https(x.file.url)}
+                                  label={`Download ${p.name} ${x.version}`}
+                                  className="inline-flex h-8 items-center rounded-lg bg-lavender px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-sky-surface"
+                                >
+                                  <DownloadIcon className="mr-1.5 size-3.5" />
+                                  Download
+                                </ModFileLink>
+                              )}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td colSpan={6} className="px-4 pb-3 text-[12px] text-muted">
+                              {b?.detail && <span className="mb-1 block text-danger-ink">{b.detail}</span>}
+                              SHA-256 <span className="font-mono break-all text-foreground/80">{x.file.sha256}</span>
+                            </td>
+                          </tr>
+                        </Fragment>
                       );
                     })}
                   </tbody>
@@ -494,18 +508,18 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
               <dl>
                 <Row k="Minecraft">{v.game}</Row>
                 {v.side && <Row k="Side">{v.side === "client" ? "Client" : v.side}</Row>}
-                {apiLabel(v.api) && <Row k="Made on">{apiLabel(v.api).replace(/^made on /, "")}</Row>}
-                {build && (
-                  <Row k="Today's Sunrise">
-                    <span className={build.ok ? "text-success-ink" : "text-danger-ink"}>
-                      <span className="inline-flex items-center gap-1">
-                        {build.ok ? <CheckIcon className="size-3.5" /> : <XIcon className="size-3.5" />}
-                        {build.ok ? "Builds" : "Doesn't build"}
-                      </span>
-                    </span>
-                  </Row>
-                )}
+                {apiLabel(v.api) && <Row k={v.api?.startsWith("native-") ? "Made on" : "Mod API"}>{apiLabel(v.api).replace(/^(made on |API )/, "")}</Row>}
               </dl>
+              {build && (
+                <div className={`mt-3 border-t border-line pt-3 ${build.ok ? "text-success-ink" : "text-danger-ink"}`}>
+                  <p className="inline-flex items-center gap-1.5 font-medium">
+                    {build.ok ? <CheckIcon className="size-3.5 shrink-0" /> : <XIcon className="size-3.5 shrink-0" />}
+                    {build.label}
+                  </p>
+                  {build.detail && <p className="mt-1 text-[13px] break-words">{build.detail}</p>}
+                  {!build.ok && <p className="mt-1 text-[13px] text-muted">From the registry&apos;s daily check.</p>}
+                </div>
+              )}
               {p.kind === "mod" && (
                 <div className="mt-3 border-t border-line pt-3">
                   <p className="text-muted">What it may do</p>

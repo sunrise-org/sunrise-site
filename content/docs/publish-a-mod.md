@@ -27,12 +27,15 @@ Take your `.smod` from your computer to the mod registry, where players find it 
 > [!TIP] Shader packs
 > A shader pack in Sunrise's own format is packed with `sunrise-shader pack <folder>`, which writes `<id>-<version>.sshader` ([the format](/docs/api/shaders)). The rest of this page is the same.
 
-## What the registry accepts today
+## What the registry lists
 
-- **A mod with data only:** yes, through the form below.
-- **A mod with Rust code:** not through the form yet. Its code-mod kind is still the old `.smod` bundle, which Sunrise doesn't load ([older mod systems](/docs/what-changed)).
+Sunrise's own formats only, all through the form below:
 
-Until the form takes a `.smod` with code, publish a code mod as a release of your own GitHub repository, and say in its README which game build it pins. Players install a native mod from there with **Add from GitHub** ([Install from GitHub](/docs/modding/how-to/native-mods/install-from-github)).
+- **Mods** (`.smod`): a content mod with data only, or a [native mod](/docs/modding/how-to/native-mods) whose `sunrise-mod.toml` has a `[native]` table. A reviewer reads a native mod's source before it is listed.
+- **Modpacks** (`.spack`) of mods the registry lists.
+- **Shader packs** in Sunrise's own format (`.sshader`).
+
+Resource packs, data packs and `.zip` shader packs aren't listed: publish them on [Modrinth](https://modrinth.com), where the launcher's Mods page finds them too. A native mod can also be a release of your own GitHub repository, which players add with **Add from GitHub** ([Install from GitHub](/docs/modding/how-to/native-mods/install-from-github)).
 
 ## Step 2: Sign it (optional, recommended)
 
@@ -65,7 +68,7 @@ Sunrise uses [minisign](https://jedisct1.github.io/minisign/).
 
 Open [playsunrise.net/mods/submit](/mods/submit) and sign in with GitHub. The page reads only your public profile.
 
-- **The file:** the kind (mod or shader pack), the file, its id and version, the Minecraft version (26.3) and what changed.
+- **The file:** the kind (mod, native mod, modpack or shader pack), the file, its project id and version, the Minecraft version (26.3) and, optionally, release notes.
 - **Its page:** the name, a one-line summary, a description in Markdown, the authors, the licence, the source address, 1 to 3 categories and, for a new project, a square PNG icon of 64 to 1024 pixels and at most 256 KiB.
 - **Signature:** your public key, for a new project, and the file's `.minisig`.
 

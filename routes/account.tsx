@@ -5,13 +5,13 @@ import { pageMetadata } from "@/components/site";
 export const metadata = {
   ...pageMetadata({
     title: "Your account on Sunrise mods",
-    description: "The GitHub account you sign in to Sunrise's mod registry with: what Sunrise keeps, signing out, and deleting it.",
-    path: "/mods/account",
+    description: "The GitHub account you sign in to Sunrise's mod registry with: what Sunrise keeps about it, and signing out.",
+    path: "/account",
   }),
   robots: { index: false },
 };
 
-export default function ModAccountPage() {
+export default function AccountPage() {
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-4xl px-6 pt-32 pb-24 sm:pt-36 lg:px-10">
       <Link href="/mods" className="text-sm font-medium text-muted transition-colors hover:text-foreground">

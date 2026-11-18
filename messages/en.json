@@ -124,20 +124,9 @@
       "progress": "In progress",
       "planned": "Planned",
       "items": {
-        "shipped": [
-          "The launcher, on Windows, macOS and Linux",
-          "Content mods and native Rust mods",
-          "A built-in profiler you can share from"
-        ],
-        "progress": [
-          "Vanilla parity on 26.3, redstone first",
-          "The native mod API",
-          "Forge mods through a compatibility layer",
-          "More than one game version"
-        ],
-        "planned": [
-          "Fabric mods, after Forge"
-        ]
+        "shipped": ["The launcher, on Windows, macOS and Linux", "Content mods and native Rust mods", "A built-in profiler you can share from"],
+        "progress": ["Vanilla parity on 26.3, redstone first", "The native mod API", "Forge mods through a compatibility layer", "More than one game version"],
+        "planned": ["Fabric mods, after Forge"]
       }
     },
     "community": {
@@ -346,19 +335,13 @@
         "mod": "Mods",
         "native-mod": "Native mods",
         "modpack": "Modpacks",
-        "resourcepack": "Resource packs",
-        "shader": "Shader packs",
-        "shaderpack": "Shader packs (shaders/ folder)",
-        "datapack": "Data packs"
+        "shader": "Shader packs"
       },
       "kindNames": {
         "mod": "Mod",
         "native-mod": "Native mod",
         "modpack": "Modpack",
-        "resourcepack": "Resource pack",
-        "shader": "Shader pack",
-        "shaderpack": "Shader pack (shaders/ folder)",
-        "datapack": "Data pack"
+        "shader": "Shader pack"
       },
       "sorts": {
         "updated": "Recently updated",

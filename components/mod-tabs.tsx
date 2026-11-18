@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 export type ModTab = { id: string; label: string; count?: number };
 
@@ -8,14 +8,19 @@ export type ModTab = { id: string; label: string; count?: number };
 // shows one at a time, keeps it in the address (#gallery) and marks the container so the CSS hides the others.
 export function ModTabs({ tabs }: { tabs: ModTab[] }) {
   const [active, setActive] = useState(tabs[0]?.id ?? "");
+  const list = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fromHash = () => {
       const id = decodeURIComponent(window.location.hash.slice(1));
       if (!id || tabs.some((t) => t.id === id)) return setActive(id || tabs[0].id);
       // A heading's anchor (#install, from a changelog's Markdown) opens the tab it is in rather than hiding it.
-      const panel = document.getElementById(id)?.closest<HTMLElement>("[data-mod-panel]")?.dataset.modPanel;
-      if (panel && tabs.some((t) => t.id === panel)) setActive(panel);
+      const target = document.getElementById(id);
+      const panel = target?.closest<HTMLElement>("[data-mod-panel]")?.dataset.modPanel;
+      if (!target || !panel || !tabs.some((t) => t.id === panel)) return;
+      setActive(panel);
+      // The browser didn't scroll to it while its panel was hidden.
+      requestAnimationFrame(() => target.scrollIntoView());
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -35,13 +40,26 @@ export function ModTabs({ tabs }: { tabs: ModTab[] }) {
     window.history.replaceState(window.history.state, "", url);
   };
 
+  // Arrow keys, Home and End move between tabs, and only the active one is a Tab stop, as the staff panel's tabs do.
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = tabs.findIndex((t) => t.id === active);
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length];
+    pick(next.id);
+    list.current?.querySelector<HTMLButtonElement>(`#tab-${next.id}`)?.focus();
+  };
+
   return (
-    <div role="tablist" aria-label="Project" className="-mb-px flex gap-1 overflow-x-auto">
+    <div ref={list} role="tablist" aria-label="Project" onKeyDown={onKey} className="-mb-px flex gap-1 overflow-x-auto">
       {tabs.map((t) => (
         <button
           key={t.id}
+          id={`tab-${t.id}`}
           type="button"
           role="tab"
+          tabIndex={active === t.id ? 0 : -1}
           aria-selected={active === t.id}
           aria-controls={`panel-${t.id}`}
           onClick={() => pick(t.id)}

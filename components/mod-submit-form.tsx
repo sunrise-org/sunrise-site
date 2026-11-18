@@ -158,7 +158,10 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
       if (!id) setId(m[1]);
       if (version && !version.value) version.value = m[2];
     }
-    if (!picked || !kinds) return;
+    if (!picked) return;
+    // Said as soon as it is picked, not at submit: the same checks submit makes.
+    if (!kinds) return setProblems((p) => ({ ...p, file: `${name} isn't a .smod, .spack or .sshader, so the registry can't list it.` }));
+    if (picked.size > MAX_FILE) return setProblems((p) => ({ ...p, file: `${name} is over 64 MB, the registry's limit.` }));
     if (kinds.length === 1) return pickKind(kinds[0]);
     const sniffed = await SNIFF[extension(name)](picked);
     if (sniffed) {
@@ -335,8 +338,8 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
               <input
                 name="file"
                 type="file"
-                // iOS greys out unknown extensions (.smod…) without octet-stream; submit checks the extension.
-                accept=".smod,.spack,.sshader,application/zip,application/octet-stream"
+                // iOS greys out unknown extensions (.smod…) without octet-stream; picking a file checks the extension.
+                accept=".smod,.spack,.sshader,application/octet-stream"
                 required
                 onChange={onFile}
                 aria-invalid={Boolean(problems.file)}
