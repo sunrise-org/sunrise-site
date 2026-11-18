@@ -168,7 +168,7 @@ function Publisher({ p, editable }: { p: ModProject; editable: boolean }) {
             <dd className="mt-1.5 flex flex-wrap gap-x-3 gap-y-2">
               {people.map((o) => (
                 <a key={o} href={`https://github.com/${o}`} className="inline-flex items-center gap-2 font-medium text-foreground transition-colors hover:text-foreground">
-                  <Image src={`https://avatars.githubusercontent.com/${o}?s=48`} alt="" width={24} height={24} unoptimized className="size-6 rounded-[6px]" />@{o}
+                  <Image src={`https://avatars.githubusercontent.com/${o}?size=128`} alt="" width={24} height={24} unoptimized className="size-6 rounded-[6px]" />@{o}
                 </a>
               ))}
             </dd>
