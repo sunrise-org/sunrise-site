@@ -12,7 +12,7 @@ Sunrise is made by its own team, Umut, Xmilon, Ari and Isloka, with everyone who
 
 - **Read the docs.** The [docs](/docs) start with two paths, one for playing and one for making mods.
 - **Make a mod.** The SDK and the typed mod API are ready: the [modding quickstart](/docs/make-a-mod) gets your first mod packed in a few minutes.
-- **Browse and publish mods.** The [mod registry](/mods) lists mods, modpacks, resource packs, data packs and shader packs made for Sunrise, each reviewed before it is listed.
+- **Browse and publish mods.** The [mod registry](/mods) lists mods, modpacks and shader packs in Sunrise's own formats, each reviewed before it is listed. Resource packs, data packs and `.zip` shader packs come from [Modrinth](https://modrinth.com), through the launcher.
 - **See where things stand.** [Development](/development) shows what has shipped, what is in progress and every capability of the native mod API.
 
 ## What comes next

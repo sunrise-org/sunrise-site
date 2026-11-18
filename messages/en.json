@@ -30,7 +30,8 @@
     "openMenu": "Open the menu",
     "closeMenu": "Close the menu",
     "unseen": ", {n} new",
-    "unseenMenu": "{n} new"
+    "unseenMenu": "{n} new",
+    "account": "Your account"
   },
   "footer": {
     "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
@@ -123,20 +124,9 @@
       "progress": "In progress",
       "planned": "Planned",
       "items": {
-        "shipped": [
-          "The launcher, on Windows, macOS and Linux",
-          "Content mods and native Rust mods",
-          "A built-in profiler you can share from"
-        ],
-        "progress": [
-          "Vanilla parity on 26.3, redstone first",
-          "The native mod API",
-          "Forge mods through a compatibility layer",
-          "More than one game version"
-        ],
-        "planned": [
-          "Fabric mods, after Forge"
-        ]
+        "shipped": ["The launcher, on Windows, macOS and Linux", "Content mods and native Rust mods", "A built-in profiler you can share from"],
+        "progress": ["Vanilla parity on 26.3, redstone first", "The native mod API", "Forge mods through a compatibility layer", "More than one game version"],
+        "planned": ["Fabric mods, after Forge"]
       }
     },
     "community": {
@@ -316,8 +306,8 @@
   },
   "mods": {
     "meta": {
-      "title": "Sunrise mods, modpacks, resource packs, shader packs and data packs",
-      "description": "Mods, modpacks, resource packs, shader packs and data packs made for Sunrise. Each one was reviewed before it was listed, and the launcher checks every file before it installs it."
+      "title": "Sunrise mods, modpacks and shader packs",
+      "description": "Mods, native mods, modpacks and shader packs made for Sunrise. Each one was reviewed before it was listed, and the launcher checks every file before it installs it."
     },
     "srTitle": "Sunrise mods",
     "live": {
@@ -340,33 +330,26 @@
       "mine": "Your mods",
       "submit": "Submit yours",
       "kindGroup": "Kind",
-      "orderGroup": "Order",
       "all": "All",
       "kinds": {
         "mod": "Mods",
         "native-mod": "Native mods",
         "modpack": "Modpacks",
-        "resourcepack": "Resource packs",
-        "shader": "Shader packs",
-        "shaderpack": "Shader packs (shaders/ folder)",
-        "datapack": "Data packs"
+        "shader": "Shader packs"
       },
       "kindNames": {
         "mod": "Mod",
         "native-mod": "Native mod",
         "modpack": "Modpack",
-        "resourcepack": "Resource pack",
-        "shader": "Shader pack",
-        "shaderpack": "Shader pack (shaders/ folder)",
-        "datapack": "Data pack"
+        "shader": "Shader pack"
       },
       "sorts": {
+        "updated": "Recently updated",
         "downloads": "Most downloaded",
         "rating": "Best rated",
         "name": "Name"
       },
       "category": "Category",
-      "everyCategory": "Every category",
       "categories": {
         "adventure": "Adventure",
         "decoration": "Decoration",
@@ -409,28 +392,7 @@
         "kitchen-sink": "Kitchen sink",
         "lightweight": "Lightweight",
         "multiplayer": "Multiplayer",
-        "quests": "Quests",
-        "8x": "8x",
-        "16x": "16x",
-        "32x": "32x",
-        "48x": "48x",
-        "64x": "64x",
-        "128x": "128x",
-        "256x": "256x",
-        "512x": "512x",
-        "audio": "Audio",
-        "blocks": "Blocks",
-        "core-shaders": "Core shaders",
-        "entities": "Entities",
-        "environment": "Environment",
-        "fonts": "Fonts",
-        "gui": "GUI",
-        "items": "Items",
-        "locale": "Locale",
-        "models": "Models",
-        "simplistic": "Simplistic",
-        "themed": "Themed",
-        "tweaks": "Tweaks"
+        "quests": "Quests"
       },
       "count": "{n} projects",
       "countOf": "{shown} of {n} projects",
@@ -448,7 +410,21 @@
         "rated": "Rated {mean} out of 5",
         "github": "{n} stars on GitHub",
         "githubOne": "{n} star on GitHub"
-      }
+      },
+      "views": {
+        "group": "View",
+        "list": "List",
+        "grid": "Grid",
+        "gallery": "Gallery"
+      },
+      "heroTitle": "Mods for Sunrise",
+      "heroBody": "Mods, native mods, packs and shaders. A person reviewed each one before it was listed.",
+      "creators": "For creators",
+      "filters": "Filters",
+      "updatedOn": "Updated {date}",
+      "sortLabel": "Sort",
+      "account": "Your account",
+      "by": "by {name}"
     }
   },
   "faq": {

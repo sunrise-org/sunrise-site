@@ -44,7 +44,7 @@ export function ModIcon({ id, icon, size = 48, className = "" }: { id: string; i
         width={size}
         height={size}
         unoptimized
-        className={`shrink-0 rounded-xl bg-lavender object-cover [image-rendering:pixelated] ${className}`}
+        className={`shrink-0 rounded-xl object-cover [image-rendering:pixelated] ${className}`}
         style={{ width: size, height: size }}
       />
     );

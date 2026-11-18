@@ -3,7 +3,7 @@
 import Link from "@/components/link";
 import { usePathname } from "@/lib/navigation";
 import { Suspense, useEffect, useState, useSyncExternalStore, useRef } from "react";
-import { DiscordIcon, GitHubIcon, MenuIcon, XIcon } from "@/components/icons";
+import { DiscordIcon, GitHubIcon, MenuIcon, UserIcon, XIcon } from "@/components/icons";
 import { HeaderExtras } from "@/components/header-extras";
 import { LogoLink } from "@/components/logo-link";
 import type { LauncherBuild } from "@/components/github-releases";
@@ -65,23 +65,37 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
   useEffect(() => {
     const element = header.current;
     if (!element) return;
-    let previous = window.scrollY, travel = 0, direction = 0, frame = 0;
-    const show = () => { delete element.dataset.retracted; };
+    let previous = window.scrollY,
+      travel = 0,
+      direction = 0,
+      frame = 0;
+    const show = () => {
+      delete element.dataset.retracted;
+    };
     const update = () => {
       frame = 0;
-      const y = window.scrollY, delta = y - previous, next = Math.sign(delta);
+      const y = window.scrollY,
+        delta = y - previous,
+        next = Math.sign(delta);
       previous = y;
       if (next !== direction) travel = 0;
-      direction = next; travel += Math.abs(delta);
+      direction = next;
+      travel += Math.abs(delta);
       if (menuOpen || y < 120 || element.querySelector(":focus-visible")) show();
       else if (next < 0 && travel > 10) show();
       else if (next > 0 && travel > 32) element.dataset.retracted = "";
     };
-    const scroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const scroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
     show();
     window.addEventListener("scroll", scroll, { passive: true });
     element.addEventListener("focusin", show);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", scroll); element.removeEventListener("focusin", show); };
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scroll);
+      element.removeEventListener("focusin", show);
+    };
   }, [menuOpen]);
   const [menuPath, setMenuPath] = useState(pathname);
   if (menuOpen && menuPath !== pathname) {
@@ -95,27 +109,38 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
     document.body.style.overflow = "hidden";
     const background = [...document.querySelectorAll<HTMLElement>("main, footer, #cat-visitors")];
     const previousInert = background.map((node) => node.inert);
-    background.forEach((node) => node.inert = true);
+    background.forEach((node) => (node.inert = true));
     const desktop = matchMedia("(min-width: 64rem)");
-    const resize = () => { if (desktop.matches) setMenuOpen(false); };
+    const resize = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
         header.current?.querySelector<HTMLButtonElement>('[aria-controls="mobile-menu"]')?.focus();
       }
       if (event.key === "Tab") {
-        const controls = [...(header.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [])].filter((node) => node.getClientRects().length);
-        const first = controls[0], last = controls.at(-1);
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+        const controls = [...(header.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? [])].filter(
+          (node) => node.getClientRects().length,
+        );
+        const first = controls[0],
+          last = controls.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     desktop.addEventListener("change", resize);
     return () => {
-      window.removeEventListener("keydown", onKey); desktop.removeEventListener("change", resize);
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", resize);
       document.body.style.overflow = previousOverflow;
-      background.forEach((node, i) => node.inert = previousInert[i]);
+      background.forEach((node, i) => (node.inert = previousInert[i]));
     };
   }, [menuOpen]);
 
@@ -167,6 +192,15 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
               <DiscordIcon className="size-[18px]" />
             </a>
           )}
+          <Link
+            href="/account"
+            aria-label={t.account}
+            title={t.account}
+            aria-current={pathname === "/account" ? "page" : undefined}
+            className="hidden size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface/80 hover:text-foreground min-[400px]:inline-flex aria-[current=page]:bg-lavender aria-[current=page]:text-foreground"
+          >
+            <UserIcon className="size-[18px]" />
+          </Link>
           <a
             href={GITHUB_URL}
             className="hidden h-9 items-center gap-2 px-3 text-sm text-muted transition-colors hover:text-foreground sm:inline-flex lg:hidden xl:inline-flex"
@@ -174,10 +208,7 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
             <GitHubIcon className="size-4" />
             GitHub
           </a>
-          <LauncherLink
-            build={launcher}
-            className="sun-button soft-press inline-flex h-10 items-center rounded-full px-4 text-sm font-medium text-white"
-          >
+          <LauncherLink build={launcher} className="sun-button soft-press inline-flex h-10 items-center rounded-full px-4 text-sm font-medium text-white">
             {t.download}
           </LauncherLink>
           <button
@@ -218,12 +249,27 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
             ))}
             {DISCORD_URL && (
               <li>
-                <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-muted transition-colors hover:bg-surface/80">
+                <a
+                  href={DISCORD_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-muted transition-colors hover:bg-surface/80"
+                >
                   <DiscordIcon className="size-4" />
                   Discord
                 </a>
               </li>
             )}
+            <li>
+              <Link
+                href="/account"
+                onClick={() => setMenuOpen(false)}
+                className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-muted transition-colors hover:bg-surface/80"
+              >
+                <UserIcon className="size-4" />
+                {t.account}
+              </Link>
+            </li>
             <li>
               <a href={GITHUB_URL} className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-muted transition-colors hover:bg-surface/80">
                 <GitHubIcon className="size-4" />

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/link";
+import { ThemedSelect } from "@/components/themed-select";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import {
   CategoriesField,
@@ -16,7 +17,7 @@ import {
 } from "@/components/mod-page-fields";
 import { CATEGORIES, KIND_NAMES, KINDS, type ModProject } from "@/components/mods-logic";
 import { AREA, CARD, Field, GHOST_SM, INPUT, LINK, PRIMARY, SECONDARY_SM } from "@/components/staff/ui";
-import { smodKind, zipKind } from "@/components/zip-kind";
+import { smodKind } from "@/components/zip-kind";
 
 const API = "/api/mods";
 const REGISTRY = "https://github.com/sunrise-org/sunrise-mods";
@@ -27,22 +28,16 @@ const EXTENSIONS: Record<string, string[]> = {
   smod: ["mod", "native-mod"],
   spack: ["modpack"],
   sshader: ["shader"],
-  zip: ["resourcepack", "datapack", "shaderpack"],
 };
 const KIND_OPTIONS: Record<string, string> = {
   mod: "Mod (.smod)",
   "native-mod": "Native mod (.smod with [native])",
   modpack: "Modpack (.spack)",
-  resourcepack: "Resource pack (.zip)",
   shader: "Shader pack (.sshader, Sunrise's own format)",
-  shaderpack: "Shader pack (.zip with a shaders/ folder)",
-  datapack: "Data pack (.zip)",
 };
-const ZIP_KINDS = "a Resource pack, a Data pack or a Shader pack (shaders/ folder)";
-const SNIFF: Record<string, (file: Blob) => Promise<string | null>> = { smod: smodKind, zip: zipKind };
+const SNIFF: Record<string, (file: Blob) => Promise<string | null>> = { smod: smodKind };
 const ASK: Record<string, string> = {
   smod: "Which kind of .smod is it? Pick Native mod if its sunrise-mod.toml has a [native] table, Mod if not.",
-  zip: `Which kind of .zip is it? Pick ${ZIP_KINDS} under Kind.`,
 };
 
 /** A project the registry lists: a submission with its id adds a version to it. */
@@ -50,8 +45,30 @@ export type KnownProject = { id: string; kind: string; name: string; icon: strin
 
 type Me = { login: string; csrf: string };
 type Result = { ok: true; url: string } | { ok: false; message: string } | { pending: true };
-type Problems = Partial<Record<"file" | "kind" | "description" | "categories" | "tags" | "icon" | "shots" | "own", string>>;
-const extension = (name: string) => name.split(".").pop()?.toLowerCase() ?? "";
+type Problems = Partial<Record<"file" | "kind" | "description" | "categories" | "tags" | "icon" | "shots", string>>;
+// Suggestions only: the registry takes any SPDX expression.
+const LICENCES = [
+  "MIT",
+  "Apache-2.0",
+  "MIT OR Apache-2.0",
+  "MPL-2.0",
+  "GPL-3.0-only",
+  "GPL-3.0-or-later",
+  "LGPL-3.0-only",
+  "AGPL-3.0-only",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unlicense",
+  "CC0-1.0",
+  "CC-BY-4.0",
+  "CC-BY-SA-4.0",
+  "CC-BY-NC-4.0",
+  "CC-BY-NC-SA-4.0",
+];
+// The part after the last dot ("" without one), looked up only among EXTENSIONS' own keys (never "constructor").
+const extension = (name: string) => (name.includes(".") ? (name.split(".").pop()?.toLowerCase() ?? "") : "");
+const kindsOf = (name: string): string[] | undefined => (Object.hasOwn(EXTENSIONS, extension(name)) ? EXTENSIONS[extension(name)] : undefined);
 
 function Hint({ children }: { children: ReactNode }) {
   return <span className="mt-1.5 block text-[13px] leading-relaxed text-muted">{children}</span>;
@@ -73,7 +90,6 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
   const [tags, setTags] = useState("");
   const [icon, setIcon] = useState<File | null>(null);
   const [shots, setShots] = useState<Shot[]>([]);
-  const [ownWork, setOwnWork] = useState(false);
   const [problems, setProblems] = useState<Problems>({});
   const [filled, setFilled] = useState("");
   const existing = known.find((p) => p.id === id.trim());
@@ -136,18 +152,23 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0];
     const name = picked?.name ?? "";
-    const kinds = EXTENSIONS[extension(name)];
+    const kinds = kindsOf(name);
     setProblems((p) => ({ ...p, file: undefined, kind: undefined }));
     setKindNote("");
-    const m = name.match(/^([a-z0-9_]{1,64})-([A-Za-z0-9][A-Za-z0-9._-]*)\.(smod|spack|zip|sshader)$/);
+    if (!picked) return;
+    // Said as soon as it is picked, not at submit: the same checks submit makes, before the name fills anything in.
+    if (!kinds) return setProblems((p) => ({ ...p, file: `${name} isn't a .smod, .spack or .sshader, so the registry can't list it.` }));
+    if (picked.size > MAX_FILE) return setProblems((p) => ({ ...p, file: `${name} is over 64 MB, the registry's limit.` }));
+    const m = name.match(/^([a-z0-9_]{1,64})-([A-Za-z0-9][A-Za-z0-9._-]*)\.(smod|spack|sshader)$/);
     if (m) {
       const version = control("version");
       if (!id) setId(m[1]);
       if (version && !version.value) version.value = m[2];
     }
-    if (!picked || !kinds) return;
     if (kinds.length === 1) return pickKind(kinds[0]);
     const sniffed = await SNIFF[extension(name)](picked);
+    // Another file was picked while this one was read: its answer no longer applies.
+    if (e.target.files?.[0] !== picked) return;
     if (sniffed) {
       pickKind(sniffed);
       setKindNote(`It reads as a ${KIND_NAMES[sniffed].toLowerCase()}: the kind is set to that. Change it if that's wrong.`);
@@ -165,9 +186,9 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
     const picked = (f.elements.namedItem("file") as HTMLInputElement).files?.[0];
     const sig = (f.elements.namedItem("signature") as HTMLInputElement).files?.[0];
     const found: Problems = {};
-    const kinds = picked ? EXTENSIONS[extension(picked.name)] : undefined;
+    const kinds = picked ? kindsOf(picked.name) : undefined;
     if (!picked) found.file = "Pick the file to submit.";
-    else if (!kinds) found.file = `${picked.name} isn't a .smod, .spack, .sshader or .zip.`;
+    else if (!kinds) found.file = `${picked.name} isn't a .smod, .spack or .sshader.`;
     else if (picked.size > MAX_FILE) found.file = `${picked.name} is over 64 MB, the registry's limit.`;
     else if (!kinds.includes(kind))
       found.kind = ASK[extension(picked.name)] ?? `A .${extension(picked.name)} is a ${KIND_NAMES[kinds[0]].toLowerCase()}: pick that kind.`;
@@ -177,7 +198,6 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
     found.tags = parsed.problem;
     if (problems.icon) found.icon = problems.icon;
     else if (!icon && !existing) found.icon = "Upload an icon: a square PNG, 64 to 1024 pixels, at most 256 KiB.";
-    if (kind === "shaderpack" && !ownWork) found.own = "A shaders/-folder pack is listed only by its author, under a licence that lets the registry hand it out.";
     if (Object.values(found).some(Boolean)) {
       setProblems(found);
       setResult({ ok: false, message: "Some fields need a change: they are marked above." });
@@ -185,8 +205,7 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
       return;
     }
     setProblems({});
-    if (sig && !sig.name.toLowerCase().endsWith(".minisig"))
-      return setResult({ ok: false, message: `${sig.name} isn't a .minisig signature.` });
+    if (sig && !sig.name.toLowerCase().endsWith(".minisig")) return setResult({ ok: false, message: `${sig.name} isn't a .minisig signature.` });
     if (!picked) return;
     const again = (name: string) =>
       `Your browser can't read ${name} any more: it changed, moved or is open in another program since you picked it (a new build?). Pick it again, then submit.`;
@@ -227,12 +246,13 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
       source: v("source"),
       categories,
       tags: parsed.tags,
-      own_work: kind === "shaderpack" && ownWork,
       key: optional(v("key")),
       signature: optional(signature.trim()),
       version: v("version"),
       game: v("game"),
       changelog: (f.elements.namedItem("changelog") as HTMLTextAreaElement).value,
+      // The rights confirmation below (required): the registry records it from step (2), as the DCO doesn't cover the file.
+      own_work: true,
     };
     const body = new FormData();
     body.append("entry", JSON.stringify(entry));
@@ -252,7 +272,6 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
         setTags("");
         setIcon(null);
         setShots([]);
-        setOwnWork(false);
         setKindNote("");
         setFilled("");
       } else {
@@ -307,27 +326,26 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
           <fieldset className={`${CARD} space-y-4`}>
             <legend className="sr-only">The file</legend>
             <h2 className="font-display text-xl font-semibold text-foreground">The file</h2>
-            <Field label="Kind">
-              <select name="kind" value={kind} onChange={(e) => pickKind(e.target.value)} className={INPUT} aria-invalid={Boolean(problems.kind)}>
-                {kind === "" && (
-                  <option value="" disabled>
-                    Pick the kind
-                  </option>
-                )}
-                {KINDS.map(([k]) => (
-                  <option key={k} value={k}>
-                    {KIND_OPTIONS[k]}
-                  </option>
-                ))}
-              </select>
+            <div>
+              <span id="kind-label" className="mb-1.5 block text-[13px] font-medium text-muted">
+                Kind
+              </span>
+              <ThemedSelect
+                labelledBy="kind-label"
+                value={kind}
+                placeholder="Pick the kind"
+                options={KINDS.map(([k]) => ({ value: k, label: KIND_OPTIONS[k] }))}
+                onChange={pickKind}
+                invalid={Boolean(problems.kind)}
+              />
               <Problem id="kind-problem" text={problems.kind} />
-            </Field>
+            </div>
             <Field label="File">
               <input
                 name="file"
                 type="file"
-                // iOS greys out unknown extensions (.smod…) without octet-stream; submit checks the extension.
-                accept=".smod,.spack,.zip,.sshader,application/zip,application/octet-stream"
+                // iOS greys out unknown extensions (.smod…) without octet-stream; picking a file checks the extension.
+                accept=".smod,.spack,.sshader,application/octet-stream"
                 required
                 onChange={onFile}
                 aria-invalid={Boolean(problems.file)}
@@ -336,35 +354,17 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
               {kindNote && <span className="mt-1.5 block text-[13px] text-muted">{kindNote}</span>}
               <Problem id="file-problem" text={problems.file} />
               <Hint>
-                A .smod (a content mod, or a native mod with a <code className={code}>[native]</code> table), a .spack, a .sshader, or a .zip: a resource pack, a data pack (<code className={code}>pack.mcmeta</code> and{" "}
-                <code className={code}>data/</code>) or a shader pack with a <code className={code}>shaders/</code> folder. At most 64 MB. Run{" "}
-                <code className={code}>cargo sunrise-mod check</code> on a mod first. A .sshader is what <code className={code}>sunrise-shader pack</code> makes (
+                A .smod (a content mod, or a native mod with a <code className={code}>[native]</code> table), a .spack (a modpack) or a .sshader (a shader
+                pack). At most 64 MB. Run <code className={code}>cargo sunrise-mod check</code> on a mod first. A .sshader is what{" "}
+                <code className={code}>sunrise-shader pack</code> makes (
                 <Link href="/docs/api/shaders" className={LINK}>
                   Sunrise&apos;s own format
                 </Link>
                 ).
               </Hint>
             </Field>
-            {kind === "shaderpack" && (
-              <label className="flex items-start gap-3 text-[14px] leading-relaxed text-muted">
-                <input
-                  type="checkbox"
-                  checked={ownWork}
-                  onChange={(e) => {
-                    setOwnWork(e.target.checked);
-                    setProblems((p) => ({ ...p, own: undefined }));
-                  }}
-                  aria-invalid={Boolean(problems.own)}
-                  className="mt-1 size-4 accent-accent-ink"
-                />
-                <span>
-                  I made this pack and its licence allows Sunrise&apos;s registry to distribute it.
-                  <Problem id="own-problem" text={problems.own} />
-                </span>
-              </label>
-            )}
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Id">
+              <Field label="Project id">
                 <input
                   name="id"
                   required
@@ -386,7 +386,10 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
                 <input name="game" required defaultValue="26.3" className={INPUT} />
               </Field>
             </div>
-            <p className="-mt-1 text-[13px] text-muted">The id is its manifest&apos;s id: a-z, 0-9 and _. A pack&apos;s is yours to pick.</p>
+            <p className="-mt-1 text-[13px] text-muted">
+              Filled in from the file&apos;s name when it can be. It names the project for good: its address is /mods/your_id. A mod&apos;s is the{" "}
+              <code className={code}>id</code> in its <code className={code}>sunrise-mod.toml</code>; a pack&apos;s is yours to pick (a-z, 0-9 and _).
+            </p>
             {existing && (
               <div className="flex flex-col items-start gap-3 rounded-xl bg-surface/80 px-4 py-3 text-[14px] text-muted sm:flex-row sm:items-center">
                 <span className="min-w-0 flex-1">
@@ -398,9 +401,13 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
                 </button>
               </div>
             )}
-            <Field label="What changed">
-              <textarea name="changelog" rows={3} className={AREA} />
-              <Hint>Markdown.</Hint>
+            <Field label={existing ? "What changed" : "Release notes (optional)"}>
+              <textarea name="changelog" rows={3} placeholder={existing ? "Fixed the loot tab on today's Sunrise." : "First release."} className={AREA} />
+              <Hint>
+                {existing
+                  ? "Shown on its Changelog tab under this version. Markdown."
+                  : "Shown on its Changelog tab under this first version; leave it empty if there's nothing to say. Markdown."}
+              </Hint>
             </Field>
           </fieldset>
 
@@ -412,7 +419,19 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
                 <input name="name" required maxLength={64} className={INPUT} />
               </Field>
               <Field label="Licence">
-                <input name="license" required placeholder="MIT" className={INPUT} />
+                <input name="license" required list="spdx-licences" placeholder="MIT, Apache-2.0, GPL-3.0-only…" autoComplete="off" className={INPUT} />
+                <datalist id="spdx-licences">
+                  {LICENCES.map((l) => (
+                    <option key={l} value={l} />
+                  ))}
+                </datalist>
+                <Hint>
+                  Any{" "}
+                  <a href="https://spdx.org/licenses/" className={LINK}>
+                    SPDX licence
+                  </a>{" "}
+                  or expression, such as <code className={code}>MIT OR Apache-2.0</code>. Pick one from the list or type your own.
+                </Hint>
               </Field>
             </div>
             <Field label="Summary">
@@ -507,9 +526,9 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
           </fieldset>
 
           <label className="flex items-start gap-3 text-[14px] leading-relaxed text-muted">
-            <input type="checkbox" required className="mt-1 size-4 accent-accent-ink" />
+            <input name="own_work" type="checkbox" required className="mt-1 size-4 accent-accent-ink" />
             <span>
-              I made it, or I may publish it under this licence, and its source is at the address above. I accept the{" "}
+              I made this or have the right to publish it, under the licence I chose, and its source is at the address above. I accept the{" "}
               <Link href="/mods/policy" className={LINK}>
                 mod policy
               </Link>{" "}

@@ -88,7 +88,7 @@ export function ModRating({ id, owners }: { id: string; owners: string[] }) {
     );
 
   return (
-    <div className="rounded-2xl bg-surface p-5 sm:p-6">
+    <div className="rounded-2xl border border-line/70 bg-surface/92 p-5 backdrop-blur-md">
       <h2 className="text-[17px] font-semibold text-foreground">Rating</h2>
       <div className="mt-3">{body}</div>
       <p role="status" className="mt-2 text-[13px] text-muted">

@@ -1,5 +1,4 @@
 // A package's registry kind, read in the browser from its zip directory (the file's tail), so a big pack isn't read whole.
-export type ZipKind = "resourcepack" | "datapack" | "shaderpack";
 export type SmodKind = "mod" | "native-mod";
 
 const EOCD = 0x06054b50;
@@ -37,24 +36,6 @@ async function directory(file: Blob): Promise<Entry[] | null> {
     at += 46 + rest;
   }
   return entries;
-}
-
-// A shaders/ folder at the root is a shader pack, pack.mcmeta with data/ a data pack, with assets/ a resource pack.
-export async function zipKind(file: Blob): Promise<ZipKind | null> {
-  try {
-    const entries = await directory(file);
-    if (!entries) return null;
-    const has = (prefix: string) => entries.some((e) => e.name.startsWith(prefix));
-    if (has("shaders/")) return "shaderpack";
-    if (!entries.some((e) => e.name === "pack.mcmeta")) return null;
-    const data = has("data/");
-    const assets = has("assets/");
-    if (data && !assets) return "datapack";
-    if (assets && !data) return "resourcepack";
-    return null;
-  } catch {
-    return null;
-  }
 }
 
 // A .smod is a native mod when its manifest has a [native] table, as the registry's check reads it (Package::is_native).

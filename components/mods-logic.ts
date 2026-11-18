@@ -47,6 +47,10 @@ export type ModSummary = {
   icon: string;
   categories: string[];
   tags: string[];
+  /** Its first screenshot, the gallery view's cover: "" when it has none. */
+  cover: string;
+  /** Its newest version's publish date (YYYY-MM-DD), "" when the index doesn't say. */
+  updated: string;
 };
 export type Rating = { average: number; count: number };
 export type Ratings = Record<string, Rating>;
@@ -56,24 +60,20 @@ export const OFFICIAL_MODS = "https://playsunrise.net/mods";
 export const SUBMIT_URL = "/mods/submit";
 export const POLICY_URL = "/mods/policy";
 
+// What the site lists and takes: Sunrise's own formats (.smod, .spack, .sshader). Resource packs, data packs and
+// shaders/-folder packs aren't listed here.
 export const KINDS = [
   ["mod", "Mods"],
   ["native-mod", "Native mods"],
   ["modpack", "Modpacks"],
-  ["resourcepack", "Resource packs"],
   ["shader", "Shader packs"],
-  ["shaderpack", "Shader packs (shaders/ folder)"],
-  ["datapack", "Data packs"],
 ] as const;
 
 export const KIND_NAMES: Record<string, string> = {
   mod: "Mod",
   "native-mod": "Native mod",
   modpack: "Modpack",
-  resourcepack: "Resource pack",
   shader: "Shader pack",
-  shaderpack: "Shader pack (shaders/ folder)",
-  datapack: "Data pack",
 };
 
 // Each kind's categories, as the registry checks them (sunrise_mod_package::index::page::categories): a project picks 1 to 3.
@@ -120,48 +120,15 @@ const SHADER_CATEGORIES = [
 export const CATEGORIES: Record<string, readonly string[]> = {
   mod: MOD_CATEGORIES,
   "native-mod": MOD_CATEGORIES,
-  datapack: MOD_CATEGORIES,
   modpack: ["adventure", "challenging", "combat", "kitchen-sink", "lightweight", "magic", "multiplayer", "optimization", "quests", "technology"],
-  resourcepack: [
-    "8x",
-    "16x",
-    "32x",
-    "48x",
-    "64x",
-    "128x",
-    "256x",
-    "512x",
-    "audio",
-    "blocks",
-    "combat",
-    "core-shaders",
-    "decoration",
-    "entities",
-    "environment",
-    "equipment",
-    "fonts",
-    "gui",
-    "items",
-    "locale",
-    "models",
-    "realistic",
-    "simplistic",
-    "themed",
-    "tweaks",
-    "utility",
-    "vanilla-like",
-  ],
   shader: SHADER_CATEGORIES,
-  shaderpack: SHADER_CATEGORIES,
 };
 
 const CATEGORY_WORDS: Record<string, string> = {
-  gui: "GUI",
   pbr: "PBR",
   worldgen: "World generation",
   "semi-realistic": "Semi-realistic",
   "vanilla-like": "Vanilla-like",
-  "core-shaders": "Core shaders",
 };
 /** A category's slug as a label: "game-mechanics" reads "Game mechanics". */
 export const categoryLabel = (slug: string) => CATEGORY_WORDS[slug] ?? slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, " ");
@@ -175,6 +142,7 @@ export const CAPABILITIES: Record<string, string> = {
 };
 
 export const SORTS = [
+  ["updated", "Recently updated"],
   ["downloads", "Most downloaded"],
   ["rating", "Best rated"],
   ["name", "Name"],
@@ -233,6 +201,8 @@ export function summarize(p: ModProject): ModSummary {
     icon: https(p.icon),
     categories: categoriesOf(p),
     tags: tagsOf(p),
+    cover: screenshotsOf(p)[0] ?? "",
+    updated: calendarDate(p.versions[0].published),
   };
 }
 
@@ -241,6 +211,7 @@ export function sorted(projects: ModSummary[], by: Sort, ratings: Ratings | null
   const votes = (p: ModSummary) => ratingOf(ratings, p.id)?.count ?? 0;
   const name = (a: ModSummary, b: ModSummary) => a.name.localeCompare(b.name);
   const order = {
+    updated: (a: ModSummary, b: ModSummary) => b.updated.localeCompare(a.updated) || name(a, b),
     downloads: (a: ModSummary, b: ModSummary) => b.downloads - a.downloads || name(a, b),
     rating: (a: ModSummary, b: ModSummary) => avg(b) - avg(a) || votes(b) - votes(a) || name(a, b),
     name,
@@ -265,17 +236,53 @@ export function apiLabel(api?: string) {
   return native ? `made on Sunrise ${native[1].slice(0, 7)}` : `API ${api}`;
 }
 
-/** Whether a native version builds on Sunrise beyond the commit it was made on: the registry's daily check, or its hook points. */
-export function buildsOn(v: ModVersion): { ok: boolean; text: string } | null {
+/**
+ * Whether a native version builds on Sunrise beyond the commit it was made on: the registry's daily check names the commit it
+ * failed on and the error, and hook points say which Sunrise builds it. Neither says anything about today's Sunrise.
+ */
+export function buildsOn(v: ModVersion): { ok: boolean; label: string; detail: string } | null {
   const broken = v.broken_on?.[0];
-  if (broken) return { ok: false, text: `Doesn't build on Sunrise ${broken.horizon.slice(0, 7)} (${broken.code})` };
-  return v.hooks ? { ok: true, text: `Builds on every Sunrise with native hook points v${v.hooks}` } : null;
+  if (broken) return { ok: false, label: `Didn't build on Sunrise ${broken.horizon.slice(0, 7)}`, detail: broken.code };
+  return v.hooks ? { ok: true, label: `Builds on Sunrise with hook points v${v.hooks}`, detail: "" } : null;
 }
 
 const LOGIN = /^(?!-)(?!.*--)[A-Za-z0-9-]{1,39}(?<!-)$/;
 export const owners = (p: ModProject) => (p.owners ?? []).filter((o) => LOGIN.test(o));
 
 export const isOfficial = (p: ModProject) =>
-  (p.authors ?? []).length === 1 && ["Sunrise", "Horizon"].includes(p.authors?.[0] ?? "") && /^https:\/\/github\.com\/(sunrise-org|horizon-rust)\//.test(p.source ?? "");
+  (p.authors ?? []).length === 1 &&
+  ["Sunrise", "Horizon"].includes(p.authors?.[0] ?? "") &&
+  /^https:\/\/github\.com\/(sunrise-org|horizon-rust)\//.test(p.source ?? "");
 
 export const installCommand = (id: string) => `horizon-launcher mods install --source horizon ${id}`;
+
+/** `YYYY-MM-DD` when it is a real day ("2026-13-01" isn't), otherwise "": the registry checks only the shape. */
+export function calendarDate(s?: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? "");
+  if (!m) return "";
+  const d = new Date(0);
+  d.setUTCFullYear(+m[1], +m[2] - 1, +m[3]); // not Date.UTC, which reads years 0-99 as 1900-1999
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? (s as string) : "";
+}
+
+/** A takedown in the index's `revoked`: one file by its SHA-256, or every version of `id` without one. */
+export type Revocation = { id: string; sha256?: string; reason?: string; date?: string };
+
+/** The takedown that covers this file of `id`, as the launcher reads it (`Index::revoked`). */
+export function revocationOf(revoked: readonly Revocation[], id: string, sha256: string) {
+  return revoked.find((r) => r.id === id && (!r.sha256 || r.sha256.toLowerCase() === sha256.toLowerCase()));
+}
+
+/** The projects with every taken-down version left out, and a project left with none left out too, as the launcher does. */
+export function withoutRevoked(projects: ModProject[], revoked: readonly Revocation[]): ModProject[] {
+  if (!revoked.length) return projects;
+  return projects.map((p) => ({ ...p, versions: p.versions.filter((v) => !revocationOf(revoked, p.id, v.file.sha256)) })).filter((p) => p.versions.length > 0);
+}
+
+/** The index's takedowns that have the shape the launcher reads; anything else is left out. */
+export function readRevoked(revoked: unknown): Revocation[] {
+  if (!Array.isArray(revoked)) return [];
+  return revoked.filter(
+    (r): r is Revocation => r && typeof r === "object" && typeof r.id === "string" && (r.sha256 === undefined || typeof r.sha256 === "string"),
+  );
+}
