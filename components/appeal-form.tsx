@@ -2,12 +2,11 @@
 
 import Link from "@/components/link";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { GITHUB_URL } from "@/components/links";
 import { api } from "@/components/staff/api";
 import { AREA, CARD, Field, INPUT, LINK, PRIMARY, SECONDARY, Status } from "@/components/staff/ui";
 
-// /hub/appeal: for people banned from Sunrise's Discord (they can't see the server) and players banned from the official
-// Minecraft server. Timeouts and quarantines are appealed inside Discord. Who you are comes from the link Kira DMs before a
-// ban, or from signing in with Discord. Kira's side: src/features/modcases.js (routes appeal/*).
+// /hub/appeal: the form for a staff service's appeal/* routes; Sunny has none yet (20-discord §5.6.5), so /staff/api answers 503.
 
 type Question = { id: string; label: string; max: number; required?: boolean };
 type Case = { n: number; action: string; label: string; at: number; until?: number | null; reason?: string | null; ign?: string | null; canAppeal: boolean; why?: string | null };
@@ -17,8 +16,8 @@ type View = { name?: string | null; cases: Case[]; appeals: Appeal[]; questions:
 const KEY = "appeal:token";
 const never = () => () => {};
 const NOTES: Record<string, string> = {
-  "signin-off": "Signing in with Discord isn't available yet. Use the link Kira sent you in a DM.",
-  "signin-failed": "Signing in with Discord didn't work. Try again, or use the link Kira sent you in a DM.",
+  "signin-off": "Signing in with Discord isn't available yet.",
+  "signin-failed": "Signing in with Discord didn't work. Try again.",
 };
 
 function readHash() {
@@ -110,10 +109,16 @@ export function AppealForm() {
         {note ? <p>{NOTES[note]}</p> : null}
         {error ? <p>{error}</p> : null}
         <p>
-          This page is for people banned from Sunrise&apos;s Discord server, and for players banned from the official Minecraft server. A timeout or a
-          quarantine is appealed on Discord: the <strong className="text-white">Open appeal</strong> button in Kira&apos;s DM, or in #appeal.
+          Appeals don&apos;t open here yet: Sunny, Sunrise&apos;s Discord bot, doesn&apos;t take appeals and sends no appeal links.
         </p>
-        <p>{signIn ? "Sign in with Discord so the mods know who is appealing, or open the link Kira sent you in a DM." : "Open the link Kira sent you in a DM: it says who is appealing."}</p>
+        <p>
+          Warned or timed out on Discord? Message a member of the Sunrise Team there. Banned from Sunrise&apos;s Discord server? Open an issue on{" "}
+          <a href={`${GITHUB_URL}/issues`} className={LINK}>
+            sunrise-org/sunrise
+          </a>{" "}
+          with your Discord username and why the ban should be lifted. Issues are public, so leave out anything private.
+        </p>
+        {signIn ? <p>Sign in with Discord so the mods know who is appealing.</p> : null}
         {signInLink}
       </div>
     );

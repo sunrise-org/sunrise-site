@@ -85,8 +85,8 @@ function Login({ onSignedIn }: { onSignedIn: (who: Who) => void }) {
         Sign in
       </h2>
       <p className="text-[15px] leading-relaxed text-white/65">
-        For the Sunrise Team and the Mods. Your username is your Discord username. No password yet, or forgot it? Run <code className="font-mono text-[#e7e1ff]">/staff password</code> on
-        Discord: Kira DMs you a link to set one.
+        For the Sunrise Team and the Mods. Your username is your Discord username. Passwords are set from a link sent on
+        Discord, and Sunny, Sunrise&apos;s Discord bot, doesn&apos;t send those links yet.
       </p>
       <form onSubmit={submit} className={`${CARD} mt-6 space-y-4`}>
         <Field label="Discord username">
@@ -145,7 +145,7 @@ function Setup() {
 
   if (token === null) return <p className="text-sm text-muted">Checking your link…</p>;
   const intro =
-    error || (!token ? "This page needs the link Kira DMs you. Run /staff password on Discord to get one." : !link ? "Checking your link…" : null);
+    error || (!token ? "This page needs a password link from Discord. Sunny, Sunrise's Discord bot, doesn't send those links yet." : !link ? "Checking your link…" : null);
   if (intro) return <p className="max-w-xl text-[15px] leading-relaxed text-muted">{intro}</p>;
   return (
     <section aria-labelledby="set-password" className="max-w-md">
@@ -187,7 +187,6 @@ function HelpList({ items }: { items: ReactNode[] }) {
 
 function Help() {
   const h2 = "mt-10 scroll-mt-28 font-display text-2xl font-semibold tracking-[-0.02em] text-foreground";
-  const code = "font-mono text-foreground";
   return (
     <section className="max-w-3xl">
       <p className="text-lg leading-relaxed text-white/70">
@@ -203,11 +202,11 @@ function Help() {
       <HelpList
         items={[
           <>
-            Run <code className={code}>/staff password</code> on Sunrise&apos;s Discord: Kira DMs you a link that works once, for 30 minutes. Choose a password of 12
-            characters or more.
+            A password link is sent to you on Discord: it works once, for 30 minutes. Choose a password of 12 characters or more. Sunny doesn&apos;t send these
+            links yet.
           </>,
           <>
-            Sign in with your Discord username. Forgot your password? Run <code className={code}>/staff password</code> again: the new one replaces it.
+            Sign in with your Discord username. Forgot your password? A new link sets a new one, which replaces it.
           </>,
           "A session ends after 12 hours without use, and after 7 days at most. “Sign out everywhere” ends every session you have. If you lose the Team or Mod role, your sessions end at once.",
         ]}
@@ -251,7 +250,7 @@ function Help() {
       <HelpList
         items={[
           "Ludovic can veto any application at any time, while it is voted on or after it passed. A veto declines it; no reason is needed.",
-          "When a vote passes, Kira DMs him and a 12-hour window opens. If he does nothing, the role is given when it ends and the person gets a DM. He can also approve at once.",
+          "When a vote passes, he gets a DM and a 12-hour window opens. If he does nothing, the role is given when it ends and the person gets a DM. He can also approve at once.",
           "After a role is given he can still take it back from the dashboard: a normal removal, written in the log.",
           "A Team acceptance gives only the Discord role. Access to the GitHub organisation is Ludovic's to give, by hand.",
         ]}
@@ -268,7 +267,7 @@ function Help() {
             <strong className="text-foreground">Sessions:</strong> only until they end (above).
           </>,
           <>
-            <strong className="text-foreground">Links Kira DMs:</strong> a password link works once, for 30 minutes; an application link once, for a day.
+            <strong className="text-foreground">Links sent on Discord:</strong> a password link works once, for 30 minutes; an application link once, for a day.
           </>,
           <>
             <strong className="text-foreground">Applications:</strong> answers, vote comments and GitHub details are deleted 90 days after the decision; only the role, the

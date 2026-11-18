@@ -2,6 +2,7 @@
 
 import Link from "@/components/link";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { DISCORD_URL, GITHUB_URL } from "@/components/links";
 import { api } from "@/components/staff/api";
 import { AREA, CARD, Field, INPUT, LINK, PRIMARY, SECONDARY, Status } from "@/components/staff/ui";
 
@@ -72,7 +73,7 @@ export function ApplyForm() {
     body = (
       <div className="space-y-6">
         <p className="text-lg leading-relaxed text-muted">
-          Sent, thank you. The members who vote on it will read it over the next few days; Kira DMs you the answer on Discord.
+          Sent, thank you. The members who vote on it will read it over the next few days; you get the answer on Discord.
         </p>
         <Link href="/hub" className={SECONDARY}>
           Back to the hub
@@ -83,9 +84,27 @@ export function ApplyForm() {
     body = <p className="text-lg text-muted">Checking your link…</p>;
   } else if (!token) {
     body = (
-      <p className="max-w-2xl text-lg leading-relaxed text-white/70">
-        To apply for Support or Mod, run <code className="font-mono text-[#fff0e2]">/apply</code> on Sunrise&apos;s Discord server: Kira DMs you a link to this form.
-      </p>
+      <div className="max-w-2xl space-y-6 text-lg leading-relaxed text-white/70">
+        <p>
+          Applications for Support or Mod don&apos;t open here yet: Sunny, Sunrise&apos;s Discord bot, has no <code className="font-mono text-[#fff0e2]">/apply</code> command
+          and sends no application links.
+        </p>
+        <p>
+          Want to help? Tell the Sunrise Team on{" "}
+          {DISCORD_URL ? (
+            <a href={DISCORD_URL} className={LINK}>
+              Sunrise&apos;s Discord
+            </a>
+          ) : (
+            "Sunrise's Discord"
+          )}
+          , or start with an issue or a pull request on{" "}
+          <a href={GITHUB_URL} className={LINK}>
+            GitHub
+          </a>
+          .
+        </p>
+      </div>
     );
   } else if (error || !invite) {
     body = <p className="max-w-2xl text-lg leading-relaxed text-muted">{error}</p>;
@@ -100,13 +119,6 @@ export function ApplyForm() {
           ) : null}
           Take your time: the link works once, until{" "}
           {new Date(invite.expiresAt).toLocaleString([], { weekday: "long", hour: "2-digit", minute: "2-digit" })}.
-          {invite.role === "team" && (
-            <>
-              {" "}
-              If you linked your GitHub account with <code className="font-mono text-[#fff0e2]">/link-github</code> and proved it with{" "}
-              <code className="font-mono text-[#fff0e2]">/verify-github</code>, your merged pull requests in Sunrise are shown with your application.
-            </>
-          )}
         </p>
         <form onSubmit={submit} className={`${CARD} mt-8 max-w-3xl space-y-5`}>
           {invite.questions.map((q) => (

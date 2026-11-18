@@ -116,7 +116,7 @@ export function BugReport({ version }: { version: string }) {
     if (!report) return;
     const ok = await copyText(`**${report.title.trim()}**\n\n${reportBody(report)}`);
     setCopied(ok);
-    setStatus(ok ? "Copied. Paste it in #horizon-bugs on Discord." : "Your browser blocked the clipboard; open the issue on GitHub instead.");
+    setStatus(ok ? "Copied. Paste it in #support on Discord." : "Your browser blocked the clipboard; open the issue on GitHub instead.");
   };
 
   const search = `${REPO_URL}/issues?${new URLSearchParams({ q: `is:issue ${title.trim()}`.trim() })}`;
@@ -192,7 +192,7 @@ export function BugReport({ version }: { version: string }) {
         <Link href="/docs/troubleshooting" className="text-muted underline underline-offset-4 hover:text-foreground">
           where the log is
         </Link>
-        ). No GitHub account? Copy it for Discord and post it in #horizon-bugs, where Kira turns it into an issue.
+        ). No GitHub account? Copy it for Discord and post it in #support on Sunrise&apos;s Discord.
       </p>
     </form>
   );

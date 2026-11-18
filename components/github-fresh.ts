@@ -2,9 +2,7 @@ import { githubFetch } from "@/components/github-api";
 import { GAME_REF, GAME_REPO } from "@/components/game-repo";
 import { cached } from "@/lib/cache";
 
-// What the site reads from GitHub, by cache tag. Kira calls POST /api/revalidate with these tags when GitHub's
-// webhook says they changed (a push to the game's branch, an issue or pull request, a release), so the pages follow
-// within a minute; without that call each loader keeps its own cacheLife, as before.
+// What the site reads from GitHub, by cache tag; POST /api/revalidate takes these, but no Sunny service calls it yet (00-contracts §12).
 export const TAGS = {
   main: `github:${GAME_REPO}:${GAME_REF}`, // files on the game's branch (roadmap.json, docs/api, README), site-maker PR counts
   issues: `github:${GAME_REPO}:issues`, // the game's issues and pull requests (the hub, the journal)
@@ -15,8 +13,7 @@ export const TAGS = {
 export const REVALIDATE_TAGS: readonly string[] = Object.values(TAGS);
 
 
-// The commit a repository's branch points at. raw.githubusercontent.com caches a branch's files for five minutes, so
-// files are read at this commit instead: once Kira revalidates the tag, the next read gets the files just pushed.
+// raw.githubusercontent.com caches a branch for five minutes, so files are read at the branch's commit instead.
 async function refShaUncached(repo: string, ref: string): Promise<string> {
   try {
     const res = await githubFetch(`/repos/${repo}/commits/${encodeURIComponent(ref)}`);

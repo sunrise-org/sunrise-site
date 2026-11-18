@@ -281,13 +281,13 @@ function Board({ ctx }: { ctx: Ctx }) {
       <section>
         <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">Work board</h2>
         <Note>
-          Kira&apos;s board from GitHub, as on{" "}
+          The work board from GitHub, as on{" "}
           <Link href="/hub" className={LINK}>
             the hub
           </Link>{" "}
-          (read-only here: move cards with /move on Discord or the MCP tools).
+          (read-only here).
         </Note>
-        <Guard what="Kira's work board">
+        <Guard what="The work board">
           {data.board?.columns?.length ? (
             <div className="mt-4 grid gap-4 lg:grid-cols-3">
               {data.board.columns.map((c) => {
@@ -316,7 +316,7 @@ function Board({ ctx }: { ctx: Ctx }) {
             </div>
           ) : (
             <div className="mt-4">
-              <Empty>Kira&apos;s board isn&apos;t loaded yet.</Empty>
+              <Empty>The work board isn&apos;t loaded yet.</Empty>
             </div>
           )}
         </Guard>
@@ -763,7 +763,7 @@ function Data({ data, stats }: { data: Overview; stats: TeamStats | null }) {
     <div className="space-y-8">
       <p className="text-[15px] text-muted">
         What this dashboard holds and counts, as tables. Each exports as CSV (cells that start with = + - @ get a leading quote, so a spreadsheet never runs
-        them) or JSON. Generated {generated}.{stats ? "" : " The GitHub tables come once Kira has counted."}
+        them) or JSON. Generated {generated}.{stats ? "" : " The GitHub tables come once they are counted."}
       </p>
       <nav className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
         {sets.map((x) => (

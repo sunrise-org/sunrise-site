@@ -2,7 +2,7 @@ import type { Metadata } from "@/lib/head";
 import { notFound } from "@/lib/navigation";
 import { StaffApp } from "@/components/staff/staff-app";
 
-// The staff's pages inside the hub: /hub/team, /hub/mod, /hub/sign-in, /hub/setup (the link Kira DMs), /hub/staff-help.
+// The staff's pages inside the hub: /hub/team, /hub/mod, /hub/sign-in, /hub/setup (a password link), /hub/staff-help.
 // The old /staff/* addresses redirect here (next.config.ts).
 const STAFF_VIEWS = ["team", "mod", "sign-in", "setup", "staff-help"];
 
