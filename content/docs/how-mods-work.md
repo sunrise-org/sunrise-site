@@ -105,7 +105,7 @@ These recipes, loot tables, tags and assets use vanilla's data pack and resource
 ## When each part runs
 
 - **Data and assets** load when the game starts. After you change a file, rebuild the package and start the game again.
-- **Native Rust code** is compiled by Sunrise's launcher against the pinned prebuilt game, after a trust notice. The game itself is not rebuilt. Native code can do anything you can on your computer.
+- **Native Rust code** is compiled against the pinned prebuilt game: by `cargo sunrise-mod build` while you work on it, and by each player's launcher, after a trust notice, when they install it. The game itself is not rebuilt. Native code can do anything you can on your computer.
 - **Rust written against the mod API and built to `mod.wasm`** runs in the game's sandbox instead, with no rebuild of the game. Game-code changes through `[[native.mixin]]`, `[[native.bridge]]`, `[[native.module]]` and `[[native.loop]]` are native only.
 
 ## Next

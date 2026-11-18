@@ -14,8 +14,8 @@ On the way you meet five ideas code mods use: **hooks, events, the host, handles
 
 ## Before you start
 
-- You have done the [quickstart](/docs/make-a-mod): Rust and `cargo sunrise-mod` are installed. The tool installs with `cargo install --locked --git https://github.com/sunrise-org/sunrise cargo-sunrise-mod`.
-- You have **Sunrise's launcher** ([Install Sunrise](/docs/install)): it compiles your code against the pinned prebuilt game. The book's [Installing and using mods](/docs/modding/start/installing) shows how to get it and prepare a game.
+- You have done the [quickstart](/docs/make-a-mod): Rust and `cargo sunrise-mod` are installed ([Install the mod tool](/docs/modding/start/install-tool)). The tool compiles your code against the pinned prebuilt game and starts the game with it; it is all you install.
+- To play the mod you need resources prepared from your own Minecraft: Java Edition 26.3. Step 6 shows how.
 - You know a little Rust. If not, [the Rust book](https://doc.rust-lang.org/book/)'s first chapters are enough.
 
 ## Step 1: Make the project
@@ -64,7 +64,7 @@ mixins = "<40-character horizon-mixins commit>"
 
 - The top is the same as for a mod with only data.
 - `[native]` selects native code and pins its build.
-- `sunrise` pins the game build; `mixins` pins the horizon-mixins tool. The launcher compiles against the prebuilt game, never rebuilding the game for a mod.
+- `sunrise` pins the game build; `mixins` pins the horizon-mixins tool. Your code is compiled against the prebuilt game of that build, never rebuilding the game for a mod.
 - The tool pins the current Nightly by default (or `--sunrise <build>`). Keep the pins it writes.
 
 The mod's id and version come from this file only, never from `Cargo.toml`.
@@ -120,51 +120,54 @@ Line by line:
 7. `host.player(event.player)` turns the id into a **handle**, an object for that player. It returns `None` when that real online player cannot be resolved.
 8. `player.tell(host, …)` sends them a system chat line. It returns `Result<bool, TextFormError>`; `let _ =` ignores the result.
 
-## Step 5: Build it for a game
+## Step 5: Check and build it
 
-The launcher compiles your mod against the pinned prebuilt game, for one **instance** (one of the launcher's game setups).
+`check` compiles for wasm32 as well as for your computer, so add that target once:
 
-1. Make a test instance once, so your other worlds stay untouched:
+```sh
+rustup target add wasm32-unknown-unknown
+cargo sunrise-mod check
+```
 
-   ```sh
-   horizon-launcher instance create Development
-   ```
+- `check` compiles your code against the pinned SDK's API, for your computer and for wasm32, and lists what the mod uses of its build. It ends with a line like `sunrise_hello uses 34 items of the API (…). Made for <build>.`
+- Run it after every edit. It is quick because it does not link against the game.
 
-2. Build the mod for it, from your mod's folder:
-
-   ```sh
-   horizon-launcher native-build . --instance Development --trust-native-code
-   ```
-
-What each part means:
-
-- `.` is "the mod in this folder".
-- `--instance Development` selects the instance that will play the build; this command does not change your other instances.
-- `--trust-native-code` is your yes to the launcher's warning. Native code is not sandboxed: it can do anything you can on your computer. Build only code you trust.
-
-> [!NOTE] Build downloads
-> The launcher may download the pinned prebuilt game and its Rust tools. Mod builds use the SDK's optimized compilation settings; they do not compile the game.
-
-> [!TIP] Command not found?
-> `horizon-launcher` is the launcher program itself. If your terminal does not find it, run it by its full path, from the folder the launcher is installed in.
-
-## Step 6: Try it
-
-1. In the launcher, pick the **Development** instance and press **Play**.
-2. Open a world.
-3. Read the chat: `sunrise_hello says hello, <your name>!`
-
-**Change it:** edit the text in `format!(...)`, run the `native-build` line again and replay. That loop, edit, build, play, is how you work on a code mod.
-
-## Step 7: Pack it as one file
+Then build it against the prebuilt game:
 
 ```sh
 cargo sunrise-mod build
+```
+
+- It packs the `.smod`, then compiles your code against the prebuilt game of the pinned build. It ends with the library it made and the path of its build log.
+- The first build downloads that build's compiled parts and checks Sunrise's signature on them, once for every project. It also installs the Rust version the SDK names, through `rustup`. Mod builds don't compile the game.
+
+> [!WARNING] Native code is not sandboxed
+> Native code can do anything you can on your computer. Build and run only code you trust.
+
+## Step 6: Try it
+
+The game needs resources prepared from your own Minecraft: Java Edition 26.3. The tool never downloads Mojang's files. Make them once, as [Prepared resources](/docs/modding/start/first-mod#prepared-resources) shows, then:
+
+```sh
+cargo sunrise-mod run --resources <folder> -- --world Hello --creative
+```
+
+1. `run` builds the mod and starts the game with it. The game's folder and logs stay in `target/sunrise-mod/run/`, so your own worlds are untouched. Arguments after `--` go to the game.
+2. Open the world.
+3. Read the chat: `sunrise_hello says hello, <your name>!`
+
+**Change it:** edit the text in `format!(...)`, close the game and run the same command again. That loop, edit, build, play, is how you work on a code mod.
+
+## Step 7: Pack it as one file
+
+`build` has already packed it. Read the file the way the mod registry will:
+
+```sh
 cargo sunrise-mod check target/sunrise-mod/sunrise_hello.smod
 ```
 
-- `build` packs the manifest, `Cargo.toml`, `src/`, and `assets/`, `data/`, `Cargo.lock` and `icon.png` when they hold something.
-- It packs source, not a native binary. The tool may compile-check it to scan API uses and layouts; each player's launcher compiles the source against the prebuilt game.
+- The `.smod` holds the manifest, `Cargo.toml`, `src/`, and `assets/`, `data/`, `Cargo.lock` and `icon.png` when they hold something.
+- It holds source, not a native binary. Each player's launcher compiles that source against the same prebuilt game, after a trust notice.
 - `check` reports a mod with code and prints its pins and other checks. Its header includes:
 
 ```text
@@ -189,6 +192,14 @@ In a checkout of [Sunrise's repository](https://github.com/sunrise-org/sunrise),
 cargo doc -p sunrise-mod-api --open
 ```
 
+Without a checkout, search the pinned build's hooks from your mod's folder:
+
+```sh
+cargo sunrise-mod hooks player logged
+```
+
+It lists the hooks that match every word you give, in a hook's id, its documentation or the name of its NeoForge counterpart.
+
 The book's [mod API reference](/docs/modding/reference/api) says more. For a complete starter, read [Your first native mod](/docs/modding/start/first-mod).
 
 ## Use other crates
@@ -196,15 +207,10 @@ The book's [mod API reference](/docs/modding/reference/api) says more. For a com
 A mod may depend on crates from crates.io. Each registry package needs an exact version and checksum in a `Cargo.lock` beside `Cargo.toml`; the book below covers the other build restrictions.
 
 1. Add the crate to `[dependencies]` in `Cargo.toml`.
-2. Make the lock:
-
-   ```sh
-   horizon-launcher native-lock .
-   ```
-
+2. Build: the first `cargo sunrise-mod build` pins the crate in `Cargo.lock`.
 3. Keep `Cargo.lock` in the folder: it ships in the `.smod`.
 
-- `--update-lock` replaces pins you made before.
+- After you change `Cargo.toml` again, `cargo sunrise-mod build --update-lock` resolves the pins again.
 - Other Git dependencies and paths outside the mod are refused; local crates inside the mod are allowed.
 - The book's [The mod's crate](/docs/modding/how-to/native-mods/the-mods-crate) has the rules.
 
