@@ -156,7 +156,7 @@ function FileFacts({ p }: { p: ModProject }) {
   );
 }
 
-function Publisher({ p }: { p: ModProject }) {
+function Publisher({ p, editable }: { p: ModProject; editable: boolean }) {
   const people = owners(p);
   return (
     <div className="rounded-2xl bg-surface p-5 sm:p-6">
@@ -188,9 +188,11 @@ function Publisher({ p }: { p: ModProject }) {
           </dd>
         </div>
       </dl>
-      <div className="mt-4 empty:hidden">
-        <ModEditLink id={p.id} owners={people} />
-      </div>
+      {editable && (
+        <div className="mt-4 empty:hidden">
+          <ModEditLink id={p.id} owners={people} />
+        </div>
+      )}
     </div>
   );
 }
@@ -218,7 +220,8 @@ function Links({ p }: { p: ModProject }) {
 }
 
 
-export function ModView({ p, rating, head }: { p: ModProject; rating: Rating | null; head?: ReactNode }) {
+// editable: false on the live page, since /mods/<id>/edit is built with the mod's page and isn't there yet.
+export function ModView({ p, rating, head, editable = true }: { p: ModProject; rating: Rating | null; head?: ReactNode; editable?: boolean }) {
   const v = p.versions[0];
   const authors = (p.authors ?? []).join(", ");
   const caps = v.capabilities ?? [];
@@ -383,7 +386,7 @@ export function ModView({ p, rating, head }: { p: ModProject; rating: Rating | n
               byHand={byHand(p.kind)}
             />
             <FileFacts p={p} />
-            <Publisher p={p} />
+            <Publisher p={p} editable={editable} />
             <ModRating id={p.id} owners={owners(p)} />
             <Links p={p} />
           </aside>

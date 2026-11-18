@@ -118,6 +118,9 @@ reduced-motion and tab-visibility controls; the tiny cat layer is softened separ
   bodies over 80 MB refused first.
 - `/perf/c/<id>` serves `perf/c.html`, which reads the id from the address; `/opengraph-image`, `/og/docs/<slug>` and
   `/mods/<id>/opengraph-image` serve the prerendered PNGs.
+- A `/mods/<id>` with no built page (a mod listed since the last build) serves `mods/registry-page.html`, which reads
+  the registry in the browser and shows the mod, or the 404 page's text if the registry doesn't have it either; it is
+  sent with `X-Robots-Tag: noindex`, and the next build prerenders the real page.
 
 ## Rules the site keeps
 

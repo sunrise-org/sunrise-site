@@ -1,12 +1,14 @@
 ---
 import { createElement } from "react";
 import Page from "@/src/layouts/Page.astro";
+import { getMessages } from "@/components/i18n";
 import { ModLive } from "@/components/mod-live";
 import { renderPage } from "@/lib/render";
 
 // Caddy serves this file for a /mods/<id> that has no built page: a mod listed since the build (scripts/caddyfile.mjs).
 // Its name has a hyphen, which no mod id has, so it never stands for a mod.
-const body = await renderPage(createElement(ModLive), "/mods");
+const { mods, notFound } = getMessages("en");
+const body = await renderPage(createElement(ModLive, { t: mods.live, lostTitle: `${notFound.title} | Sunrise` }), "/mods");
 ---
 
-<Page locale="en" metadata={{ title: "Sunrise mods", robots: { index: false } }} body={body} />
+<Page locale="en" metadata={{ title: mods.srTitle, robots: { index: false } }} body={body} />
