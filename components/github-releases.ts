@@ -116,9 +116,7 @@ export function launcherBuild(launcher: LauncherLookup): LauncherBuild | null {
 const LAUNCHER_ASSET = /^(horizon|sunrise)-launcher-((windows|linux|macos)-[\w.-]+\.(zip|tar\.gz|dmg|AppImage)|setup(-arm64)?\.exe)$/;
 const MAX_RELEASE_PAGES = 10;
 
-// The launcher's downloads over all releases (GitHub's download counts, so self-updates count too), or null when
-// GitHub can't be read: callers hide the number then. Every page of releases is read on the server, through Kira's
-// proxy (components/github-api.ts), and kept half an hour; a release refreshes it through the releases tag.
+// The launcher's downloads over all releases (self-updates count too), or null when GitHub can't be read.
 async function getLauncherDownloadsUncached(): Promise<number | null> {
   let total = 0;
   try {

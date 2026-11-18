@@ -17,6 +17,8 @@ const TITLES: Record<string, [string, string]> = {
   "staff-help": ["Staff help", "How this works"],
   "sign-in": ["Staff", "Staff sign-in"],
 };
+// The site service answers 503 (or 404/502) while no staff service is configured; the sign-in form shows only on 401.
+const CLOSED = [404, 502, 503];
 const isDashboard = (v: string): v is Dashboard => v === "team" || v === "mod";
 const never = () => () => {};
 
@@ -85,8 +87,8 @@ function Login({ onSignedIn }: { onSignedIn: (who: Who) => void }) {
         Sign in
       </h2>
       <p className="text-[15px] leading-relaxed text-white/65">
-        For the Sunrise Team and the Mods. Your username is your Discord username. No password yet, or forgot it? Run <code className="font-mono text-[#e7e1ff]">/staff password</code> on
-        Discord: Kira DMs you a link to set one.
+        For the Sunrise Team and the Mods. Your username is your Discord username. Passwords are set from a link sent to you on
+        Discord.
       </p>
       <form onSubmit={submit} className={`${CARD} mt-6 space-y-4`}>
         <Field label="Discord username">
@@ -145,7 +147,7 @@ function Setup() {
 
   if (token === null) return <p className="text-sm text-muted">Checking your link…</p>;
   const intro =
-    error || (!token ? "This page needs the link Kira DMs you. Run /staff password on Discord to get one." : !link ? "Checking your link…" : null);
+    error || (!token ? "This page needs a password link from Discord. Sunny, Sunrise's Discord bot, doesn't send those links yet." : !link ? "Checking your link…" : null);
   if (intro) return <p className="max-w-xl text-[15px] leading-relaxed text-muted">{intro}</p>;
   return (
     <section aria-labelledby="set-password" className="max-w-md">
@@ -187,7 +189,6 @@ function HelpList({ items }: { items: ReactNode[] }) {
 
 function Help() {
   const h2 = "mt-10 scroll-mt-28 font-display text-2xl font-semibold tracking-[-0.02em] text-foreground";
-  const code = "font-mono text-foreground";
   return (
     <section className="max-w-3xl">
       <p className="text-lg leading-relaxed text-white/70">
@@ -203,11 +204,11 @@ function Help() {
       <HelpList
         items={[
           <>
-            Run <code className={code}>/staff password</code> on Sunrise&apos;s Discord: Kira DMs you a link that works once, for 30 minutes. Choose a password of 12
-            characters or more.
+            A password link is sent to you on Discord: it works once, for 30 minutes. Choose a password of 12 characters or more. Sunny doesn&apos;t send these
+            links yet.
           </>,
           <>
-            Sign in with your Discord username. Forgot your password? Run <code className={code}>/staff password</code> again: the new one replaces it.
+            Sign in with your Discord username. Forgot your password? A new link sets a new one, which replaces it.
           </>,
           "A session ends after 12 hours without use, and after 7 days at most. “Sign out everywhere” ends every session you have. If you lose the Team or Mod role, your sessions end at once.",
         ]}
@@ -215,6 +216,9 @@ function Help() {
       <h2 id="applications" className={h2}>
         Applications and the vote
       </h2>
+      <p className="mt-3 text-[15px] leading-relaxed text-muted">
+        <strong className="text-foreground">Not running yet.</strong> Nobody can apply today; this is how the vote is meant to work once applications open.
+      </p>
       <HelpList
         items={[
           <>
@@ -226,11 +230,11 @@ function Help() {
           </>,
           <>
             <strong className="text-foreground">Blind until you vote.</strong> You see the others&apos; votes and comments only once you have voted, or when the vote closes, so
-            nobody just follows the crowd. Ludovic doesn&apos;t vote: while a vote runs he sees only the counts and the Against comments, without names.
+            nobody just follows the crowd.
           </>,
           <>
             <strong className="text-foreground">Enough votes.</strong> An active voter is someone who signed in or acted here in the last 30 days. A vote needs at least 2 votes,
-            and at least 40% of the active voters. With fewer than 2 active voters, Ludovic decides.
+            and at least 40% of the active voters.
           </>,
           <>
             <strong className="text-foreground">Passing.</strong> At least two thirds of the For and Against votes are For (abstentions don&apos;t count either way), with enough
@@ -238,22 +242,11 @@ function Help() {
           </>,
           <>
             <strong className="text-foreground">How long.</strong> 72 hours from the first vote, or less once every active voter has voted. Without enough votes it gets 48 more
-            hours once; after that it goes to Ludovic.
+            hours once.
           </>,
           <>
             <strong className="text-foreground">Verified contributors</strong> (GitHub linked and proved on Discord) are listed first, with their merged pull requests.
           </>,
-        ]}
-      />
-      <h2 id="veto" className={h2}>
-        Ludovic&apos;s veto
-      </h2>
-      <HelpList
-        items={[
-          "Ludovic can veto any application at any time, while it is voted on or after it passed. A veto declines it; no reason is needed.",
-          "When a vote passes, Kira DMs him and a 12-hour window opens. If he does nothing, the role is given when it ends and the person gets a DM. He can also approve at once.",
-          "After a role is given he can still take it back from the dashboard: a normal removal, written in the log.",
-          "A Team acceptance gives only the Discord role. Access to the GitHub organisation is Ludovic's to give, by hand.",
         ]}
       />
       <h2 id="log" className={h2}>
@@ -261,14 +254,14 @@ function Help() {
       </h2>
       <HelpList
         items={[
-          "Every vote, change, recusal, veto and decision is written in a log that can't be edited. Voters and Ludovic see it under “More” on each application.",
+          "Every vote, change, recusal and decision is written in a log that can't be edited. Voters see it under “More” on each application.",
           "The applicant only gets a polite yes or no in their DMs: never the votes, the comments or who voted. After a no, they can apply again in 14 days.",
           <>
             <strong className="text-foreground">Your password:</strong> only a scrypt hash, never the password itself; nobody can read it back.{" "}
             <strong className="text-foreground">Sessions:</strong> only until they end (above).
           </>,
           <>
-            <strong className="text-foreground">Links Kira DMs:</strong> a password link works once, for 30 minutes; an application link once, for a day.
+            <strong className="text-foreground">Links sent on Discord:</strong> a password link works once, for 30 minutes; an application link once, for a day.
           </>,
           <>
             <strong className="text-foreground">Applications:</strong> answers, vote comments and GitHub details are deleted 90 days after the decision; only the role, the
@@ -346,8 +339,7 @@ export function StaffApp({ view }: { view: string }) {
         if (e.status === 401) {
           rememberStaff([]);
           setWho(null);
-        }
-        else setMessage(e.message);
+        } else setMessage(CLOSED.includes(e.status) ? "Staff sign-in isn't available yet." : e.message);
       },
     );
   }, [needsSession]);

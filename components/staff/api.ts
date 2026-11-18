@@ -75,8 +75,7 @@ export type Overview = {
   decisions?: Decision[];
 };
 
-// Which dashboards this browser last signed in to, so the hub can show their tabs without asking Kira on every visit.
-// Only a hint for links: every dashboard checks the session itself.
+// Which dashboards this browser last signed in to: only a hint for the hub's tabs, every dashboard checks the session.
 const STAFF_HINT = "hub:staff";
 const hintListeners = new Set<() => void>();
 
