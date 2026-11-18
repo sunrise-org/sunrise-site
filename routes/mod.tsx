@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { ModSkeleton, ModView } from "@/components/mod-view";
 import { getMod, getModRatings, getMods } from "@/components/mods-data";
-import { KIND_NAMES, https, ratingOf, safeDownloads, type ModProject } from "@/components/mods-logic";
+import { KIND_NAMES, calendarDate, https, ratingOf, safeDownloads, type ModProject } from "@/components/mods-logic";
 import { absolute, breadcrumbs, OPERATING_SYSTEMS, pageMetadata } from "@/components/site";
 
 export async function generateStaticParams() {
@@ -45,7 +45,7 @@ function ModJsonLd({ p, rating }: { p: ModProject; rating: ReturnType<typeof rat
             operatingSystem: OPERATING_SYSTEMS,
             softwareRequirements: "Sunrise",
             softwareVersion: v.version,
-            dateModified: v.published,
+            dateModified: calendarDate(v.published) || undefined,
             license: /^[\w.+-]+$/.test(p.license) ? `https://spdx.org/licenses/${p.license}.html` : p.license,
             author: (p.authors ?? []).map((name) => ({ "@type": "Person", name })),
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -56,7 +56,15 @@ function ModJsonLd({ p, rating }: { p: ModProject; rating: ReturnType<typeof rat
               userInteractionCount: safeDownloads(p.downloads),
             },
             ...(rating
-              ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.average.toFixed(1), ratingCount: rating.count, bestRating: 5, worstRating: 1 } }
+              ? {
+                  aggregateRating: {
+                    "@type": "AggregateRating",
+                    ratingValue: rating.average.toFixed(1),
+                    ratingCount: rating.count,
+                    bestRating: 5,
+                    worstRating: 1,
+                  },
+                }
               : {}),
           },
           breadcrumbs([

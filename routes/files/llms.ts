@@ -7,7 +7,7 @@ const PAGES = [
   [
     "Mods",
     "/mods",
-    "mods, modpacks and shader packs in Sunrise's own formats (.smod, .spack, .sshader), each reviewed before it was listed; resource and data packs come from Modrinth",
+    "mods, modpacks and shader packs in Sunrise's own formats (.smod, .spack, .sshader), each reviewed before it was listed; resource packs, data packs and .zip shader packs come from Modrinth",
   ],
   ["Team", "/team", "who makes Sunrise and this site"],
   ["News", "/news", "launches and big additions to Sunrise, newest first, with an RSS feed at /news/feed.xml"],

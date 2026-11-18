@@ -66,7 +66,9 @@ const LICENCES = [
   "CC-BY-NC-4.0",
   "CC-BY-NC-SA-4.0",
 ];
-const extension = (name: string) => name.split(".").pop()?.toLowerCase() ?? "";
+// The part after the last dot ("" without one), looked up only among EXTENSIONS' own keys (never "constructor").
+const extension = (name: string) => (name.includes(".") ? (name.split(".").pop()?.toLowerCase() ?? "") : "");
+const kindsOf = (name: string): string[] | undefined => (Object.hasOwn(EXTENSIONS, extension(name)) ? EXTENSIONS[extension(name)] : undefined);
 
 function Hint({ children }: { children: ReactNode }) {
   return <span className="mt-1.5 block text-[13px] leading-relaxed text-muted">{children}</span>;
@@ -150,21 +152,23 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
   const onFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0];
     const name = picked?.name ?? "";
-    const kinds = EXTENSIONS[extension(name)];
+    const kinds = kindsOf(name);
     setProblems((p) => ({ ...p, file: undefined, kind: undefined }));
     setKindNote("");
+    if (!picked) return;
+    // Said as soon as it is picked, not at submit: the same checks submit makes, before the name fills anything in.
+    if (!kinds) return setProblems((p) => ({ ...p, file: `${name} isn't a .smod, .spack or .sshader, so the registry can't list it.` }));
+    if (picked.size > MAX_FILE) return setProblems((p) => ({ ...p, file: `${name} is over 64 MB, the registry's limit.` }));
     const m = name.match(/^([a-z0-9_]{1,64})-([A-Za-z0-9][A-Za-z0-9._-]*)\.(smod|spack|sshader)$/);
     if (m) {
       const version = control("version");
       if (!id) setId(m[1]);
       if (version && !version.value) version.value = m[2];
     }
-    if (!picked) return;
-    // Said as soon as it is picked, not at submit: the same checks submit makes.
-    if (!kinds) return setProblems((p) => ({ ...p, file: `${name} isn't a .smod, .spack or .sshader, so the registry can't list it.` }));
-    if (picked.size > MAX_FILE) return setProblems((p) => ({ ...p, file: `${name} is over 64 MB, the registry's limit.` }));
     if (kinds.length === 1) return pickKind(kinds[0]);
     const sniffed = await SNIFF[extension(name)](picked);
+    // Another file was picked while this one was read: its answer no longer applies.
+    if (e.target.files?.[0] !== picked) return;
     if (sniffed) {
       pickKind(sniffed);
       setKindNote(`It reads as a ${KIND_NAMES[sniffed].toLowerCase()}: the kind is set to that. Change it if that's wrong.`);
@@ -182,7 +186,7 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
     const picked = (f.elements.namedItem("file") as HTMLInputElement).files?.[0];
     const sig = (f.elements.namedItem("signature") as HTMLInputElement).files?.[0];
     const found: Problems = {};
-    const kinds = picked ? EXTENSIONS[extension(picked.name)] : undefined;
+    const kinds = picked ? kindsOf(picked.name) : undefined;
     if (!picked) found.file = "Pick the file to submit.";
     else if (!kinds) found.file = `${picked.name} isn't a .smod, .spack or .sshader.`;
     else if (picked.size > MAX_FILE) found.file = `${picked.name} is over 64 MB, the registry's limit.`;

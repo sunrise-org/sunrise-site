@@ -279,7 +279,7 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
   ];
   // One id list for the description and every changelog, starting with the tabs' ids: a heading's anchor is unique on
   // the page and never a tab's (a "Versions" heading becomes #versions-2), so the tabs can tell the two apart.
-  const headings: DocHeading[] = tabs.map((t) => ({ level: 2, text: t.label, id: t.id }));
+  const headings: DocHeading[] = tabs.flatMap((t) => [t.id, `tab-${t.id}`, `panel-${t.id}`].map((id) => ({ level: 2, text: t.label, id })));
 
   return (
     <main id="main-content" tabIndex={-1}>

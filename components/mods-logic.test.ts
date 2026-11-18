@@ -24,4 +24,5 @@ test("only a real calendar day counts as a date", () => {
   assert.equal(calendarDate("2026-02-30"), "");
   assert.equal(calendarDate("26-1-1"), "");
   assert.equal(calendarDate(undefined), "");
+  assert.equal(calendarDate("0042-01-31"), "0042-01-31");
 });

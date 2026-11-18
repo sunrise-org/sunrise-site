@@ -12,15 +12,20 @@ export function ModTabs({ tabs }: { tabs: ModTab[] }) {
 
   useEffect(() => {
     const fromHash = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      let id = "";
+      try {
+        id = decodeURIComponent(window.location.hash.slice(1));
+      } catch {
+        return setActive(tabs[0].id); // a malformed fragment (#%E0) is no anchor
+      }
       if (!id || tabs.some((t) => t.id === id)) return setActive(id || tabs[0].id);
       // A heading's anchor (#install, from a changelog's Markdown) opens the tab it is in rather than hiding it.
       const target = document.getElementById(id);
       const panel = target?.closest<HTMLElement>("[data-mod-panel]")?.dataset.modPanel;
       if (!target || !panel || !tabs.some((t) => t.id === panel)) return;
       setActive(panel);
-      // The browser didn't scroll to it while its panel was hidden.
-      requestAnimationFrame(() => target.scrollIntoView());
+      // The browser didn't scroll to it while its panel was hidden: wait for the panel to show, then scroll.
+      requestAnimationFrame(() => requestAnimationFrame(() => target.scrollIntoView()));
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);

@@ -77,7 +77,12 @@ export function ModAccount() {
       <div className={`${TILE} mt-8`}>
         <Note note={note} />
         {session.state === "closed" ? (
-          <p className="text-[15px] text-muted">Accounts aren&apos;t open right now: the registry&apos;s service isn&apos;t running.</p>
+          <>
+            <p className="text-[15px] text-muted">Accounts aren&apos;t open right now: the registry&apos;s service isn&apos;t running.</p>
+            <button type="button" onClick={check} className={`${BUTTON} mt-4 bg-lavender text-foreground hover:bg-sky-surface`}>
+              Try again
+            </button>
+          </>
         ) : (
           <>
             <p className="max-w-xl text-[15px] leading-relaxed text-muted">
@@ -129,7 +134,8 @@ export function ModAccount() {
         <dl className="mt-3 divide-y divide-line/70 text-[14px]">
           <Kept k="Your session">Your GitHub login and account number, in a signed cookie on this browser. It ends after 12 hours or when you sign out.</Kept>
           <Kept k="Mods you submit">
-            Your login and account number go into the mod&apos;s registry entry as its owner, and the pull request is public on GitHub under your name.
+            When you create a project, your login and account number go into its registry entry as its owner. Each submission opens a public pull request on
+            GitHub; the registry opens it and credits you as the submitter.
           </Kept>
           <Kept k="Ratings">Each rating is stored with your account number, so you can change it later.</Kept>
           <Kept k="Your avatar">Loaded from GitHub through playsunrise.net, which keeps a cached copy of the image.</Kept>
