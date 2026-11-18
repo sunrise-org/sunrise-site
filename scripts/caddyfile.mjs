@@ -178,6 +178,8 @@ ${headerLines(PRIVATE_HEADERS, "\t\t")}
 \t\t\t\tnot file {path}.html
 \t\t\t}
 \t\t\trewrite @unbuiltMod ${MOD_PAGE}
+\t\t\t@modPage path ${MOD_PAGE} ${MOD_PAGE.replace(/\.html$/, "")}
+\t\t\theader @modPage X-Robots-Tag "noindex"
 \t\t\ttry_files {path}.html {path}
 \t\t\t@assets path /_astro/*
 \t\t\theader @assets Cache-Control "public, max-age=31536000, immutable"

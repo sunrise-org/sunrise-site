@@ -320,6 +320,13 @@
       "description": "Mods, modpacks y paquetes de recursos, de shaders y de datos hechos para Sunrise. Cada uno se revisó antes de publicarse, y el launcher comprueba cada archivo antes de instalarlo."
     },
     "srTitle": "Mods de Sunrise",
+    "live": {
+      "pageTitle": "{name}: {kind} para Sunrise",
+      "unreachable": {
+        "title": "El registro de mods no respondió",
+        "body": "La página de este mod lee el registro, al que no se pudo llegar ahora mismo. Vuelve a intentarlo en un momento, o <link>mira todos los mods</link>."
+      }
+    },
     "unreachable": {
       "title": "El registro no respondió",
       "body": "No se pudo cargar la lista de mods. Se volverá a intentar en un minuto, o puedes verla en el sitio oficial.",
