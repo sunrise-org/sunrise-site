@@ -153,5 +153,6 @@
  "/docs/modding/mixins": "/docs",
  "/docs/modding/reference/design-stack-snapshot": "/docs",
  "/docs/modding/reference/neoforge-data": "/docs",
- "/docs/modding/reference/neoforge-extensions": "/docs"
+ "/docs/modding/reference/neoforge-extensions": "/docs",
+ "/docs/modding/start/installing": "/docs/modding/players/installing-mods"
 }
