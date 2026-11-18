@@ -3,11 +3,12 @@ import Link from "@/components/link";
 import type { ReactNode } from "react";
 import { markdown } from "@/components/docs-markdown";
 import { DocsProse } from "@/components/docs-page-tools";
-import { ShieldIcon } from "@/components/icons";
+import { CheckIcon, ChevronDownIcon, DownloadIcon, ShieldIcon, XIcon } from "@/components/icons";
 import { ModDownload } from "@/components/mod-download";
 import { ModEditLink } from "@/components/mod-edit-link";
 import { ModGallery } from "@/components/mod-gallery";
 import { ModRating } from "@/components/mod-rating";
+import { ModTabs, type ModTab } from "@/components/mod-tabs";
 import {
   CAPABILITIES,
   KIND_NAMES,
@@ -60,22 +61,21 @@ function byHand(kind: string): ReactNode {
   if (kind === "mod")
     return (
       <>
-        put it in <code className={CODE}>sunrise-mods/</code> beside <code className={CODE}>options.txt</code> in the game folder, then turn it on in the
-        game: Options, then Mods
+        put it in <code className={CODE}>sunrise-mods/</code> beside <code className={CODE}>options.txt</code> in the game folder, then turn it on in the game:
+        Options, then Mods
       </>
     );
   if (kind === "native-mod")
     return (
       <>
-        unzip it into a folder, then build the game with it: <code className={CODE}>horizon-launcher native-build FOLDER --trust-native-code</code>. It
-        plays in the Native mods instance
+        unzip it into a folder, then build the game with it: <code className={CODE}>horizon-launcher native-build FOLDER --trust-native-code</code>. It plays in
+        the Native mods instance
       </>
     );
   if (kind === "resourcepack")
     return (
       <>
-        put it in <code className={CODE}>resourcepacks/</code> beside <code className={CODE}>options.txt</code>, then turn it on in Options, then Resource
-        Packs
+        put it in <code className={CODE}>resourcepacks/</code> beside <code className={CODE}>options.txt</code>, then turn it on in Options, then Resource Packs
       </>
     );
   if (kind === "modpack") return "a modpack lists registry mods: install them one by one, or wait for the launcher to install modpacks";
@@ -88,13 +88,14 @@ function byHand(kind: string): ReactNode {
     );
   return (
     <>
-      put it in <code className={CODE}>shaderpacks/</code> beside <code className={CODE}>options.txt</code>, then pick it in Options, then Sunrise
-      Settings, then Shader Packs
+      put it in <code className={CODE}>shaderpacks/</code> beside <code className={CODE}>options.txt</code>, then pick it in Options, then Sunrise Settings,
+      then Shader Packs
     </>
   );
 }
 
-const CHIP = "inline-flex h-7 items-center rounded-md px-2.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const CHIP =
+  "inline-flex h-7 items-center rounded-md px-2.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 function Chips({ p }: { p: ModProject }) {
   const categories = categoriesOf(p);
@@ -126,9 +127,8 @@ function Chips({ p }: { p: ModProject }) {
 function FileFacts({ p }: { p: ModProject }) {
   const v = p.versions[0];
   return (
-    <div className="rounded-2xl bg-surface p-5 sm:p-6">
-      <h2 className="text-[17px] font-semibold text-foreground">File</h2>
-      <dl className="mt-4 space-y-3 text-[14px]">
+    <div className="px-5 pb-5">
+      <dl className="space-y-3 text-[14px]">
         <div>
           <dt className="text-muted">Name</dt>
           <dd className="mt-0.5 break-all">
@@ -159,16 +159,28 @@ function FileFacts({ p }: { p: ModProject }) {
 function Publisher({ p, editable }: { p: ModProject; editable: boolean }) {
   const people = owners(p);
   return (
-    <div className="rounded-2xl bg-surface p-5 sm:p-6">
+    <div className="rounded-2xl border border-line/70 bg-surface/92 p-5 backdrop-blur-md">
       <h2 className="text-[17px] font-semibold text-foreground">Publisher</h2>
-      <dl className="mt-4 space-y-3 text-[14px]">
+      <dl className="space-y-3 text-[14px]">
         {people.length > 0 && (
           <div>
             <dt className="text-muted">Published by</dt>
             <dd className="mt-1.5 flex flex-wrap gap-x-3 gap-y-2">
               {people.map((o) => (
-                <a key={o} href={`https://github.com/${o}`} className="inline-flex items-center gap-2 font-medium text-foreground transition-colors hover:text-foreground">
-                  <Image src={`https://avatars.githubusercontent.com/${o}?size=128`} alt="" width={24} height={24} unoptimized className="size-6 rounded-[6px]" />@{o}
+                <a
+                  key={o}
+                  href={`https://github.com/${o}`}
+                  className="inline-flex items-center gap-2 font-medium text-foreground transition-colors hover:text-foreground"
+                >
+                  <Image
+                    src={`https://avatars.githubusercontent.com/${o}?size=128`}
+                    alt=""
+                    width={24}
+                    height={24}
+                    unoptimized
+                    className="size-6 rounded-[6px]"
+                  />
+                  @{o}
                 </a>
               ))}
             </dd>
@@ -200,11 +212,17 @@ function Publisher({ p, editable }: { p: ModProject; editable: boolean }) {
 function Links({ p }: { p: ModProject }) {
   const links = [
     https(p.source) && { href: https(p.source), label: "Source code" },
-    { href: `${REGISTRY}/blob/main/mods/${p.id}.toml`, label: "Its entry in the registry" },
-    { href: `${REGISTRY}/issues/new?template=report.yml&title=${encodeURIComponent(p.id)}`, label: "Report it" },
+    {
+      href: `${REGISTRY}/blob/main/mods/${p.id}.toml`,
+      label: "Its entry in the registry",
+    },
+    {
+      href: `${REGISTRY}/issues/new?template=report.yml&title=${encodeURIComponent(p.id)}`,
+      label: "Report it",
+    },
   ].filter((l): l is { href: string; label: string } => Boolean(l));
   return (
-    <ul className="space-y-1 px-1 text-[14px]">
+    <ul className="space-y-1 rounded-2xl border border-line/70 bg-surface/92 px-5 py-3 text-[14px] backdrop-blur-md">
       {links.map((l) => (
         <li key={l.label}>
           <a href={l.href} className="group inline-flex items-center gap-1.5 py-1 font-medium text-accent-ink hover:text-foreground">
@@ -219,6 +237,31 @@ function Links({ p }: { p: ModProject }) {
   );
 }
 
+function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={`panel-${id}`} data-mod-panel={id} role="tabpanel" aria-label={title} className="min-w-0">
+      {children}
+    </section>
+  );
+}
+
+function SideCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-line/70 bg-surface/92 p-5 backdrop-blur-md">
+      <h2 className="text-[15px] font-semibold text-foreground">{title}</h2>
+      <div className="mt-3 text-[14px]">{children}</div>
+    </div>
+  );
+}
+
+function Row({ k, children }: { k: string; children: ReactNode }) {
+  return (
+    <div className="flex justify-between gap-3 py-1">
+      <dt className="text-muted">{k}</dt>
+      <dd className="text-right text-foreground">{children}</dd>
+    </div>
+  );
+}
 
 // editable: false on the live page, since /mods/<id>/edit is built with the mod's page and isn't there yet.
 export function ModView({ p, rating, head, editable = true }: { p: ModProject; rating: Rating | null; head?: ReactNode; editable?: boolean }) {
@@ -227,12 +270,27 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
   const caps = v.capabilities ?? [];
   const shots = screenshotsOf(p);
   const stars = starsOf(p);
+  const downloads = safeDownloads(p.downloads);
+  const build = buildsOn(v);
+  const tabs: ModTab[] = [
+    { id: "description", label: "Description" },
+    ...(shots.length ? [{ id: "gallery", label: "Gallery", count: shots.length }] : []),
+    { id: "changelog", label: "Changelog" },
+    { id: "versions", label: "Versions", count: p.versions.length },
+  ];
 
   return (
     <main id="main-content" tabIndex={-1}>
       {head}
-      <section className="relative isolate overflow-hidden pt-32 pb-12 sm:pt-40 sm:pb-16">
-        <PixelAurora moonTop={104} className="absolute top-0 left-0 -z-10" />
+      <section className="relative isolate overflow-hidden pt-28 sm:pt-32">
+        {shots[0] ? (
+          <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[30rem] overflow-hidden [mask-image:linear-gradient(black_40%,transparent)]">
+            <Image src={shots[0]} alt="" width={1600} height={900} unoptimized className="size-full scale-110 object-cover opacity-35 blur-md" />
+            <div className="absolute inset-0 bg-background/55" />
+          </div>
+        ) : (
+          <PixelAurora moonTop={104} className="absolute top-0 left-0 -z-10" />
+        )}
         <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
           <Link href="/mods" className="group inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-foreground">
             <span aria-hidden className="transition-transform group-hover:-translate-x-0.5">
@@ -240,154 +298,240 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
             </span>
             Every mod
           </Link>
-          <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-            <ModIcon id={p.id} icon={https(p.icon)} size={80} className="rounded-2xl" />
-            <div className="max-w-2xl min-w-0">
-              <p className="text-sm text-muted">
-                {KIND_NAMES[p.kind] ?? p.kind}
-                {authors ? ` by ${authors}` : ""}
-              </p>
-              <h1 className="mt-2 font-display text-[clamp(2.25rem,5.5vw,3.75rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-foreground">{p.name}</h1>
-              {p.summary && <p className="mt-4 text-lg leading-relaxed text-muted">{p.summary}</p>}
-              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-                {rating && <Stars rating={rating} className="text-muted" />}
-                {rating && stars > 0 && <Dot />}
-                {stars > 0 && (
-                  <a href={githubRepo(p.source)} className="transition-colors hover:text-foreground">
-                    <GitHubStars stars={stars} />
-                  </a>
-                )}
-                {!rating && !stars && <span>No ratings yet</span>}
-                <Dot />
-                <span className="tabular-nums">{downloadsText(safeDownloads(p.downloads))}</span>
-                <Dot />
-                <span>Version {v.version}</span>
-                <Dot />
-                <span>{p.license}</span>
-                {v.side && (
-                  <>
-                    <Dot />
-                    <span>{v.side === "client" ? "Client side" : v.side}</span>
-                  </>
-                )}
-              </p>
-              <Chips p={p} />
+          <div className="mt-6 overflow-hidden rounded-3xl border border-line/70 bg-surface/92 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.6)] backdrop-blur-md">
+            <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+              <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-start">
+                <ModIcon id={p.id} icon={https(p.icon)} size={104} className="rounded-3xl ring-4 ring-background" />
+                <div className="min-w-0">
+                  <p className="text-sm text-muted">
+                    {KIND_NAMES[p.kind] ?? p.kind}
+                    {authors ? ` by ${authors}` : ""}
+                  </p>
+                  <h1 className="mt-1 font-display text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-foreground">
+                    {p.name}
+                  </h1>
+                  {p.summary && <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-muted">{p.summary}</p>}
+                  <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                    {rating && <Stars rating={rating} className="text-muted" />}
+                    {rating && <Dot />}
+                    {stars > 0 && (
+                      <>
+                        <a href={githubRepo(p.source)} className="transition-colors hover:text-foreground">
+                          <GitHubStars stars={stars} />
+                        </a>
+                        <Dot />
+                      </>
+                    )}
+                    {downloads > 0 && (
+                      <>
+                        <span className="tabular-nums">{downloadsText(downloads)}</span>
+                        <Dot />
+                      </>
+                    )}
+                    <span>{p.license}</span>
+                    {v.published && (
+                      <>
+                        <Dot />
+                        <span>Updated {v.published}</span>
+                      </>
+                    )}
+                  </p>
+                  <Chips p={p} />
+                </div>
+              </div>
+              <div className="min-w-0 lg:max-w-[24rem] lg:pb-1">
+                <ModDownload
+                  name={p.name}
+                  url={https(v.file.url)}
+                  fileName={v.file.name}
+                  size={fileSize(v.file.size)}
+                  version={v.version}
+                  command={installCommand(p.id)}
+                  signed={Boolean(p.key)}
+                  byHand={byHand(p.kind)}
+                />
+              </div>
+            </div>
+            <div className="border-t border-line bg-background/40 px-4 sm:px-6">
+              <ModTabs tabs={tabs} />
             </div>
           </div>
         </div>
       </section>
 
-      <section className="bg-lavender py-12 sm:py-16">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-10">
-          <div className="min-w-0">
-            <p className="text-sm leading-relaxed text-muted">
-              {isOfficial(p)
-                ? "Made by Sunrise. "
-                : `Made by ${authors || "its authors"}. Its authors own it and answer for it. Not made or endorsed by the Sunrise project. `}
-              <a href={POLICY_URL} className={LINK}>
-                Mod policy
-              </a>
-            </p>
-            {p.description && (
-              <div className="mt-6">
-                <DocsProse html={markdown(p.description)} />
-              </div>
-            )}
-
-            {shots.length > 0 && (
-              <Part title="Screenshots">
-                <ModGallery name={p.name} shots={shots} />
-              </Part>
-            )}
-
-            {p.kind === "mod" && (
-              <Part title="What it may do">
-                {caps.length ? (
-                  <ul className="space-y-2 text-[16px] text-muted">
-                    {caps.map((c) => (
-                      <li key={c} className="flex gap-2.5">
-                        <span aria-hidden className="text-accent-ink">
-                          ·
-                        </span>
-                        {CAPABILITIES[c] ? `May ${CAPABILITIES[c]}` : `Uses the ${c} capability`}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-[16px] text-muted">It asks for nothing beyond writing its own log.</p>
-                )}
-                <p className="mt-3 text-sm leading-relaxed text-muted">
-                  Mods run in a sandbox with no file, network or clock access. The game refuses a mod whose code uses more than this list.
-                </p>
-              </Part>
-            )}
-
-            {p.kind === "native-mod" && (
-              <Part title="Native code">
-                <p className="text-[16px] leading-relaxed text-muted">
-                  A native mod is Rust code that the launcher compiles into a game of its own, the Native mods instance. It is not sandboxed: it can do anything
-                  you can on this computer. The launcher builds it only after a warning that names it, and a reviewer read its source before it was listed. Read
-                  the source yourself before you build it.{" "}
-                  <Link href="/docs/mods" className={LINK}>
+      <section className="pt-6 pb-12 sm:pb-16">
+        <div className="mx-auto grid w-full max-w-6xl gap-6 px-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:px-10">
+          <div
+            data-mod-panels
+            className="min-w-0 space-y-12 self-start p-6 sm:p-8 rounded-3xl border border-line/70 bg-surface/92 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.6)] backdrop-blur-md [&[data-mod-panels=ready]]:space-y-0"
+          >
+            <Panel id="description" title="Description">
+              {p.kind === "native-mod" && (
+                <p className="mb-6 rounded-2xl border border-danger-ink/30 bg-danger-ink/8 px-4 py-3 text-[14px] leading-relaxed text-danger-ink">
+                  Native mod: not sandboxed. The launcher builds it into a game of its own after a warning that names it, and a reviewer read its source before
+                  it was listed.{" "}
+                  <Link href="/docs/mods" className="underline underline-offset-4 hover:text-foreground">
                     How native mods work
                   </Link>
                 </p>
-              </Part>
+              )}
+              <p className="text-sm leading-relaxed text-muted">
+                {isOfficial(p)
+                  ? "Made by Sunrise. "
+                  : `Made by ${authors || "its authors"}. Its authors own it and answer for it. Not made or endorsed by the Sunrise project. `}
+                <a href={POLICY_URL} className={LINK}>
+                  Mod policy
+                </a>
+              </p>
+              {p.description && (
+                <div className="mt-6">
+                  <DocsProse html={markdown(p.description)} />
+                </div>
+              )}
+              {(v.requires ?? []).length > 0 && (
+                <Part title="Its mods">
+                  <ul className="space-y-2 text-[16px]">
+                    {v.requires?.map((r) => (
+                      <li key={r.id}>
+                        <Link href={`/mods/${r.id}`} className={LINK}>
+                          {r.id}
+                        </Link>{" "}
+                        <span className="text-muted">{r.version}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Part>
+              )}
+            </Panel>
+
+            {shots.length > 0 && (
+              <Panel id="gallery" title="Gallery">
+                <ModGallery name={p.name} shots={shots} />
+              </Panel>
             )}
 
-            {(v.requires ?? []).length > 0 && (
-              <Part title="Its mods">
-                <ul className="space-y-2 text-[16px]">
-                  {v.requires?.map((r) => (
-                    <li key={r.id}>
-                      <Link href={`/mods/${r.id}`} className={LINK}>
-                        {r.id}
-                      </Link>{" "}
-                      <span className="text-muted">{r.version}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Part>
-            )}
-
-            <Part title="Versions">
-              <ul className="divide-y divide-line rounded-2xl bg-surface">
+            <Panel id="changelog" title="Changelog">
+              <ol className="relative space-y-8 border-l border-line pl-6">
                 {p.versions.map((x) => (
-                  <li key={x.version} className="px-5 py-4 sm:px-6">
-                    <p className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-semibold text-foreground">{x.version}</span>
-                      <span className="text-sm text-muted">
-                        {[x.published, `for Minecraft ${x.game}`, apiLabel(x.api)].filter(Boolean).join(" · ")}
-                      </span>
-                    </p>
-                    {buildsOn(x) && (
-                      <p className={`mt-1 text-sm ${buildsOn(x)?.ok ? "text-success-ink" : "text-danger-ink"}`}>{buildsOn(x)?.text}</p>
-                    )}
-                    {x.changelog && (
+                  <li key={x.version} className="relative">
+                    <span aria-hidden className="absolute top-2 -left-[29px] size-2.5 rounded-full bg-accent ring-4 ring-background" />
+                    <h2 className="text-[18px] font-semibold text-foreground">
+                      {x.version} <span className="text-sm font-normal text-muted">{[x.published, `Minecraft ${x.game}`].filter(Boolean).join(" · ")}</span>
+                    </h2>
+                    {x.changelog ? (
                       <div className="mt-2 text-[15px]">
                         <DocsProse html={markdown(x.changelog)} />
                       </div>
+                    ) : (
+                      <p className="mt-2 text-[15px] text-muted">No notes for this version.</p>
                     )}
                   </li>
                 ))}
-              </ul>
-            </Part>
+              </ol>
+            </Panel>
+
+            <Panel id="versions" title="Versions">
+              <div className="overflow-x-auto rounded-2xl border border-line/60 bg-surface">
+                <table className="w-full min-w-[36rem] text-left text-[14px]">
+                  <thead className="text-[12px] text-muted">
+                    <tr>
+                      <th className="px-4 py-3 font-medium">Version</th>
+                      <th className="px-4 py-3 font-medium">Minecraft</th>
+                      <th className="px-4 py-3 font-medium">Published</th>
+                      <th className="px-4 py-3 font-medium">Size</th>
+                      <th className="px-4 py-3 font-medium">Sunrise</th>
+                      <th className="px-4 py-3" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {p.versions.map((x, i) => {
+                      const b = buildsOn(x);
+                      return (
+                        <tr key={x.version} className="border-t border-line">
+                          <td className="px-4 py-3 font-semibold text-foreground">
+                            {x.version}
+                            {i === 0 && (
+                              <span className="ml-2 rounded-md bg-success-ink/15 px-1.5 py-0.5 text-[11px] font-medium text-success-ink">Latest</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">{x.game}</td>
+                          <td className="px-4 py-3 text-muted">{x.published ?? "–"}</td>
+                          <td className="px-4 py-3 text-muted tabular-nums">{fileSize(x.file.size)}</td>
+                          <td className={`px-4 py-3 ${b ? (b.ok ? "text-success-ink" : "text-danger-ink") : "text-muted"}`} title={b?.text ?? apiLabel(x.api)}>
+                            {b ? (
+                              <span className="inline-flex items-center gap-1">
+                                {b.ok ? <CheckIcon className="size-3.5" /> : <XIcon className="size-3.5" />}
+                                {b.ok ? "Builds" : "Broken"}
+                              </span>
+                            ) : apiLabel(x.api) ? (
+                              "Pinned"
+                            ) : (
+                              "–"
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            {https(x.file.url) && (
+                              <a
+                                href={https(x.file.url)}
+                                className="inline-flex h-8 items-center rounded-lg bg-lavender px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-sky-surface"
+                              >
+                                <DownloadIcon className="mr-1.5 size-3.5" />
+                                Download
+                              </a>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Panel>
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-            <ModDownload
-              name={p.name}
-              url={https(v.file.url)}
-              fileName={v.file.name}
-              size={fileSize(v.file.size)}
-              version={v.version}
-              command={installCommand(p.id)}
-              signed={Boolean(p.key)}
-              byHand={byHand(p.kind)}
-            />
-            <FileFacts p={p} />
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+            <SideCard title="Compatibility">
+              <dl>
+                <Row k="Minecraft">{v.game}</Row>
+                {v.side && <Row k="Side">{v.side === "client" ? "Client" : v.side}</Row>}
+                {apiLabel(v.api) && <Row k="Made on">{apiLabel(v.api).replace(/^made on /, "")}</Row>}
+                {build && (
+                  <Row k="Today's Sunrise">
+                    <span className={build.ok ? "text-success-ink" : "text-danger-ink"}>
+                      <span className="inline-flex items-center gap-1">
+                        {build.ok ? <CheckIcon className="size-3.5" /> : <XIcon className="size-3.5" />}
+                        {build.ok ? "Builds" : "Doesn't build"}
+                      </span>
+                    </span>
+                  </Row>
+                )}
+              </dl>
+              {p.kind === "mod" && (
+                <div className="mt-3 border-t border-line pt-3">
+                  <p className="text-muted">What it may do</p>
+                  <ul className="mt-1.5 space-y-1 text-foreground">
+                    {caps.length ? (
+                      caps.map((c) => <li key={c}>{CAPABILITIES[c] ? `May ${CAPABILITIES[c]}` : `Uses ${c}`}</li>)
+                    ) : (
+                      <li>Nothing beyond its own log</li>
+                    )}
+                  </ul>
+                </div>
+              )}
+            </SideCard>
             <Publisher p={p} editable={editable} />
             <ModRating id={p.id} owners={owners(p)} />
+            <details className="group rounded-2xl border border-line/70 bg-surface/92 backdrop-blur-md">
+              <summary className="cursor-pointer list-none px-5 py-4 text-[15px] font-semibold text-foreground">
+                <span className="flex items-center justify-between">
+                  File and signature
+                  <ChevronDownIcon className="size-4 text-muted transition-transform group-open:rotate-180" />
+                </span>
+              </summary>
+              <div className="-mt-2">
+                <FileFacts p={p} />
+              </div>
+            </details>
             <Links p={p} />
           </aside>
         </div>

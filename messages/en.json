@@ -30,7 +30,8 @@
     "openMenu": "Open the menu",
     "closeMenu": "Close the menu",
     "unseen": ", {n} new",
-    "unseenMenu": "{n} new"
+    "unseenMenu": "{n} new",
+    "account": "Your account"
   },
   "footer": {
     "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
@@ -316,8 +317,8 @@
   },
   "mods": {
     "meta": {
-      "title": "Sunrise mods, modpacks, resource packs, shader packs and data packs",
-      "description": "Mods, modpacks, resource packs, shader packs and data packs made for Sunrise. Each one was reviewed before it was listed, and the launcher checks every file before it installs it."
+      "title": "Sunrise mods, modpacks and shader packs",
+      "description": "Mods, native mods, modpacks and shader packs made for Sunrise. Each one was reviewed before it was listed, and the launcher checks every file before it installs it."
     },
     "srTitle": "Sunrise mods",
     "live": {
@@ -361,6 +362,7 @@
         "datapack": "Data pack"
       },
       "sorts": {
+        "updated": "Recently updated",
         "downloads": "Most downloaded",
         "rating": "Best rated",
         "name": "Name"
@@ -448,7 +450,20 @@
         "rated": "Rated {mean} out of 5",
         "github": "{n} stars on GitHub",
         "githubOne": "{n} star on GitHub"
-      }
+      },
+      "views": {
+        "group": "View",
+        "list": "List",
+        "grid": "Grid",
+        "gallery": "Gallery"
+      },
+      "heroTitle": "Mods for Sunrise",
+      "heroBody": "Mods, native mods, packs and shaders. A person reviewed each one before it was listed.",
+      "creators": "For creators",
+      "filters": "Filters",
+      "updatedOn": "Updated {date}",
+      "sortLabel": "Sort",
+      "account": "Your account"
     }
   },
   "faq": {

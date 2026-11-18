@@ -30,7 +30,8 @@
     "openMenu": "Abrir el menú",
     "closeMenu": "Cerrar el menú",
     "unseen": ", {n} nuevas",
-    "unseenMenu": "{n} nuevas"
+    "unseenMenu": "{n} nuevas",
+    "account": "Tu cuenta"
   },
   "footer": {
     "disclaimer": "No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft ni asociado con ellos.",
@@ -316,8 +317,8 @@
   },
   "mods": {
     "meta": {
-      "title": "Mods, modpacks y paquetes de recursos, shaders y datos para Sunrise",
-      "description": "Mods, modpacks y paquetes de recursos, de shaders y de datos hechos para Sunrise. Cada uno se revisó antes de publicarse, y el launcher comprueba cada archivo antes de instalarlo."
+      "title": "Mods, modpacks y paquetes de shaders para Sunrise",
+      "description": "Mods, mods nativos, modpacks y paquetes de shaders hechos para Sunrise. Cada uno se revisó antes de publicarse, y el launcher comprueba cada archivo antes de instalarlo."
     },
     "srTitle": "Mods de Sunrise",
     "live": {
@@ -361,6 +362,7 @@
         "datapack": "Paquete de datos"
       },
       "sorts": {
+        "updated": "Actualizados recientemente",
         "downloads": "Más descargados",
         "rating": "Mejor valorados",
         "name": "Nombre"
@@ -448,7 +450,20 @@
         "rated": "Valorado con {mean} de 5",
         "github": "{n} estrellas en GitHub",
         "githubOne": "{n} estrella en GitHub"
-      }
+      },
+      "views": {
+        "group": "Vista",
+        "list": "Lista",
+        "grid": "Cuadrícula",
+        "gallery": "Galería"
+      },
+      "heroTitle": "Mods para Sunrise",
+      "heroBody": "Mods, mods nativos, packs y shaders. Una persona revisó cada uno antes de publicarlo.",
+      "creators": "Para creadores",
+      "filters": "Filtros",
+      "updatedOn": "Actualizado el {date}",
+      "sortLabel": "Orden",
+      "account": "Tu cuenta"
     }
   },
   "faq": {

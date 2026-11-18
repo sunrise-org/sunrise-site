@@ -3,7 +3,7 @@
 import Link from "@/components/link";
 import { usePathname } from "@/lib/navigation";
 import { Suspense, useEffect, useState, useSyncExternalStore, useRef } from "react";
-import { DiscordIcon, GitHubIcon, MenuIcon, XIcon } from "@/components/icons";
+import { DiscordIcon, GitHubIcon, MenuIcon, UserIcon, XIcon } from "@/components/icons";
 import { HeaderExtras } from "@/components/header-extras";
 import { LogoLink } from "@/components/logo-link";
 import type { LauncherBuild } from "@/components/github-releases";
@@ -167,6 +167,15 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
               <DiscordIcon className="size-[18px]" />
             </a>
           )}
+          <Link
+            href="/mods/account"
+            aria-label={t.account}
+            title={t.account}
+            aria-current={pathname === "/mods/account" ? "page" : undefined}
+            className="inline-flex size-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface/80 hover:text-foreground aria-[current=page]:bg-lavender aria-[current=page]:text-foreground"
+          >
+            <UserIcon className="size-[18px]" />
+          </Link>
           <a
             href={GITHUB_URL}
             className="hidden h-9 items-center gap-2 px-3 text-sm text-muted transition-colors hover:text-foreground sm:inline-flex lg:hidden xl:inline-flex"
@@ -224,6 +233,16 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
                 </a>
               </li>
             )}
+            <li>
+              <Link
+                href="/mods/account"
+                onClick={() => setMenuOpen(false)}
+                className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-muted transition-colors hover:bg-surface/80"
+              >
+                <UserIcon className="size-4" />
+                {t.account}
+              </Link>
+            </li>
             <li>
               <a href={GITHUB_URL} className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-muted transition-colors hover:bg-surface/80">
                 <GitHubIcon className="size-4" />

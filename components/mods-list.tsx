@@ -1,10 +1,11 @@
 "use client";
 
+import Image from "@/components/image";
 import Link from "@/components/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Messages } from "@/components/i18n";
 import { format } from "@/components/i18n-text";
-import { SearchIcon } from "@/components/icons";
+import { GitHubIcon, SearchIcon } from "@/components/icons";
 import {
   CATEGORIES,
   KINDS,
@@ -24,6 +25,56 @@ import { liveMods, liveRatings, useLive } from "@/lib/live";
 
 const SEGMENT = "min-h-8 max-w-full rounded-md px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const segment = (on: boolean) => `${SEGMENT} ${on ? "bg-sky-surface text-foreground" : "text-muted hover:text-foreground"}`;
+const RAIL_ITEM =
+  "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[14px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent";
+const railItem = (on: boolean) => `${RAIL_ITEM} ${on ? "bg-lavender text-accent-ink" : "text-muted hover:bg-sky-surface hover:text-foreground"}`;
+const CARD =
+  "group rounded-2xl border border-line/60 bg-surface transition duration-150 outline-none hover:-translate-y-0.5 hover:border-accent/50 focus-visible:ring-2 focus-visible:ring-accent";
+
+const VIEWS = ["list", "grid", "gallery"] as const;
+type View = (typeof VIEWS)[number];
+const VIEW_KEY = "sunrise.mods.view";
+function savedView(): View {
+  try {
+    const v = window.localStorage.getItem(VIEW_KEY);
+    return VIEWS.includes(v as View) ? (v as View) : "list";
+  } catch {
+    return "list";
+  }
+}
+
+function RailHeading({ children }: { children: ReactNode }) {
+  return <h2 className="mt-5 mb-1.5 px-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted uppercase first:mt-0">{children}</h2>;
+}
+
+function ViewIcon({ view }: { view: View }) {
+  const cells =
+    view === "list"
+      ? [
+          [1, 2, 14, 3],
+          [1, 7, 14, 3],
+          [1, 12, 14, 3],
+        ]
+      : view === "grid"
+        ? [
+            [1, 1, 6, 6],
+            [9, 1, 6, 6],
+            [1, 9, 6, 6],
+            [9, 9, 6, 6],
+          ]
+        : [
+            [1, 1, 14, 9],
+            [1, 12, 6, 3],
+            [9, 12, 6, 3],
+          ];
+  return (
+    <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
+      {cells.map(([x, y, w, h]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx={1} fill="currentColor" />
+      ))}
+    </svg>
+  );
+}
 
 const isKind = (k: string | null): k is string => k === "all" || KINDS.some(([value]) => value === k);
 const isSort = (s: string | null): s is Sort => SORTS.some(([value]) => value === s);
@@ -38,7 +89,7 @@ function fromAddress() {
     kind,
     category: CATEGORIES[kind]?.includes(category) ? category : "",
     text: q.get("q") ?? "",
-    order: isSort(q.get("sort")) ? (q.get("sort") as Sort) : "downloads",
+    order: isSort(q.get("sort")) ? (q.get("sort") as Sort) : "updated",
   };
 }
 
@@ -47,7 +98,7 @@ function toAddress(kind: string, category: string, text: string, order: Sort) {
   if (kind !== "all") q.set("kind", kind);
   if (category) q.set("category", category);
   if (text.trim()) q.set("q", text.trim());
-  if (order !== "downloads") q.set("sort", order);
+  if (order !== "updated") q.set("sort", order);
   const search = q.toString();
   const url = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
   if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(window.history.state, "", url);
@@ -55,7 +106,17 @@ function toAddress(kind: string, category: string, text: string, order: Sort) {
 
 type T = Messages["mods"]["list"];
 
-export function ModsList({ projects: listed, ratings: rated, t, numberLocale }: { projects: ModSummary[]; ratings: Ratings | null; t: T; numberLocale: string }) {
+export function ModsList({
+  projects: listed,
+  ratings: rated,
+  t,
+  numberLocale,
+}: {
+  projects: ModSummary[];
+  ratings: Ratings | null;
+  t: T;
+  numberLocale: string;
+}) {
   const projects = useLive(listed, liveMods);
   const ratings = useLive(rated, liveRatings);
   const comma = numberLocale !== "en-US";
@@ -65,7 +126,8 @@ export function ModsList({ projects: listed, ratings: rated, t, numberLocale }: 
   const [kind, setKind] = useState("all");
   const [category, setCategory] = useState("");
   const [text, setText] = useState("");
-  const [order, setOrder] = useState<Sort>("downloads");
+  const [order, setOrder] = useState<Sort>("updated");
+  const [view, setView] = useState<View>("list");
   const [read, setRead] = useState(false);
   useEffect(() => {
     const f = fromAddress();
@@ -74,6 +136,7 @@ export function ModsList({ projects: listed, ratings: rated, t, numberLocale }: 
     setCategory(f.category);
     setText(f.text);
     setOrder(f.order);
+    setView(savedView());
     setRead(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
@@ -82,10 +145,15 @@ export function ModsList({ projects: listed, ratings: rated, t, numberLocale }: 
   }, [read, kind, category, text, order]);
   const pickKind = (k: string) => {
     setKind(k);
-    if (!CATEGORIES[k]?.includes(category)) setCategory("");
+    if (k !== "all" && !CATEGORIES[k]?.includes(category)) setCategory("");
   };
   const shown = useMemo(
-    () => sorted(projects.filter((p) => matches(p, kind, text, category)), order, ratings),
+    () =>
+      sorted(
+        projects.filter((p) => matches(p, kind, text, category)),
+        order,
+        ratings,
+      ),
     [projects, kind, text, category, order, ratings],
   );
   const tally = useMemo(() => {
@@ -93,155 +161,291 @@ export function ModsList({ projects: listed, ratings: rated, t, numberLocale }: 
     for (const p of projects) t[p.kind] = (t[p.kind] ?? 0) + 1;
     return t;
   }, [projects]);
-  const categories = CATEGORIES[kind] ?? [];
   const inCategory = useMemo(() => {
     const t: Record<string, number> = {};
-    for (const p of projects) if (p.kind === kind) for (const c of p.categories) t[c] = (t[c] ?? 0) + 1;
+    for (const p of projects) if (kind === "all" || p.kind === kind) for (const c of p.categories) t[c] = (t[c] ?? 0) + 1;
     return t;
   }, [projects, kind]);
+  // A kind lists its own categories; "All" lists the ones its projects use.
+  const categories = kind === "all" ? Object.keys(inCategory).sort() : (CATEGORIES[kind] ?? []);
+  const pickView = (v: View) => {
+    setView(v);
+    try {
+      window.localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      // A private window: the view is kept for this visit only.
+    }
+  };
+  const date = (d: string) =>
+    d
+      ? format(t.updatedOn, {
+          date: new Date(`${d}T00:00:00Z`).toLocaleDateString(numberLocale, {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          }),
+        })
+      : "";
+
+  const creatorLinks = (
+    <div className="mt-5 border-t border-line pt-4">
+      <RailHeading>{t.creators}</RailHeading>
+      {[
+        ["/docs/make-a-mod", t.make],
+        ["/mods/mine", t.mine],
+        ["/mods/account", t.account],
+        ["/mods/policy", t.policy],
+      ].map(([href, label]) => (
+        <Link key={href} href={href} className={railItem(false)}>
+          {label}
+          <span aria-hidden>→</span>
+        </Link>
+      ))}
+    </div>
+  );
+
+  const filters = (
+    <>
+      <RailHeading>{t.kindGroup}</RailHeading>
+      <div role="group" aria-label={t.kindGroup}>
+        {[["all", t.all] as const, ...KINDS.map(([value]) => [value, t.kinds[value]] as const)].map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={kind === value} onClick={() => pickKind(value)} className={railItem(kind === value)}>
+            <span className="min-w-0 truncate">{label}</span>
+            <span className="tabular-nums opacity-60">{tally[value] ?? 0}</span>
+          </button>
+        ))}
+      </div>
+      {categories.length > 0 && (
+        <>
+          <RailHeading>{t.category}</RailHeading>
+          <div role="group" aria-label={t.category}>
+            {categories.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={category === c}
+                onClick={() => setCategory(category === c ? "" : c)}
+                className={railItem(category === c)}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <span aria-hidden className={`size-3.5 shrink-0 rounded-[4px] border ${category === c ? "border-accent bg-accent" : "border-muted/70"}`} />
+                  <span className="truncate">{label(c)}</span>
+                </span>
+                <span className="tabular-nums opacity-60">{inCategory[c] ?? 0}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {creatorLinks}
+    </>
+  );
+
+  const meta = (p: ModSummary) => {
+    const rating = ratingOf(ratings, p.id);
+    return (
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+        {rating && <Stars rating={rating} className="text-muted" t={t.stars} comma={comma} />}
+        {p.stars > 0 && <GitHubStars stars={p.stars} className="text-muted" t={t.stars} numberLocale={numberLocale} />}
+        {p.downloads > 0 && <span className="tabular-nums">{downloads(p.downloads)}</span>}
+        {p.updated && <span>{date(p.updated)}</span>}
+      </span>
+    );
+  };
+  const chips = (p: ModSummary) => (
+    <span className="flex flex-wrap gap-1.5">
+      <span className="inline-flex h-6 items-center gap-1.5 rounded-md bg-lavender px-2 text-[12px] font-medium text-foreground">
+        <span aria-hidden className="size-1.5 rounded-[1px] bg-neon" />
+        {kindName(p.kind) ?? p.kind}
+      </span>
+      {p.categories.slice(0, 3).map((c) => (
+        <span key={c} className="inline-flex h-6 items-center rounded-md bg-accent/12 px-2 text-[12px] font-medium text-accent-ink">
+          {label(c)}
+        </span>
+      ))}
+    </span>
+  );
+  const by = (p: ModSummary) => (p.authors.length ? `${p.authors[0]}${p.authors.length > 1 ? ` +${p.authors.length - 1}` : ""}` : "");
 
   return (
     <div>
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <label className="flex h-11 w-full items-center gap-2.5 rounded-lg bg-lavender px-3.5 transition-colors focus-within:bg-lavender focus-within:ring-2 focus-within:ring-accent md:max-w-sm">
-          <SearchIcon className="size-4 shrink-0 text-muted" />
-          <input
-            type="search"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={format(t.search, { n: projects.length })}
-            aria-label={t.searchLabel}
-            autoComplete="off"
-            spellCheck={false}
-            className="h-full w-full min-w-0 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted"
-          />
-        </label>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Link href="/mods/policy" className="inline-flex h-11 items-center px-2 text-[15px] font-medium text-muted transition-colors hover:text-foreground">
-            {t.policy}
-          </Link>
+      <div className="relative isolate overflow-hidden rounded-3xl border border-line/60 bg-surface px-6 py-7 sm:px-8 sm:py-9">
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-[radial-gradient(120%_140%_at_90%_130%,rgba(236,139,94,0.32),transparent_60%),radial-gradient(70%_120%_at_0%_-30%,rgba(217,99,122,0.18),transparent_60%)]"
+        />
+        <h2 className="font-display text-[clamp(1.9rem,4vw,2.6rem)] leading-tight font-semibold tracking-[-0.03em] text-foreground">{t.heroTitle}</h2>
+        <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{t.heroBody}</p>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <label className="flex h-12 w-full items-center gap-2.5 rounded-xl border border-line bg-background/70 px-4 transition-colors focus-within:ring-2 focus-within:ring-accent">
+            <SearchIcon className="size-4 shrink-0 text-muted" />
+            <input
+              type="search"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={format(t.search, { n: projects.length })}
+              aria-label={t.searchLabel}
+              autoComplete="off"
+              spellCheck={false}
+              className="h-full w-full min-w-0 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted"
+            />
+          </label>
           <Link
-            href="/docs/make-a-mod"
-            className="inline-flex h-11 items-center rounded-lg bg-lavender px-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent"
+            href="/mods/account"
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-lavender px-5 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent"
           >
-            {t.make}
-          </Link>
-          <Link
-            href="/mods/mine"
-            className="inline-flex h-11 items-center rounded-lg bg-lavender px-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            {t.mine}
+            <GitHubIcon className="size-4" />
+            {t.account}
           </Link>
           <Link
             href={SUBMIT_URL}
-            className="inline-flex h-11 items-center gap-2 rounded-lg bg-sky-surface px-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-accent/25 focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-brand px-5 text-[15px] font-medium text-white transition-colors outline-none hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-accent"
           >
             {t.submit}
           </Link>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div role="group" aria-label={t.kindGroup} className="flex flex-wrap gap-1 rounded-lg bg-lavender p-1 sm:w-fit">
-          {[["all", t.all] as const, ...KINDS.map(([value]) => [value, t.kinds[value]] as const)].map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={kind === value} onClick={() => pickKind(value)} className={segment(kind === value)}>
-              {label}{" "}
-              <span className="ml-1 tabular-nums opacity-55">{tally[value] ?? 0}</span>
-            </button>
-          ))}
-        </div>
-        <div role="group" aria-label={t.orderGroup} className="flex w-fit max-w-full flex-wrap rounded-lg bg-lavender p-1">
-          {SORTS.map(([value]) => (
-            <button key={value} type="button" aria-pressed={order === value} onClick={() => setOrder(value)} className={segment(order === value)}>
-              {t.sorts[value]}
-            </button>
-          ))}
-        </div>
-      </div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <aside className="hidden self-start rounded-2xl border border-line/60 bg-surface p-3 lg:sticky lg:top-24 lg:block">{filters}</aside>
+        <details className="rounded-2xl border border-line/60 bg-surface p-3 lg:hidden">
+          <summary className="cursor-pointer px-2.5 py-1 text-[15px] font-medium text-foreground">{t.filters}</summary>
+          <div className="mt-3">{filters}</div>
+        </details>
 
-      {categories.length > 0 && (
-        <label className="mt-3 flex w-full items-center gap-2.5 text-sm text-muted sm:w-fit">
-          {t.category}
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="h-10 min-w-0 flex-1 rounded-lg bg-lavender px-3 text-[15px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-64 sm:flex-none"
-          >
-            <option value="" className="bg-surface">
-              {t.everyCategory}
-            </option>
-            {categories.map((c) => (
-              <option key={c} value={c} className="bg-surface">
-                {label(c)} ({inCategory[c] ?? 0})
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-
-      <p className="mt-5 text-sm text-muted" aria-live="polite">
-        {shown.length === projects.length ? format(t.count, { n: projects.length }) : format(t.countOf, { shown: shown.length, n: projects.length })}
-      </p>
-
-      {shown.length ? (
-        <ul className="glass-panel mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line">
-          {shown.map((p) => {
-            const rating = ratingOf(ratings, p.id);
-            return (
-              <li key={p.id}>
-                <Link
-                  href={`/mods/${p.id}`}
-                  className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-4 gap-y-2 px-4 py-4 transition-colors outline-none hover:bg-sky-surface/75 focus-visible:bg-sky-surface/75 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:px-5"
+        <section className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-muted" aria-live="polite">
+              {shown.length === projects.length
+                ? format(t.count, { n: projects.length })
+                : format(t.countOf, {
+                    shown: shown.length,
+                    n: projects.length,
+                  })}
+            </p>
+            <label className="ml-auto flex items-center gap-2 text-sm text-muted">
+              {t.sortLabel}
+              <select
+                value={order}
+                onChange={(e) => setOrder(e.target.value as Sort)}
+                className="h-9 rounded-lg bg-surface px-2.5 text-[14px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {SORTS.map(([value]) => (
+                  <option key={value} value={value}>
+                    {t.sorts[value]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div role="group" aria-label={t.views.group} className="flex rounded-lg bg-surface p-1">
+              {VIEWS.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  onClick={() => pickView(v)}
+                  title={t.views[v]}
+                  className={`${segment(view === v)} inline-flex items-center gap-1.5`}
                 >
-                  <ModIcon id={p.id} icon={p.icon} />
-                  <span className="min-w-0">
-                    <span className="block text-[16px] font-semibold text-foreground">{p.name}</span>
-                    <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-muted">{p.summary}</span>
-                  </span>
-                  <span className="col-start-2 text-[13px] text-muted sm:col-start-auto sm:text-right">
-                    <span className="flex flex-wrap items-center gap-x-1.5 sm:justify-end">
-                      {rating && (
-                        <>
-                          <Stars rating={rating} className="text-muted" t={t.stars} comma={comma} />
-                          <span aria-hidden>·</span>
-                        </>
-                      )}
-                      {p.stars > 0 && (
-                        <>
-                          <GitHubStars stars={p.stars} className="text-muted" t={t.stars} numberLocale={numberLocale} />
-                          <span aria-hidden>·</span>
-                        </>
-                      )}
-                      <span className="tabular-nums">{downloads(p.downloads)}</span>
+                  <ViewIcon view={v} />
+                  <span className="sr-only sm:not-sr-only">{t.views[v]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {shown.length === 0 ? (
+            <div className="mt-3 rounded-2xl bg-surface px-5 py-10 text-center">
+              <p className="text-[15px] text-muted">
+                {text.trim()
+                  ? format(t.noMatch, {
+                      query: text.trim(),
+                      inKind:
+                        kind !== "all"
+                          ? format(t.inKind, {
+                              kind: (t.kinds[kind as keyof T["kinds"]] ?? kind).toLowerCase(),
+                            })
+                          : "",
+                      inCategory: category
+                        ? format(t.inCategory, {
+                            category: label(category).toLowerCase(),
+                          })
+                        : "",
+                    })
+                  : category
+                    ? format(t.noneInCategory, {
+                        kind: kindName(kind)?.toLowerCase() ?? t.project,
+                        category: label(category).toLowerCase(),
+                      })
+                    : t.nothing}
+              </p>
+              <Link href={SUBMIT_URL} className="mt-3 inline-flex text-sm font-medium text-accent-ink underline underline-offset-4 hover:text-foreground">
+                {t.submit}
+              </Link>
+            </div>
+          ) : view === "list" ? (
+            <ul className="mt-3 grid gap-3">
+              {shown.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/mods/${p.id}`} className={`${CARD} grid grid-cols-[4rem_minmax(0,1fr)] gap-x-4 gap-y-2 p-4 sm:p-5`}>
+                    <ModIcon id={p.id} icon={p.icon} size={64} className="rounded-2xl" />
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-[17px] font-semibold text-foreground">{p.name}</span>
+                        {by(p) && <span className="text-[13px] text-muted">by {by(p)}</span>}
+                        <span className="ml-auto hidden text-[13px] text-muted tabular-nums sm:inline">{p.version}</span>
+                      </span>
+                      <span className="mt-1 line-clamp-2 block text-[14px] leading-snug text-muted">{p.summary}</span>
+                      <span className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        {chips(p)}
+                        {meta(p)}
+                      </span>
                     </span>
-                    <span className="mt-1 block">
-                      {kindName(p.kind) ?? p.kind} · {p.version}
-                      {p.authors.length ? ` · ${p.authors.join(", ")}` : ""}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {shown.map((p) => (
+                <li key={p.id} className="min-w-0">
+                  <Link href={`/mods/${p.id}`} className={`${CARD} flex h-full flex-col overflow-hidden`}>
+                    {view === "gallery" &&
+                      (p.cover ? (
+                        <Image src={p.cover} alt="" width={640} height={360} unoptimized className="aspect-video w-full bg-lavender object-cover" />
+                      ) : (
+                        <span
+                          aria-hidden
+                          className="block aspect-video w-full bg-[radial-gradient(120%_120%_at_80%_120%,rgba(236,139,94,0.35),transparent_60%)] bg-lavender"
+                        />
+                      ))}
+                    <span className="flex flex-1 flex-col gap-2 p-4">
+                      <span className={`flex items-center gap-3 ${view === "gallery" ? "-mt-10" : ""}`}>
+                        <ModIcon
+                          id={p.id}
+                          icon={p.icon}
+                          size={view === "gallery" ? 56 : 48}
+                          className={view === "gallery" ? "rounded-2xl ring-4 ring-surface" : ""}
+                        />
+                        <span className={`min-w-0 ${view === "gallery" ? "pt-7" : ""}`}>
+                          <span className="block truncate text-[16px] font-semibold text-foreground">{p.name}</span>
+                          {by(p) && <span className="block truncate text-[13px] text-muted">by {by(p)}</span>}
+                        </span>
+                      </span>
+                      <span className="line-clamp-2 text-[14px] leading-snug text-muted">{p.summary}</span>
+                      <span className="mt-auto flex flex-col gap-2 pt-1">
+                        {chips(p)}
+                        {meta(p)}
+                      </span>
                     </span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <div className="mt-3 rounded-2xl bg-surface px-5 py-10 text-center">
-          <p className="text-[15px] text-muted">
-            {text.trim()
-              ? format(t.noMatch, {
-                  query: text.trim(),
-                  inKind: kind !== "all" ? format(t.inKind, { kind: (t.kinds[kind as keyof T["kinds"]] ?? kind).toLowerCase() }) : "",
-                  inCategory: category ? format(t.inCategory, { category: label(category).toLowerCase() }) : "",
-                })
-              : category
-                ? format(t.noneInCategory, { kind: kindName(kind)?.toLowerCase() ?? t.project, category: label(category).toLowerCase() })
-                : t.nothing}
-          </p>
-          <Link href={SUBMIT_URL} className="mt-3 inline-flex text-sm font-medium text-accent-ink underline underline-offset-4 hover:text-foreground">
-            {t.submit}
-          </Link>
-        </div>
-      )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

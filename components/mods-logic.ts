@@ -47,6 +47,10 @@ export type ModSummary = {
   icon: string;
   categories: string[];
   tags: string[];
+  /** Its first screenshot, the gallery view's cover: "" when it has none. */
+  cover: string;
+  /** Its newest version's publish date (YYYY-MM-DD), "" when the index doesn't say. */
+  updated: string;
 };
 export type Rating = { average: number; count: number };
 export type Ratings = Record<string, Rating>;
@@ -56,14 +60,13 @@ export const OFFICIAL_MODS = "https://playsunrise.net/mods";
 export const SUBMIT_URL = "/mods/submit";
 export const POLICY_URL = "/mods/policy";
 
+// What the site lists and takes: Sunrise's own formats (.smod, .spack, .sshader). Resource packs, data packs and
+// shaders/-folder packs aren't listed here.
 export const KINDS = [
   ["mod", "Mods"],
   ["native-mod", "Native mods"],
   ["modpack", "Modpacks"],
-  ["resourcepack", "Resource packs"],
   ["shader", "Shader packs"],
-  ["shaderpack", "Shader packs (shaders/ folder)"],
-  ["datapack", "Data packs"],
 ] as const;
 
 export const KIND_NAMES: Record<string, string> = {
@@ -175,6 +178,7 @@ export const CAPABILITIES: Record<string, string> = {
 };
 
 export const SORTS = [
+  ["updated", "Recently updated"],
   ["downloads", "Most downloaded"],
   ["rating", "Best rated"],
   ["name", "Name"],
@@ -233,6 +237,8 @@ export function summarize(p: ModProject): ModSummary {
     icon: https(p.icon),
     categories: categoriesOf(p),
     tags: tagsOf(p),
+    cover: screenshotsOf(p)[0] ?? "",
+    updated: /^\d{4}-\d{2}-\d{2}$/.test(p.versions[0].published ?? "") ? (p.versions[0].published as string) : "",
   };
 }
 
@@ -241,6 +247,7 @@ export function sorted(projects: ModSummary[], by: Sort, ratings: Ratings | null
   const votes = (p: ModSummary) => ratingOf(ratings, p.id)?.count ?? 0;
   const name = (a: ModSummary, b: ModSummary) => a.name.localeCompare(b.name);
   const order = {
+    updated: (a: ModSummary, b: ModSummary) => b.updated.localeCompare(a.updated) || name(a, b),
     downloads: (a: ModSummary, b: ModSummary) => b.downloads - a.downloads || name(a, b),
     rating: (a: ModSummary, b: ModSummary) => avg(b) - avg(a) || votes(b) - votes(a) || name(a, b),
     name,
