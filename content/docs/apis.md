@@ -13,7 +13,7 @@ Sunrise is built to be built on. Mods, shaders, agents, server panels, launchers
 | **Launcher** | your agent, pack makers | `horizon-launcher`'s 46 commands and its MCP server | preview |
 | **Data formats** | tools that read Sunrise's files | benchmark reports, telemetry, settings, release checksums; worlds are vanilla's format | per format |
 
-The full pages, one per surface, with their references: [the API portal](/docs/api). Mods: [add code to a mod](/docs/mod-code) and [blocks, items and data files](/docs/mod-data). Mods for players: [Mods](/docs/mods). Agents: [Control Sunrise with your AI agent](/docs/agents). Hosting: [Host a server](/docs/hosting).
+The full pages, one per surface, with their references: [the API portal](/docs/api). Mods: [add code to a mod](/docs/mod-code) and [blocks, items and data files](/docs/mod-data). Mods for players: [Mods](/docs/mods). Hosting: [Host a server](/docs/hosting).
 
 ## What the levels mean
 

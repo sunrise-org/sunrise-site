@@ -3,7 +3,7 @@
   {"group": "Community", "section": "Overview", "pages": ["faq", "contributing"]},
   {"group": "Get started", "section": "Play", "pages": ["install", "settings", "multiplayer"]},
   {"group": "Mods and packs", "section": "Play", "pages": ["mods", "modpacks"]},
-  {"group": "Servers and tools", "section": "Play", "pages": ["hosting", "performance", "agents"]},
+  {"group": "Servers and tools", "section": "Play", "pages": ["hosting", "performance"]},
   {"group": "Help", "section": "Play", "pages": ["troubleshooting"]},
   {"group": "Start here", "section": "Modding", "pages": ["make-a-mod", "how-mods-work"]},
   {"group": "Tutorials", "section": "Modding", "pages": ["build-your-first-block", "mod-code"]},
