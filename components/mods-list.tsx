@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Messages } from "@/components/i18n";
 import { format } from "@/components/i18n-text";
 import { ChevronDownIcon, GitHubIcon, SearchIcon } from "@/components/icons";
+import { ThemedSelect } from "@/components/themed-select";
 import {
   CATEGORIES,
   KINDS,
@@ -329,23 +330,18 @@ export function ModsList({
                     n: projects.length,
                   })}
             </p>
-            <label className="ml-auto flex items-center gap-2 text-sm text-muted">
-              {t.sortLabel}
-              <span className="relative">
-                <select
+            <div className="ml-auto flex items-center gap-2 text-sm text-muted">
+              <span id="mods-sort-label">{t.sortLabel}</span>
+              <div className="w-48">
+                <ThemedSelect
+                  size="sm"
+                  labelledBy="mods-sort-label"
                   value={order}
-                  onChange={(e) => setOrder(e.target.value as Sort)}
-                  className="h-9 appearance-none rounded-lg bg-surface pr-9 pl-3 text-[14px] text-foreground outline-none transition-colors hover:bg-lavender focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  {SORTS.map(([value]) => (
-                    <option key={value} value={value}>
-                      {t.sorts[value]}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDownIcon aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" />
-              </span>
-            </label>
+                  options={SORTS.map(([value]) => ({ value, label: t.sorts[value] }))}
+                  onChange={(v) => setOrder(v as Sort)}
+                />
+              </div>
+            </div>
             <div role="group" aria-label={t.views.group} className="flex rounded-lg bg-surface p-1">
               {VIEWS.map((v) => (
                 <button

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/link";
+import { ThemedSelect } from "@/components/themed-select";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import {
   CategoriesField,
@@ -246,6 +247,8 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
       version: v("version"),
       game: v("game"),
       changelog: (f.elements.namedItem("changelog") as HTMLTextAreaElement).value,
+      // The rights confirmation below (required): the registry records it from step (2), as the DCO doesn't cover the file.
+      own_work: true,
     };
     const body = new FormData();
     body.append("entry", JSON.stringify(entry));
@@ -319,21 +322,20 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
           <fieldset className={`${CARD} space-y-4`}>
             <legend className="sr-only">The file</legend>
             <h2 className="font-display text-xl font-semibold text-foreground">The file</h2>
-            <Field label="Kind">
-              <select name="kind" value={kind} onChange={(e) => pickKind(e.target.value)} className={INPUT} aria-invalid={Boolean(problems.kind)}>
-                {kind === "" && (
-                  <option value="" disabled>
-                    Pick the kind
-                  </option>
-                )}
-                {KINDS.map(([k]) => (
-                  <option key={k} value={k}>
-                    {KIND_OPTIONS[k]}
-                  </option>
-                ))}
-              </select>
+            <div>
+              <span id="kind-label" className="mb-1.5 block text-[13px] font-medium text-muted">
+                Kind
+              </span>
+              <ThemedSelect
+                labelledBy="kind-label"
+                value={kind}
+                placeholder="Pick the kind"
+                options={KINDS.map(([k]) => ({ value: k, label: KIND_OPTIONS[k] }))}
+                onChange={pickKind}
+                invalid={Boolean(problems.kind)}
+              />
               <Problem id="kind-problem" text={problems.kind} />
-            </Field>
+            </div>
             <Field label="File">
               <input
                 name="file"
@@ -520,9 +522,9 @@ export function ModSubmitForm({ known }: { known: KnownProject[] }) {
           </fieldset>
 
           <label className="flex items-start gap-3 text-[14px] leading-relaxed text-muted">
-            <input type="checkbox" required className="mt-1 size-4 accent-accent-ink" />
+            <input name="own_work" type="checkbox" required className="mt-1 size-4 accent-accent-ink" />
             <span>
-              I made it, or I may publish it under this licence, and its source is at the address above. I accept the{" "}
+              I made this or have the right to publish it, under the licence I chose, and its source is at the address above. I accept the{" "}
               <Link href="/mods/policy" className={LINK}>
                 mod policy
               </Link>{" "}
