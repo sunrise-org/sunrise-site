@@ -107,7 +107,7 @@ reduced-motion and tab-visibility controls; the tiny cat layer is softened separ
   `script-src` is `'self'` plus `https://static.cloudflareinsights.com/beacon.min.js/`, the versioned path Cloudflare
   Web Analytics' edge-injected beacon loads from (a plain `src` tag with SRI, so it needs no hash); it reports to this
   site's own `/cdn-cgi/rum`, so `connect-src` stays `'self'`. `style-src` keeps `'unsafe-inline'` for React's style
-  attributes. Images may come from `cdn.playsunrise.net`; avatars come through `/api/image`. The perf pages add
+  attributes. Images may come from `cdn.playsunrise.net`; avatars and the mod registry's icons and screenshots come through `/api/image`. The perf pages add
   `'wasm-unsafe-eval'` and `connect-src` to 127.0.0.1 and localhost (`horizon-perf open`). Astro 7's own CSP option
   (stable since 6.0) writes a `<meta>` tag, which can't set `frame-ancestors`, and hashes inline scripts the site no
   longer has, so it isn't used.
