@@ -3,7 +3,19 @@ import { test } from "node:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { caddyfile, CF_BEACON, checkRedirects, contentSecurityPolicy, DOC_REDIRECTS, inlineScriptHashes, REDIRECTS, SERVICE_PATHS } from "./caddyfile.mjs";
+import {
+  caddyfile,
+  CF_BEACON,
+  checkModPage,
+  checkRedirects,
+  contentSecurityPolicy,
+  DOC_REDIRECTS,
+  inlineScriptHashes,
+  MOD_ID_PATH,
+  MOD_PAGE,
+  REDIRECTS,
+  SERVICE_PATHS,
+} from "./caddyfile.mjs";
 
 test("only inline scripts a browser runs are hashed", () => {
   const html = `<script src="/a.js"></script><script type="application/ld+json">{"a":1}</script><script>run()</script><script type="module">go()</script>`;
@@ -70,4 +82,23 @@ test("a redirect that would hide a page or land nowhere fails the build", () => 
   assert.deepEqual(checkRedirects(dist, [["/docs/gone", "/docs"]]), []);
   assert.equal(checkRedirects(dist, [["/docs/kept", "/docs"]]).length, 1);
   assert.equal(checkRedirects(dist, [["/docs/gone", "/docs/nowhere"]]).length, 1);
+});
+
+test("a mod id with no built page gets the page that reads the registry, before the files are tried", () => {
+  const file = caddyfile();
+  const route = file.slice(file.indexOf("\troute {"));
+  assert.match(route, /@unbuiltMod \{\s*path_regexp \S+\s*not file \{path\}\.html\s*\}\s*rewrite @unbuiltMod \/mods\/registry-page\.html/);
+  assert.ok(route.indexOf("rewrite @unbuiltMod") < route.indexOf("try_files"));
+  const id = new RegExp(MOD_ID_PATH);
+  for (const path of ["/mods/jei", "/mods/a", "/mods/sodium_2", `/mods/${"a".repeat(64)}`]) assert.ok(id.test(path), path);
+  for (const path of ["/mods", "/mods/", "/mods/registry-page", "/mods/JEI", "/mods/jei/edit", "/mods/jei/opengraph-image", "/mods/../404", `/mods/${"a".repeat(65)}`])
+    assert.ok(!id.test(path), path);
+});
+
+test("the build fails without the page unbuilt mod ids are sent to", () => {
+  const dist = mkdtempSync(join(tmpdir(), "mod-page-"));
+  assert.equal(checkModPage(dist).length, 1);
+  mkdirSync(join(dist, "mods"));
+  writeFileSync(join(dist, MOD_PAGE), "");
+  assert.deepEqual(checkModPage(dist), []);
 });

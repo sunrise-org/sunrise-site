@@ -97,6 +97,16 @@ export function checkRedirects(dist, redirects = REDIRECTS) {
   return problems;
 }
 
+// A mod listed since the build has no page of its own; this one reads the registry in the browser and shows it
+// (src/pages/mods/registry-page.astro). Mod ids are [a-z0-9_]{1,64} (the registry's rule, mods-data.ts).
+export const MOD_PAGE = "/mods/registry-page.html";
+export const MOD_ID_PATH = "^/mods/[a-z0-9_]{1,64}$";
+
+// The build fails rather than ship a Caddyfile that rewrites to a page that isn't there.
+export function checkModPage(dist) {
+  return existsSync(`${dist}${MOD_PAGE}`) ? [] : [`${MOD_PAGE} isn't built; unbuilt mod pages would have nothing to show`];
+}
+
 // Paths the site service answers (services/site); the rest are files.
 export const SERVICE_PATHS = ["/api/*", "/staff/api/*", "/data/*", "/api-gaps/evidence.json"];
 
@@ -163,6 +173,11 @@ ${headerLines(PRIVATE_HEADERS, "\t\t")}
 \t\t\trewrite @docCard /og/docs/{re.docCard.1}.png
 \t\t\t@modCard path_regexp modCard ^/mods/([a-z0-9_]+)/opengraph-image$
 \t\t\trewrite @modCard /mods/{re.modCard.1}/opengraph-image.png
+\t\t\t@unbuiltMod {
+\t\t\t\tpath_regexp ${MOD_ID_PATH}
+\t\t\t\tnot file {path}.html
+\t\t\t}
+\t\t\trewrite @unbuiltMod ${MOD_PAGE}
 \t\t\ttry_files {path}.html {path}
 \t\t\t@assets path /_astro/*
 \t\t\theader @assets Cache-Control "public, max-age=31536000, immutable"
@@ -200,7 +215,7 @@ ${headerLines(PRIVATE_HEADERS, "\t\t")}
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [dist = "dist", out = "Caddyfile", root = "/srv/site"] = process.argv.slice(2);
-  const problems = checkRedirects(dist);
+  const problems = [...checkRedirects(dist), ...checkModPage(dist)];
   if (problems.length) {
     console.error(problems.join("\n"));
     process.exit(1);
