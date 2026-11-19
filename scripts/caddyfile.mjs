@@ -73,6 +73,7 @@ export const NEXT_REDIRECTS = [
   ["/roadmap", "/team"],
   ["/hub", "/team"],
   ["/hub/market", "/team"],
+  ["/launcher", "/download"],
   ["/stats", "/"],
   ["/es/stats", "/es"],
   ["/artists", "/"],
@@ -157,7 +158,7 @@ ${REDIRECTS.map(([from, to]) => `\tredir ${from} ${to}{query} 308`).join("\n")}
 \theader @page Content-Security-Policy ${quote(csp)}
 \t@perf path /perf /perf/*
 \theader @perf Content-Security-Policy ${quote(perfCsp)}
-\t@private path /hub/team /hub/mod /hub/sign-in /hub/setup /hub/staff-help /hub/appeal /apply /launcher
+\t@private path /hub/team /hub/mod /hub/sign-in /hub/setup /hub/staff-help /hub/appeal /apply
 \theader @private {
 ${headerLines(PRIVATE_HEADERS, "\t\t")}
 \t}
