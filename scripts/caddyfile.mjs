@@ -150,9 +150,9 @@ ${headerLines(SITE_HEADERS, "\t\t")}
 \t\t}
 \t}
 
-${REDIRECTS.map(([from, to]) => `\tredir ${from} ${to}{query} 308`).join("\n")}
+${REDIRECTS.map(([from, to]) => `\tredir ${from} ${to}{?query} 308`).join("\n")}
 \t@slash path_regexp slash ^(.+)/$
-\tredir @slash {re.slash.1}{query} 308
+\tredir @slash {re.slash.1}{?query} 308
 
 \t@page not path ${SERVICE_PATHS.join(" ")}
 \theader @page Content-Security-Policy ${quote(csp)}
