@@ -10,9 +10,7 @@ type Me = { login: string };
 // What /api/mods/me answered: the account, signed out (401 only), closed (the registry's service isn't running) or unknown.
 type Session = { state: "checking" } | { state: "in"; me: Me } | { state: "out" } | { state: "closed" } | { state: "unknown" };
 
-// The registry sends a sign-in back only to its own pages (/mods, /mods/<id>, /mods/submit) until it moves into Sunny
-// with /account on that list; /mods is the nearest, and its rail links back here.
-const LOGIN = "/api/mods/auth/login?back=/mods";
+const LOGIN = "/api/mods/auth/login?back=/account";
 const GITHUB_LOGIN = /^(?!-)(?!.*--)[A-Za-z0-9-]{1,39}(?<!-)$/;
 const TILE = "rounded-2xl border border-line/70 bg-surface/92 p-5 backdrop-blur-md sm:p-6";
 const BUTTON =

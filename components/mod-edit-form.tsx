@@ -61,6 +61,9 @@ export function ModEditForm({ project: p }: { project: EditableProject }) {
     p.screenshots.filter((u) => u.startsWith(PAGES)).map((url) => ({ key: url, url, path: url.slice(PAGES.length) })),
   );
   const [problems, setProblems] = useState<Problems>({});
+  // A new licence is a new statement that the files may be handed out under it: the service asks for it again.
+  const [license, setLicense] = useState(p.license);
+  const relicensed = license.trim() !== p.license;
   const owner = me ? p.owners.some((o) => o.toLowerCase() === me.login.toLowerCase()) : false;
 
   useEffect(() => {
@@ -110,6 +113,7 @@ export function ModEditForm({ project: p }: { project: EditableProject }) {
       categories,
       tags: parsed.tags,
       screenshots: shots.flatMap((s) => (s.path ? [s.path] : [])),
+      own_work: relicensed && (f.elements.namedItem("own_work") as HTMLInputElement | null)?.checked === true,
     };
     const body = new FormData();
     body.append("entry", JSON.stringify(entry));
@@ -174,9 +178,15 @@ export function ModEditForm({ project: p }: { project: EditableProject }) {
             <input name="name" required maxLength={64} defaultValue={p.name} className={INPUT} />
           </Field>
           <Field label="Licence">
-            <input name="license" required defaultValue={p.license} className={INPUT} />
+            <input name="license" required value={license} onChange={(e) => setLicense(e.target.value)} className={INPUT} />
           </Field>
         </div>
+        {relicensed && (
+          <label className="flex items-start gap-3 text-[14px] leading-relaxed text-muted">
+            <input name="own_work" type="checkbox" required className="mt-1 size-4 accent-accent-ink" />
+            <span>I made this or have the right to publish it under the new licence.</span>
+          </label>
+        )}
         <Field label="Summary">
           <input name="summary" required maxLength={160} defaultValue={p.summary} className={INPUT} />
           <Hint>One line for the list.</Hint>

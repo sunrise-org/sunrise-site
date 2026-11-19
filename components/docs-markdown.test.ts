@@ -54,3 +54,25 @@ test("tables with sentence-long cells become cards, short tables stay tables", (
   assert.match(cards, /<p class="ref-card-title">Tags<\/p><dl><dt>Result<\/dt><dd>x+<\/dd><dt>Example<\/dt><dd><code>a\/<wbr>b<\/code><\/dd><\/dl>/);
   assert.match(markdown("| A | B | C |\n| --- | --- | --- |\n| 1 | 2 | 3 |"), /<table>/);
 });
+
+test("control characters in submitted text never reach the renderer's own marks", () => {
+  // A mod page's description and changelog are submitted text: \u0000 and \u0001 are the renderer's placeholders.
+  for (const text of ["a \u00010\u0001 b", "x \u00007\u0000 y [l](https://x.test) `c`", "[\u00012\u0001](y) \u0000\u0000", "\u0007bell\u001b[31m"]) {
+    for (const field of [text, `## Changes\n\n- ${text}\n- more`]) {
+      const html = markdown(field);
+      const control = [...html].some((c) => c.charCodeAt(0) < 0x20 && c !== "\n" && c !== "\t" && c !== "\r");
+      assert.equal(control, false, JSON.stringify(field));
+    }
+  }
+  assert.equal(markdown("a \u00010\u0001 [x](https://x.test)"), '<p>a 0 <a href="https://x.test" target="_blank" rel="noreferrer">x</a></p>');
+});
+
+test("deeply nested quotes and lists stop nesting instead of overflowing the stack", () => {
+  const quotes = markdown(">".repeat(20000) + " deep");
+  assert.ok(quotes.startsWith("<blockquote>"));
+  assert.ok(quotes.includes("deep"));
+  assert.ok((quotes.match(/<blockquote>/g) ?? []).length <= 13);
+  const items = markdown(Array.from({ length: 200 }, (_, i) => `${" ".repeat(i * 2)}- level ${i}`).join("\n"));
+  assert.ok(items.includes("level 199"));
+  assert.ok((items.match(/<ul>/g) ?? []).length <= 13);
+});
