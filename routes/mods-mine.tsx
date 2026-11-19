@@ -7,7 +7,7 @@ import { pageMetadata } from "@/components/site";
 export const metadata = {
   ...pageMetadata({
     title: "Your mods on Sunrise's registry",
-    description: "The mods you submitted to Sunrise's registry: their versions, whether they still build on the newest Nightly, and what waits for review.",
+    description: "The mods you submitted to Sunrise's registry: their versions, whether they still build on the newest Nightly, and links to your submissions on GitHub.",
     path: "/mods/mine",
   }),
   robots: { index: false },

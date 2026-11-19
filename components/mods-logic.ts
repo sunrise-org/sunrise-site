@@ -167,13 +167,6 @@ export function count(n: number, comma = false) {
 
 export const safeDownloads = (n?: number) => (Number.isSafeInteger(n) && (n as number) > 0 ? (n as number) : 0);
 
-/** `https://github.com/<owner>/<repo>` of a source on GitHub, else "". */
-export function githubRepo(source?: string) {
-  const m = /^https:\/\/github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9_.-]{1,100})(?:[/?#]|$)/.exec(source ?? "");
-  if (!m || m[2].startsWith(".")) return "";
-  return `https://github.com/${m[1]}/${m[2].replace(/\.git$/, "")}`;
-}
-
 export const downloadsText = (n: number) => `${count(n)} download${n === 1 ? "" : "s"}`;
 
 export function ratingOf(ratings: Ratings | null, id: string): Rating | null {

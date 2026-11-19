@@ -26,7 +26,7 @@ export type OwnedProject = {
 };
 
 /** A pull request the submission form opened for the signed-in account (`submitted-by` in its body). */
-type Submission = { number: number; title: string; url: string };
+type Submission = { number: number; title: string; state: string; url: string };
 
 const BUTTON =
   "inline-flex h-9 items-center rounded-lg bg-lavender px-3.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent";
@@ -153,13 +153,17 @@ export function MyMods({ projects }: { projects: OwnedProject[] }) {
 
   const me = login.toLowerCase();
   const owned = projects.filter((p) => p.owners.some((o) => o.toLowerCase() === me));
+  // Every open submission, then the 20 newest closed ones: a pending PR never drops behind closed ones. The state
+  // only picks what's listed; the page shows titles and PR links, and GitHub shows the rest.
+  const all = submissions ?? [];
+  const list = [...all.filter((s) => s.state === "open"), ...all.filter((s) => s.state !== "open").slice(0, 20)];
 
   return (
     <div className="mt-8">
       <p className="text-[15px] text-muted">
         Signed in as <strong className="text-foreground">{login}</strong>.
       </p>
-      <Submissions title="Submissions" list={(submissions ?? []).slice(0, 20)} />
+      <Submissions title="Submissions" list={list} />
       <section className="mt-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">Listed</h2>
