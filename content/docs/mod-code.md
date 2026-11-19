@@ -129,8 +129,7 @@ rustup target add wasm32-unknown-unknown
 cargo sunrise-mod check
 ```
 
-- `check` compiles your code against the pinned SDK's API, for your computer and for wasm32, and lists what the mod uses of its build. It ends with a line like `sunrise_hello uses 34 items of the API (…). Made for <build>.`
-- Run it after every edit. It is quick because it does not link against the game.
+`check` compiles your code against the pinned SDK's API and lists what the mod uses of its build. Run it after every edit: it is quick because it does not link against the game.
 
 Then build it against the prebuilt game:
 
@@ -138,8 +137,7 @@ Then build it against the prebuilt game:
 cargo sunrise-mod build
 ```
 
-- It packs the `.smod`, then compiles your code against the prebuilt game of the pinned build. It ends with the library it made and the path of its build log.
-- The first build downloads that build's compiled parts and checks Sunrise's signature on them, once for every project. It also installs the Rust version the SDK names, through `rustup`. Mod builds don't compile the game.
+It packs the `.smod`, then compiles your code against the prebuilt game of the pinned build. The first build downloads that build's compiled parts and the Rust version it names; it never compiles the game. The book's [Your first native mod](/docs/modding/start/first-mod) shows what each step prints.
 
 > [!WARNING] Native code is not sandboxed
 > Native code can do anything you can on your computer. Build and run only code you trust.
