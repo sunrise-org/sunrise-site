@@ -46,7 +46,7 @@ const API_TITLES: Record<string, string> = {
 
 const isApi = (slug: string) => slug === "api" || slug.startsWith("api/");
 const apiSource = (slug: string) => `docs/api/${slug === "api" ? "README" : slug.slice(4)}.md`;
-export const docPath = (slug: string) => (slug === "index" ? "/docs" : `/docs/${slug}`);
+const docPath = (slug: string) => (slug === "index" ? "/docs" : `/docs/${slug}`);
 
 function webpSize(file: Buffer) {
   if (file.toString("ascii", 0, 4) !== "RIFF" || file.toString("ascii", 8, 12) !== "WEBP") return null;

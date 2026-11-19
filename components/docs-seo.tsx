@@ -21,9 +21,9 @@ const DOC_DESCRIPTIONS: Record<string, string> = {
   faq: "Answers about Sunrise, Minecraft: Java Edition rewritten in Rust: buying Minecraft, Minecraft Rust Edition, Java mods, servers, worlds, updates and more.",
 };
 
-export const docTitle = (doc: Doc) => DOC_TITLES[doc.slug] ?? `${doc.title} · Sunrise docs`;
+const docTitle = (doc: Doc) => DOC_TITLES[doc.slug] ?? `${doc.title} · Sunrise docs`;
 
-export const docImagePath = (slug: string) => `/og/docs/${slug}`;
+const docImagePath = (slug: string) => `/og/docs/${slug}`;
 
 export const docMetadata = (doc: Doc) =>
   pageMetadata({

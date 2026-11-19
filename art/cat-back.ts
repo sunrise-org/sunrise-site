@@ -4,8 +4,8 @@ import { clamp, mix, Pixels, rng, type RGB } from "./core.ts";
 
 export type BackPose = { tail: number; curl: number; earLeft: number; earRight: number; head: number; breath: number };
 
-export const BACK_W = 46;
-export const BACK_H = 40;
+const BACK_W = 46;
+const BACK_H = 40;
 const GROUND = 38;
 
 const inEllipse = (cx: number, cy: number, rx: number, ry: number, x: number, y: number) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;

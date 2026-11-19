@@ -139,7 +139,7 @@ async function loadIconUncached(url?: string): Promise<string | null> {
     return null;
   }
 }
-export const loadIcon = cached("loadIcon", loadIconUncached);
+const loadIcon = cached("loadIcon", loadIconUncached);
 
 
 type Card = { kicker: string; title: string; accent?: string; footer?: string; icon?: string };

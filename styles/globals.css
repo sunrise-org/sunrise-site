@@ -169,16 +169,6 @@ select optgroup {
   }
 }
 
-@keyframes float {
-  50% {
-    translate: 0 -8px;
-  }
-}
-
-.logo-float {
-  animation: float 6s ease-in-out infinite;
-}
-
 .release-list[data-filter="horizon"] > :not([data-kind="horizon"]),
 .release-list[data-filter="launcher"] > :not([data-kind="launcher"]),
 .release-list[data-filter="nightly"] > :not([data-kind="nightly"]) {
@@ -575,7 +565,6 @@ select optgroup {
 
 @media (prefers-reduced-motion: reduce) {
   .reveal,
-  .logo-float,
   .rise {
     animation: none;
     transition: none;
@@ -1046,11 +1035,6 @@ select optgroup {
   }
 }
 
-/* Scenes fade into the page instead of ending on a hard edge. */
-.fade-bottom {
-  mask-image: linear-gradient(#000 70%, transparent);
-}
-
 .fade-y {
   mask-image: linear-gradient(transparent, #000 14%, #000 68%, transparent);
 }
@@ -1167,23 +1151,6 @@ select optgroup {
   .team-chip:hover img {
     scale: 1.08;
   }
-}
-
-/* Under the players' fire: a red-hot bar the flames stand on, its glow falling onto the section below. */
-.ember-divider {
-  position: relative;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #b5140b 15%, #ff3a14 35%, #ffd86a 50%, #ff3a14 65%, #b5140b 85%, transparent);
-  box-shadow: 0 0 14px 2px rgb(255 58 20 / 0.55), 0 0 60px 10px rgb(255 58 20 / 0.18);
-}
-
-.ember-divider::after {
-  content: "";
-  position: absolute;
-  inset: 2px 0 auto;
-  height: 7rem;
-  background: radial-gradient(60% 100% at 50% 0, rgb(255 58 20 / 0.16), transparent 70%);
-  pointer-events: none;
 }
 
 /* The footer rises out of the page: no edge, the night deepens into it and a dawn glow breathes along its top. */
@@ -1439,7 +1406,7 @@ select optgroup {
 /* A browser drawing without the GPU (<html class="slow-renderer">, components/renderer.ts): a software compositor
    redraws the full-window meadow, the backdrop blurs and the footer glow every frame, and the entrance animations
    wait on those frames. Text shows at once, the scenery holds still and the blurs go, as on phones. */
-.slow-renderer :is(.rise, .reveal, .glass-enter, .logo-float, .dawn-sun, .dawn-grass),
+.slow-renderer :is(.rise, .reveal, .glass-enter, .dawn-sun, .dawn-grass),
 .slow-renderer .footer-horizon::after {
   animation: none;
 }

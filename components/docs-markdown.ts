@@ -7,11 +7,11 @@ const LOCAL_PATHS = /^\/(docs(\/|$|#)|hub(\/|$|#)|releases(\/|$|#)|download(\/|$
 export type DocHeading = { level: number; text: string; id: string };
 export type ImageSize = (src: string) => { width: number; height: number } | null;
 
-export function escape(text: string) {
+function escape(text: string) {
   return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-export function localPath(url: string) {
+function localPath(url: string) {
   if (url === "/docs/" || url.startsWith("/docs/#")) return url.replace("/docs/", "/docs");
   if (LOCAL_PATHS.test(url)) return url;
   return OFFICIAL + url;

@@ -14,7 +14,7 @@ type ImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "width" | "h
 // Hosts whose images the browser may load itself; any other is fetched by the site service (/api/image), so pages make no third-party requests.
 const DIRECT = new Set(["cdn.playsunrise.net"]);
 
-export function imageSrc(src: string): string {
+function imageSrc(src: string): string {
   if (!/^https?:\/\//.test(src)) return src;
   try {
     return DIRECT.has(new URL(src).host) ? src : `/api/image?url=${encodeURIComponent(src)}`;

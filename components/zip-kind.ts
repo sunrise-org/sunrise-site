@@ -1,5 +1,5 @@
 // A package's registry kind, read in the browser from its zip directory (the file's tail), so a big pack isn't read whole.
-export type SmodKind = "mod" | "native-mod";
+type SmodKind = "mod" | "native-mod";
 
 const EOCD = 0x06054b50;
 const ENTRY = 0x02014b50;

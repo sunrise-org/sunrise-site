@@ -59,7 +59,7 @@ function readTree(commit: string, tally: Tally): Promise<Tree> {
   return tree;
 }
 
-export function linkedNumbers(): number[] {
+function linkedNumbers(): number[] {
   return [...new Set([...curated.capabilities.flatMap((c) => c.refs.map((r) => r.number)), ...curated.claimable.items.map((i) => i.number)])].sort((x, y) => x - y);
 }
 

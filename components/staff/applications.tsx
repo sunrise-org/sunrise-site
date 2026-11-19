@@ -25,7 +25,7 @@ const ACTION: Record<string, string> = {
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const person = (people: People, id: string) => (id === "vote" ? "The vote" : people[id] || "A former member");
 
-export function standing(a: Application, now = Date.now()) {
+function standing(a: Application, now = Date.now()) {
   const v = a.vote;
   if (a.status === "open") {
     const votes = v.needed > 0 ? `${v.cast} of ${v.quorum} votes needed` : `${plural(v.cast, "vote")}, enough`;
@@ -38,7 +38,7 @@ export function standing(a: Application, now = Date.now()) {
   return `Declined ${when(a.decidedAt)}`;
 }
 
-export function yourPart(a: Application) {
+function yourPart(a: Application) {
   const v = a.vote;
   if (a.owner && a.status === "veto-window") return "Approve it now, veto it, or let it go through.";
   if (a.owner && (a.status === "stalled" || a.status === "owner")) return "Your decision: accept or decline.";
