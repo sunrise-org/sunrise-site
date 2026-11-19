@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { animatePixels } from "./animate.ts";
 
-test("canvas clocks stop scheduling work while paused, offscreen or in a hidden tab", () => {
+test("canvas clocks stop scheduling work while paused, offscreen, in a hidden tab or without the GPU", () => {
   const originals = new Map<string, PropertyDescriptor | undefined>();
   const set = (name: string, value: unknown) => { originals.set(name, Object.getOwnPropertyDescriptor(globalThis,name)); Object.defineProperty(globalThis,name,{value,configurable:true}); };
-  const browser = new EventTarget(), document = Object.assign(new EventTarget(), {hidden:false});
+  let slow = false;
+  const browser = new EventTarget(), document = Object.assign(new EventTarget(), {hidden:false, documentElement:{classList:{contains:(name:string)=>slow && name==="slow-renderer"}}});
   const frames = new Map<number, FrameRequestCallback>();
   let id = 0, paused = false, paints = 0, seen!: IntersectionObserverCallback;
   set("window",browser); set("document",document);
@@ -26,6 +27,8 @@ test("canvas clocks stop scheduling work while paused, offscreen or in a hidden 
     paused=false; browser.dispatchEvent(new Event("sunrise:motion")); assert.equal(frames.size,1);
     document.hidden=true; document.dispatchEvent(new Event("visibilitychange")); assert.equal(frames.size,0);
     document.hidden=false; document.dispatchEvent(new Event("visibilitychange")); assert.equal(frames.size,1);
+    slow=true; browser.dispatchEvent(new Event("sunrise:motion")); assert.equal(frames.size,0,"a page drawn without the GPU keeps its still frame");
+    slow=false; browser.dispatchEvent(new Event("sunrise:motion")); assert.equal(frames.size,1);
     visibility(false); assert.equal(frames.size,0);
     clock.stop(); assert.equal(frames.size,0);
   } finally {for(const [name,value] of originals) { if(value)Object.defineProperty(globalThis,name,value);else Reflect.deleteProperty(globalThis,name); }}

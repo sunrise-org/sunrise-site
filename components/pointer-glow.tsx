@@ -1,6 +1,7 @@
 "use client";
 
 import { motionPaused } from "@/components/motion";
+import { slowRenderer } from "@/components/renderer";
 import { useEffect } from "react";
 
 // One listener for the whole site: it tells the card under the pointer where the pointer is (--mx, --my), and the
@@ -12,7 +13,7 @@ export function PointerGlow() {
     const paint = () => {
       frame = 0;
       const event = latest;
-      if (!event || motionPaused()) return;
+      if (!event || motionPaused() || slowRenderer()) return;
       if (event.pointerType !== "mouse") return;
       const card = (event.target as Element | null)?.closest?.<HTMLElement>(".glass-panel.soft-press");
       if (!card) return;
