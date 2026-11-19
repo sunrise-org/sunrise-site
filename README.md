@@ -52,7 +52,7 @@ lib/                helpers: head.ts (metadata to <head> tags in Next.js's order
 islands/            how client components become islands (below)
 content/docs/       the player docs and the modding book copy, with nav.json
 messages/           the site's text, en and es
-styles/             globals.css (Tailwind 4), docs.css, launcher.css
+styles/             globals.css (Tailwind 4), docs.css
 public/             images, icons, the perf reader's wasm and fonts
 scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), perf-assets.mjs, the docs sync
 ```
@@ -68,7 +68,7 @@ scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), per
   root of its own inside `<sunrise-island>`, with its props as JSON. Server-rendered children travel as
   `<sunrise-slot>` HTML. `islands/client.tsx`, the page's one external script, hydrates each island with the same
   props and `useId` prefix. The perf viewer's islands load only on its pages (`PerfPage.astro`), with its CSS.
-  The perf viewer, the staff dashboards, the launcher and the mod forms are such islands (Astro's own `client:*`
+  The perf viewer, the staff dashboards and the mod forms are such islands (Astro's own `client:*`
   directives would leave inline scripts, which the CSP refuses).
 - Props must be JSON (Dates are fine); a function or a Map passed from a server component to a client component fails
   the build with the prop's name.
@@ -112,7 +112,7 @@ reduced-motion and tab-visibility controls; the tiny cat layer is softened separ
   (stable since 6.0) writes a `<meta>` tag, which can't set `frame-ancestors`, and hashes inline scripts the site no
   longer has, so it isn't used.
 - next.config.ts's redirects (308), and 308s for the 156 docs URLs sunrise-site main renamed or retired
-  (`scripts/doc-redirects.json`; the build fails if one would hide a page or lands on none); its private headers for the staff pages, `/apply` and `/launcher`, and its
+  (`scripts/doc-redirects.json`; the build fails if one would hide a page or lands on none); its private headers for the staff pages and `/apply`, and its
   frame headers for the mod forms; no trailing slashes.
 - `/api/*`, `/staff/api/*`, `/data/*` and `/api-gaps/evidence.json` go to the site service (`SITE_SERVICE`), with
   bodies over 80 MB refused first.
