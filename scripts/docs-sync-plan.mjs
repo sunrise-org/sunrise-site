@@ -1,37 +1,41 @@
 // Plans the modding book sync and writes the sync PR's body:
-//   node scripts/docs-sync-plan.mjs <sunrise-checkout> [--repo sunrise-org/sunrise]
+//   node scripts/docs-sync-plan.mjs <sunrise-checkout>
 //     [--source content/docs/modding/source.json] [--releases <file>] [--outputs <file>]
-// The commit the book follows is the newest release tagged `sdk-<sha>` whose commit a Nightly announces in its
-// title ("Nightly 2026-11-19 · 520fc48"): the pages may never describe an SDK that can't be downloaded yet.
+// The commit the book follows is the newest published (not draft) release tagged `sdk-<sha>` whose tag, in the clone
+// of the canonical repository, points at that full <sha>, and for which a published Nightly release ("Nightly
+// 2026-11-19 · 520fc48") has a tag pointing at the same full commit: the pages may never describe an SDK that can't be
+// downloaded yet, and a title that merely mentions seven characters proves nothing. The repository is always
+// sunrise-org/sunrise; a source.json naming another one fails.
 // It diffs that commit's docs/modding/src against the commit source.json records and prints the PR body
-// (markdown) to stdout; --outputs writes workflow key=value lines (GITHUB_OUTPUT: up_to_date, target, short,
-// nightly). Listing the releases reads the GitHub API with a token from GITHUB_TOKEN when one is set (sunrise
-// is public, so none is needed), or --releases reads them from a file, which is how the tests run offline.
+// (markdown) to stdout. The body's page lists come from the book's source, and say so: the workflow adds the
+// candidate commit's own file list (docs-sync-scope.mjs --summary). --outputs writes workflow key=value lines
+// (GITHUB_OUTPUT: up_to_date, target, short, nightly). Listing the releases reads the GitHub API with a token from
+// GITHUB_TOKEN when one is set (sunrise is public, so none is needed), or --releases reads them from a file, which is
+// how the tests run offline.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DEFAULT_REPO = "sunrise-org/sunrise";
+const CANONICAL = "sunrise-org/sunrise";
 const SRC = "docs/modding/src";
 const API = "https://api.github.com";
 const SDK_TAG = /^sdk-([0-9a-f]{40})$/;
 const NIGHTLY_DATE = /^Nightly (\d{4}-\d{2}-\d{2})\b/;
+const TAG_NAME = /^[A-Za-z0-9][A-Za-z0-9._@/-]{0,200}$/;
+const FULL_SHA = /^[0-9a-f]{40}$/;
 
-// The Nightly's title carries the commit it built as its own token; a longer hex run that merely contains the
-// seven characters (a different commit) must not count.
-function nightlyAnnounces(title, sha) {
-  return new RegExp(`(^|[^0-9a-f])${sha.slice(0, 7)}([^0-9a-f]|$)`).test(title);
-}
-
-// releases: [{ tag_name, name, created_at }] as the releases API returns them, any order.
-// The newest sdk-<sha> release wins; its Nightly is the newest one naming that commit.
-export function pickTarget(releases) {
-  const byAge = [...releases].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+// releases: [{ tag_name, name, created_at, draft }] as the releases API returns them, any order.
+// tagCommit(tag): the full commit the tag points at in the canonical clone, or null when there is no such tag.
+// The newest sdk-<sha> release whose tag really is <sha> wins; its Nightly is the newest published Nightly whose tag
+// points at that same commit.
+export function pickTarget(releases, tagCommit) {
+  const published = releases.filter((r) => !r.draft && TAG_NAME.test(r.tag_name ?? ""));
+  const byAge = [...published].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
   for (const release of byAge) {
-    const sha = SDK_TAG.exec(release.tag_name ?? "")?.[1];
-    if (!sha) continue;
-    const nightly = byAge.find((r) => NIGHTLY_DATE.test(r.name ?? "") && nightlyAnnounces(r.name, sha));
+    const sha = SDK_TAG.exec(release.tag_name)?.[1];
+    if (!sha || tagCommit(release.tag_name) !== sha) continue;
+    const nightly = byAge.find((r) => NIGHTLY_DATE.test(r.name ?? "") && tagCommit(r.tag_name) === sha);
     if (!nightly) continue;
     return {
       sha,
@@ -75,12 +79,14 @@ export function renderBody({ repo, target, previous, diff, note = "", upToDate =
   }
   lines.push(
     `Syncs the modding book from [${repo}@${target.short}](${home}/tree/${target.sha}/docs/modding) — [Nightly ${target.nightlyDate}](${home}/releases/tag/${target.nightlyTag}), the build whose [Mod SDK](${home}/releases/tag/sdk-${target.sha}) is published.`,
-    `Last synced at \`${previous.slice(0, 7)}\` (\`content/docs/modding/source.json\`).`,
+    `Last synced at \`${String(previous).slice(0, 7)}\` (\`content/docs/modding/source.json\`).`,
     "",
   );
   if (note) lines.push(`> ${note}`, "");
   const row = (label, names) => `- **${label} (${names.length}):** ${fold(names) || "none"}`;
   lines.push(
+    `Changes in the book's source, \`docs/modding/src\` (an edit to an included file can change a page whose source didn't change; the commit's own file list is below):`,
+    "",
     row("Pages changed", diff.pages.changed),
     row("Pages added", diff.pages.added),
     row("Pages removed", diff.pages.removed),
@@ -104,9 +110,21 @@ async function fetchReleases(repo) {
   return releases;
 }
 
+const GIT_ENV = { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" };
 const git = (checkout, ...args) =>
-  execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8", maxBuffer: 1 << 28 }).trim();
-const commitExists = (checkout, rev) => git(checkout, "cat-file", "-e", `${rev}^{commit}`) === "";
+  execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8", maxBuffer: 1 << 28, env: GIT_ENV, stdio: ["ignore", "pipe", "pipe"] }).trim();
+// The documented fallbacks need a "no" rather than an exception: `rev-parse --verify --quiet` exits 1, silently, for
+// a name that resolves to nothing. Any other failure (not a repository, a broken object) still throws.
+function resolve(checkout, name) {
+  try {
+    return git(checkout, "rev-parse", "--verify", "--quiet", "--end-of-options", name);
+  } catch (error) {
+    if (error.status === 1) return null;
+    throw error;
+  }
+}
+export const commitExists = (checkout, rev) => FULL_SHA.test(rev ?? "") && resolve(checkout, `${rev}^{commit}`) === rev;
+export const tagCommit = (checkout) => (tag) => (TAG_NAME.test(tag) ? resolve(checkout, `refs/tags/${tag}^{commit}`) : null);
 
 async function main() {
   const argv = process.argv.slice(2);
@@ -118,22 +136,23 @@ async function main() {
   const source = flag("--source") ?? join(import.meta.dirname, "..", "content", "docs", "modding", "source.json");
   const outputs = flag("--outputs");
   if (!checkout) {
-    console.error("usage: node scripts/docs-sync-plan.mjs <sunrise-checkout> [--repo owner/name] [--source file] [--releases file] [--outputs file]");
+    console.error("usage: node scripts/docs-sync-plan.mjs <sunrise-checkout> [--source file] [--releases file] [--outputs file]");
     process.exit(2);
   }
 
   const origin = JSON.parse(readFileSync(source, "utf8"));
-  const repo = flag("--repo") ?? origin.repo ?? DEFAULT_REPO;
+  const repo = CANONICAL;
+  if ((origin.repo ?? CANONICAL) !== CANONICAL) throw new Error(`${source} names ${origin.repo}; the book syncs from ${CANONICAL} only`);
+  const remote = git(checkout, "config", "--get", "remote.origin.url");
+  if (remote !== `https://github.com/${CANONICAL}.git`) throw new Error(`the checkout is a clone of ${remote}, not of ${CANONICAL}`);
   const releases = flag("--releases") ? JSON.parse(readFileSync(flag("--releases"), "utf8")) : await fetchReleases(repo);
-  const target = pickTarget(releases);
-  if (!target) throw new Error(`no ${repo} release pairs a Mod SDK (tag sdk-<sha>) with a Nightly naming that commit`);
-  if (git(checkout, "cat-file", "-e", `${target.sha}^{commit}`) !== "")
-    throw new Error(`${repo}@${target.sha} is not in the checkout; the clone and ${source} disagree about the repository`);
+  const target = pickTarget(releases, tagCommit(checkout));
+  if (!target) throw new Error(`no ${repo} release pairs a Mod SDK tag sdk-<sha> with a Nightly tag at the same commit`);
 
   // The recorded commit may have left the repository's history; the diff then runs against an empty tree, said in the body.
   const has = commitExists(checkout, origin.commit);
   const previous = has ? origin.commit : git(checkout, "hash-object", "-t", "tree", "/dev/null");
-  const note = has ? "" : `\`source.json\`'s commit ${origin.commit.slice(0, 7)} is not in ${repo}'s history any more; the pages below are the whole book, not a diff.`;
+  const note = has ? "" : `\`source.json\`'s commit ${String(origin.commit).slice(0, 7)} is not in ${repo}'s history any more; the pages below are the whole book, not a diff.`;
   const diff = parseDiff(git(checkout, "diff", "--name-status", "--no-renames", previous, target.sha, "--", SRC));
   const upToDate = origin.commit === target.sha;
 

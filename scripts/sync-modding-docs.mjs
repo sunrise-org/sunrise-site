@@ -3,14 +3,19 @@
 // The site has no mdBook, so the copy differs from the source in four ways:
 // - {{#include file:anchor}} lines are replaced by the code they name;
 // - the tables mdBook's sdk-tables preprocessor generates ({{#sdk-…}}) become a note that the book build makes them;
-// - the book's images are copied to public/media/docs/modding;
+// - the book's images are copied to public/media/docs/modding, byte for byte (SVG gets the naming below), and only if
+//   they are inert media (scripts/docs-sync-scope.mjs: signed raster images and drawing-only SVG);
 // - prose says Sunrise where the book says Horizon, and playsunrise.net where it says playhorizon.dev (sunriseNaming
 //   below). Code, file, crate and binary names stay;
 // - EDITS: the few passages that are about the book's own fork and upstream's registry rather than about Sunrise.
+// Everything it reads is a regular blob (100644 or 100755) of the pinned commit, pages, images and includes alike: a
+// symlink, gitlink or tree where a file should be fails the sync, as does any name docs-sync-scope.mjs's safeRelative
+// refuses, two images with the same name in different folders, or a destination folder reached through a symlink.
 // components/modding-docs.ts turns the copies into pages.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, posix } from "node:path";
+import { lstatSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, posix, relative, sep } from "node:path";
+import { inertMedia, safeRelative } from "./docs-sync-scope.mjs";
 
 const [checkout, rev, repo = "sunrise-org/sunrise"] = process.argv.slice(2);
 if (!checkout || !rev) {
@@ -21,14 +26,58 @@ if (!checkout || !rev) {
 const SRC = "docs/modding/src";
 const OUT = join(import.meta.dirname, "..", "content", "docs", "modding");
 const MEDIA = join(import.meta.dirname, "..", "public", "media", "docs", "modding");
-const git = (...args) => execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8", maxBuffer: 1 << 28 });
+const SITE = join(import.meta.dirname, "..");
+const git = (args, encoding = "utf8") =>
+  execFileSync("git", ["-C", checkout, ...args], {
+    encoding,
+    maxBuffer: 1 << 28,
+    env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" },
+  });
 
-const commit = git("rev-parse", `${rev}^{commit}`).trim();
-const show = (path) => git("show", `${commit}:${path}`).replace(/\r\n?/g, "\n");
+const commit = git(["rev-parse", "--verify", `${rev}^{commit}`]).trim();
+// Every regular blob of the commit by path, from one NUL-delimited listing; anything else fails when it is read.
+const entries = new Map(
+  git(["ls-tree", "-r", "-z", "--full-tree", commit])
+    .split("\0")
+    .filter(Boolean)
+    .map((record) => {
+      const [, mode, type, sha, path] = /^(\d{6}) (\w+) ([0-9a-f]{40})\t(.+)$/s.exec(record);
+      return [path, { mode, type, sha }];
+    }),
+);
+function blob(path) {
+  const e = entries.get(path);
+  if (!e) throw new Error(`${path} is not in ${commit}`);
+  if (e.type !== "blob" || (e.mode !== "100644" && e.mode !== "100755")) throw new Error(`${path} is mode ${e.mode} ${e.type}, not a regular file`);
+  return git(["cat-file", "blob", e.sha], "buffer");
+}
+const show = (path) => blob(path).toString("utf8").replace(/\r\n?/g, "\n");
+
+// A destination under the site: no part of the way there, from the site's folder down, may be a symlink.
+function destination(root, name) {
+  const why = safeRelative(name);
+  if (why) throw new Error(`${name}: ${why}`);
+  const out = join(root, ...name.split("/"));
+  const rel = relative(SITE, out);
+  if (rel.startsWith("..") || rel.startsWith(sep)) throw new Error(`${out} is outside the site`);
+  let at = SITE;
+  for (const part of rel.split(sep)) {
+    at = join(at, part);
+    let stat;
+    try {
+      stat = lstatSync(at);
+    } catch {
+      break;
+    }
+    if (stat.isSymbolicLink()) throw new Error(`${at} is a symlink; the sync writes only under real folders`);
+  }
+  return out;
+}
 
 function include(from, target) {
   const [file, anchor] = target.split(":");
   const path = posix.normalize(posix.join(posix.dirname(from), file));
+  if (path.startsWith("../") || path.startsWith("/") || path === "..") throw new Error(`${from}: the include ${file} leaves the repository`);
   const lines = show(path).split("\n");
   if (!anchor) return lines.join("\n").trimEnd();
   const start = lines.findIndex((l) => l.trim().endsWith(`ANCHOR: ${anchor}`));
@@ -92,9 +141,17 @@ function edit(file, text) {
   return text;
 }
 
+// Checked before deleting, so a symlinked folder never sends the delete elsewhere.
+for (const root of [OUT, MEDIA]) destination(root, "x");
 rmSync(OUT, { recursive: true, force: true });
 rmSync(MEDIA, { recursive: true, force: true });
-const tree = git("ls-tree", "-r", "--name-only", commit, SRC).split("\n");
+const tree = [...entries.keys()].filter((f) => f.startsWith(`${SRC}/`));
+for (const path of tree) {
+  const why = safeRelative(path.slice(SRC.length + 1));
+  if (why) throw new Error(`${path}: ${why}`);
+  const { mode, type } = entries.get(path);
+  if (type !== "blob" || (mode !== "100644" && mode !== "100755")) throw new Error(`${path} is mode ${mode} ${type}, not a regular file`);
+}
 const files = tree.filter((f) => f.endsWith(".md"));
 for (const path of files) {
   // Keep the indentation of the include line on every line it brings in: a block inside a list item stays in it.
@@ -103,14 +160,26 @@ for (const path of files) {
       include(path, target).split("\n").map((l) => (l ? pad + l : l)).join("\n"),
     )
     .replace(/^\{\{#(sdk-[a-z]+)\}\}$/gm, `This table is generated when the book is built with mdBook from [\`docs/modding\`](${GAME}/tree/main/docs/modding), so this copy doesn't show it.`);
-  const out = join(OUT, path.slice(SRC.length + 1));
+  const out = destination(OUT, path.slice(SRC.length + 1));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, edit(path.slice(SRC.length + 1), sunriseNaming(text)));
 }
+// The pages point at images/<name> only (components/modding-docs.ts), so the media folder is flat: two images with
+// one name fail instead of one silently replacing the other. Raster bytes are copied as they are.
 const images = tree.filter((f) => f.startsWith(`${SRC}/images/`));
+const named = new Map();
 for (const path of images) {
+  const name = posix.basename(path);
+  const key = name.toLowerCase();
+  if (named.has(key)) throw new Error(`${path} and ${named.get(key)} would both be /media/docs/modding/${name}`);
+  named.set(key, path);
+  let bytes = blob(path);
+  if (name.endsWith(".svg")) bytes = Buffer.from(sunriseNaming(bytes.toString("utf8").replace(/\r\n?/g, "\n")), "utf8");
+  const why = inertMedia(name, bytes);
+  if (why) throw new Error(`${path}: ${why}`);
+  const out = destination(MEDIA, name);
   mkdirSync(MEDIA, { recursive: true });
-  writeFileSync(join(MEDIA, posix.basename(path)), sunriseNaming(show(path)));
+  writeFileSync(out, bytes);
 }
-writeFileSync(join(OUT, "source.json"), `${JSON.stringify({ repo, commit, path: SRC }, null, 2)}\n`);
+writeFileSync(destination(OUT, "source.json"), `${JSON.stringify({ repo, commit, path: SRC }, null, 2)}\n`);
 console.log(`${files.length} pages and ${images.length} images from ${repo}@${commit.slice(0, 7)}`);

@@ -42,14 +42,45 @@ node scripts/compare-heads.mjs http://127.0.0.1:8080 https://playsunrise.net   #
 ## How the modding book stays current
 
 `content/docs/modding` is a copy of Sunrise's own book, `docs/modding/src` in sunrise-org/sunrise, rewritten by
-`scripts/sync-modding-docs.mjs` (its header says what the copy changes). The daily
-`.github/workflows/docs-sync.yml` runs it now, so the copy no longer waits for a hand sync: it follows the newest
-Sunrise commit that has both a Nightly and a published Mod SDK (`scripts/docs-sync-plan.mjs` picks it from the
-releases list and writes the PR's body), syncs the book at that commit, fails the run if the change would touch
-anything outside `content/docs/modding/**` or `public/media/docs/modding/**`, tests and builds the site, and
-force-pushes `docs/sync-modding-book`, opening or updating one PR for normal review. `source.json` records the
-commit the copy is from. Sunrise's repository is public, so the workflow needs no Sunrise credentials; it pushes
-and opens the PR as the `sunrise-sunny[bot]` GitHub App from the `sunny-deploy` environment.
+`scripts/sync-modding-docs.mjs` (its header says what the copy changes). The daily `.github/workflows/docs-sync.yml`
+keeps it current through one reviewed PR on the fixed branch `docs/sync-modding-book`; it never merges.
+
+- **Which commit.** `scripts/docs-sync-plan.mjs` takes the newest published `sdk-<sha>` release whose tag points at
+  that full commit and for which a published Nightly's tag points at the same commit, in a fresh clone of
+  sunrise-org/sunrise (never another repository). It also writes the PR body.
+- **build job** (CI pool, read-only token, no environment, no App key): syncs the book, commits the candidate on the
+  run's own commit of main, checks it (`scripts/docs-sync-scope.mjs`, below) and its routes and links
+  (`scripts/docs-sync-check.mjs`: every old page keeps a page or a `scripts/doc-redirects.json` entry, and the sync
+  adds no link to a missing page or anchor), uploads it as a git bundle, and only then runs npm: lint, typecheck,
+  tests and build.
+- **publish job** (deploy runner, `docs-sync` environment): checks out the run's commit of main, verifies the
+  bundled candidate with that commit's `scripts/docs-sync-scope.mjs`, and only then mints the App token. The token
+  goes to two commands only: the push, which uses a lease and names its one ref, and `scripts/docs-sync-pr.mjs`. That
+  script updates a PR only when the PR's head is sunny's own `docs/sync-modding-book` at the pushed commit and its
+  base is `main`. The job runs no npm and no fetched code.
+- **The scope check** runs on the exact candidate commit against the trusted base. The candidate must have that base
+  as its only parent, plain commit headers, the bot's identity and the planned message. It reads git's
+  NUL-delimited, rename-free output, so a move shows both sides. Every side must sit under
+  `frontend/site/content/docs/modding/` or `frontend/site/public/media/docs/modding/`, matched exactly, case
+  included. The paths must be plain ASCII names, every file a regular non-executable file (no symlinks, gitlinks or
+  executables), no two paths may collide case-insensitively, and media must be inert (images whose bytes match their
+  type, drawing-only SVG). Any git error fails the run.
+
+Both jobs run only for `schedule` or `workflow_dispatch` on `refs/heads/main` while main is protected. A first step
+checks this case-sensitively.
+
+**Owner setup** (once, by a repository admin). The shared `sunny-deploy` environment and its approval rules stay as
+they are:
+
+1. Create an environment **`docs-sync`** with no required reviewers. Under deployment branches and tags, choose
+   *Selected branches and tags* and add only `main`; leave admin bypass off.
+2. Put the `sunrise-sunny[bot]` App's credentials there and nowhere new: the secret `SUNNY_APP_PRIVATE_KEY` and the
+   variable `SUNNY_APP_ID`. The App needs `contents: write` and `pull-requests: write` on sunny.
+3. Keep `main` protected (the jobs refuse to run otherwise), and don't list the App as a bypass actor on any ruleset
+   for `main` or for tags. A GitHub App token can't be limited to one branch, so these rules are what keep it on
+   `docs/sync-modding-book`.
+
+`source.json` records the commit the copy is from.
 
 ## Layout
 

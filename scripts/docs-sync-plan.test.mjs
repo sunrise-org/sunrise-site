@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { pickTarget, parseDiff, renderBody } from "./docs-sync-plan.mjs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { commitExists, pickTarget, parseDiff, renderBody, tagCommit } from "./docs-sync-plan.mjs";
 
 const SHA = "520fc4882de3abb8ecd8b98293f4d7263bc88181";
 const UNANNOUNCED = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -20,8 +24,20 @@ const releases = [
   { tag_name: "sdk-2d8126336e579777eabf9b2fd8b3d476236a04f2", name: "Mod SDK 2d8126336e", created_at: "2026-11-17T15:39:54Z" },
 ];
 
-test("the newest SDK whose commit a Nightly announces wins, whatever order the list came in", () => {
-  const target = pickTarget(releases);
+// Where each tag points in the canonical clone, as `git rev-parse refs/tags/<tag>^{commit}` says.
+const TAGS = {
+  nightly: SHA,
+  [`sdk-${UNANNOUNCED}`]: UNANNOUNCED,
+  [`sdk-${SHA}`]: SHA,
+  "nightly-2026-11-19": "ed3ac19558d8dc1092c431312848cbb58fb01e41",
+  "sdk-ed3ac19558d8dc1092c431312848cbb58fb01e41": "ed3ac19558d8dc1092c431312848cbb58fb01e41",
+  "nightly-2026-11-17": "2d8126336e579777eabf9b2fd8b3d476236a04f2",
+  "sdk-2d8126336e579777eabf9b2fd8b3d476236a04f2": "2d8126336e579777eabf9b2fd8b3d476236a04f2",
+};
+const tags = (overrides = {}) => (tag) => ({ ...TAGS, ...overrides })[tag] ?? null;
+
+test("the newest SDK whose commit a Nightly's tag points at wins, whatever order the list came in", () => {
+  const target = pickTarget(releases, tags());
   assert.equal(target.sha, SHA);
   assert.equal(target.short, "520fc48");
   assert.equal(target.nightlyDate, "2026-11-19");
@@ -31,12 +47,48 @@ test("the newest SDK whose commit a Nightly announces wins, whatever order the l
 test("an SDK whose Nightly is not out yet waits; without any pair there is no target", () => {
   const [{ created_at }] = releases;
   const sdkFirst = [{ tag_name: `sdk-${SHA}`, name: "Mod SDK 520fc4882d", created_at }];
-  assert.equal(pickTarget(sdkFirst), null);
-  // The Nightly names a different commit: `520fc48f` contains the seven characters but is longer, so no pair.
-  assert.equal(
-    pickTarget([...sdkFirst, { tag_name: "nightly", name: "Nightly 2026-11-19 · 520fc48f", created_at: "2026-11-19T10:00:00Z" }]),
-    null,
-  );
+  assert.equal(pickTarget(sdkFirst, tags()), null);
+});
+
+test("a title that mentions the commit proves nothing: the Nightly's tag must point at the SDK's full commit", () => {
+  // The newest Nightly's title names 520fc48, but its tag is at another commit: the pair falls to the older one.
+  const moved = pickTarget(releases, tags({ nightly: "1".repeat(40) }));
+  assert.equal(moved.sha, "ed3ac19558d8dc1092c431312848cbb58fb01e41");
+  // An sdk-<sha> release whose tag points somewhere else is not that SDK.
+  const forged = pickTarget(releases, tags({ [`sdk-${SHA}`]: "2".repeat(40) }));
+  assert.equal(forged.sha, "ed3ac19558d8dc1092c431312848cbb58fb01e41");
+  // A Nightly titled for nothing in particular still pairs by its tag; a draft never does.
+  const untitled = [
+    { tag_name: `sdk-${SHA}`, name: "Mod SDK", created_at: "2026-11-19T08:00:00Z" },
+    { tag_name: "nightly", name: "Nightly 2026-11-19", created_at: "2026-11-19T09:00:00Z" },
+  ];
+  assert.equal(pickTarget(untitled, tags()).sha, SHA);
+  assert.equal(pickTarget([untitled[0], { ...untitled[1], draft: true }], tags()), null);
+  // A tag name the clone can't safely be asked about is skipped, not passed to git.
+  assert.equal(pickTarget([{ ...untitled[0], tag_name: `sdk-${SHA}` }, { ...untitled[1], tag_name: "--upload-pack=x" }], tags()), null);
+});
+
+const scratch = mkdtempSync(join(tmpdir(), "docs-sync-plan-"));
+after(() => rmSync(scratch, { recursive: true, force: true }));
+
+test("in a real clone: tags resolve to full commits, and a recorded commit that is gone is a no, not a throw", () => {
+  const env = { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+  const git = (...args) => execFileSync("git", ["-C", scratch, ...args], { env, encoding: "utf8" }).trim();
+  git("init", "-q");
+  git("commit", "-q", "--allow-empty", "-m", "one");
+  const head = git("rev-parse", "HEAD");
+  git("tag", `sdk-${head}`);
+  git("tag", "-a", "-m", "annotated", "nightly");
+  const resolve = tagCommit(scratch);
+  assert.equal(resolve(`sdk-${head}`), head);
+  assert.equal(resolve("nightly"), head);
+  assert.equal(resolve("missing"), null);
+  assert.equal(pickTarget([{ tag_name: `sdk-${head}`, created_at: "1" }, { tag_name: "nightly", name: "Nightly 2026-11-19", created_at: "2" }], resolve).sha, head);
+  assert.equal(commitExists(scratch, head), true);
+  assert.equal(commitExists(scratch, OLD), false);
+  assert.equal(commitExists(scratch, "not a sha"), false);
+  assert.equal(commitExists(scratch, undefined), false);
+  assert.throws(() => commitExists(join(scratch, "nowhere"), head));
 });
 
 test("the diff sorts into the pages the site copies, the book's images and what the sync doesn't copy", () => {
