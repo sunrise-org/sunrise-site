@@ -39,6 +39,59 @@ node scripts/screens.mjs http://127.0.0.1:8080 screens astro     # the main page
 node scripts/compare-heads.mjs http://127.0.0.1:8080 https://playsunrise.net   # link-preview tags against another deployment
 ```
 
+## How the modding book stays current
+
+`content/docs/modding` is a copy of Sunrise's own book, `docs/modding/src` in sunrise-org/sunrise, rewritten by
+`scripts/sync-modding-docs.mjs` (its header says what the copy changes). The daily `.github/workflows/docs-sync.yml`
+keeps it current through one reviewed PR on the fixed branch `docs/sync-modding-book`; it never merges.
+
+- **Which commit.** `scripts/docs-sync-plan.mjs` takes the newest published `sdk-<sha>` release whose tag points at
+  that full commit and for which a published Nightly's tag points at the same commit, in a fresh clone of
+  sunrise-org/sunrise (never another repository). It also writes the PR body.
+- **build job** (CI pool, read-only token, no environment, no App key): syncs the book, commits the candidate on the
+  run's own commit of main, checks it (`scripts/docs-sync-scope.mjs`, below) and its routes and links
+  (`scripts/docs-sync-check.mjs`: every old page keeps a page or a `scripts/doc-redirects.json` entry, and the sync
+  adds no link to a missing page or anchor), uploads it as a git bundle, and only then runs npm: lint, typecheck,
+  tests and build.
+- **publish job** (deploy runner, `docs-sync` environment): checks out the run's commit of main, verifies the
+  bundled candidate with that commit's `scripts/docs-sync-scope.mjs`, and only then mints a token from the docs App
+  (a separate App installed on sunny only, never the `sunrise-sunny` deploy App). Every action in the workflow is
+  pinned to a full commit SHA. The token
+  goes to two commands only: the push, which uses a lease and names its one ref, and `scripts/docs-sync-pr.mjs`. That
+  script updates a PR only when the PR's head is sunny's own `docs/sync-modding-book` at the pushed commit and its
+  base is `main`; a PR it opens must come back at the pushed commit, with a valid number. The job runs no npm and no
+  fetched code.
+- **The scope check** runs on the exact candidate commit against the trusted base. The candidate must have that base
+  as its only parent, plain commit headers, the bot's identity and the planned message. It reads git's
+  NUL-delimited, rename-free output, so a move shows both sides. Every side must sit under
+  `frontend/site/content/docs/modding/` or `frontend/site/public/media/docs/modding/`, matched exactly, case
+  included. The paths must be plain ASCII names, every file a regular non-executable file (no symlinks, gitlinks or
+  executables), no two paths may collide case-insensitively, and media the commit adds or changes must be a raster
+  image whose bytes match its type. SVG is refused: the sync keeps the SVGs already reviewed into main and fails on a
+  new or changed one, which then needs a hand-synced, reviewed PR. Any git error fails the run.
+
+Both jobs run only for `schedule` or `workflow_dispatch` on `refs/heads/main` while main is protected. A first step
+checks this case-sensitively.
+
+**Owner setup** (once, by an organization and repository admin). The shared `sunny-deploy` environment, its approval
+rules and the `sunrise-sunny` App stay as they are:
+
+1. Create a new GitHub App for the sync, installed on **sunrise-org/sunny only**, with repository permissions
+   `Contents: write` and `Pull requests: write` and nothing else.
+2. Create an environment **`docs-sync`** with no required reviewers. Under deployment branches and tags, choose
+   *Selected branches and tags* and add only `main`; leave admin bypass off. Put the docs App's key there as the
+   secret `DOCS_SYNC_APP_PRIVATE_KEY` and its App id as the variable `DOCS_SYNC_APP_ID`; nothing else.
+3. Add repository variables `DOCS_SYNC_APP_SLUG` (the App's slug) and `DOCS_SYNC_BOT_ID` (its bot account's user id,
+   `gh api /users/<slug>[bot] --jq .id`). The commits carry that identity; the run checks the minted token's App
+   against the slug.
+4. Add a branch ruleset for `docs/sync-modding-book`: restrict updates, deletions and force pushes, with only the
+   docs App as a bypass actor, so nobody else can move the branch.
+5. Keep `main` protected (the jobs refuse to run otherwise), with the docs App on no bypass list for `main` or tags.
+6. Keep the publish runner (`SUNNY_DEPLOY_RUNNER`, default `sunny-deploy`) and its working copy out of reach of
+   untrusted jobs: no pull-request, fork or CI-pool workflow may run on it.
+
+`source.json` records the commit the copy is from.
+
 ## Layout
 
 ```
