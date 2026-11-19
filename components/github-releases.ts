@@ -110,28 +110,3 @@ export function launcherBuild(launcher: LauncherLookup): LauncherBuild | null {
   }
   return { version: launcher.version, files };
 }
-
-// The launcher's files, as published on every release (its own launcher@ releases, and the game releases that carried
-// it before them); not the game's files, SHA256SUMS or signatures.
-const LAUNCHER_ASSET = /^(horizon|sunrise)-launcher-((windows|linux|macos)-[\w.-]+\.(zip|tar\.gz|dmg|AppImage)|setup(-arm64)?\.exe)$/;
-const MAX_RELEASE_PAGES = 10;
-
-// The launcher's downloads over all releases (self-updates count too), or null when GitHub can't be read.
-async function getLauncherDownloadsUncached(): Promise<number | null> {
-  let total = 0;
-  try {
-    for (let page = 1; page <= MAX_RELEASE_PAGES; page++) {
-      const res = await githubFetch(`/repos/${REPO}/releases?per_page=100&page=${page}`);
-      if (!res.ok) throw new Error(`GitHub responded ${res.status} ${res.statusText}`);
-      const batch: { assets: { name: string; download_count: number }[] }[] = await res.json();
-      for (const r of batch) for (const a of r.assets) if (LAUNCHER_ASSET.test(a.name)) total += a.download_count;
-      if (batch.length < 100) break;
-    }
-  } catch (error) {
-    console.error(`Couldn't count the launcher's downloads for ${REPO}:`, error);
-    return null;
-  }
-  return total > 0 ? total : null;
-}
-export const getLauncherDownloads = cached("getLauncherDownloads", getLauncherDownloadsUncached);
-
