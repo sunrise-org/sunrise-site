@@ -39,6 +39,18 @@ node scripts/screens.mjs http://127.0.0.1:8080 screens astro     # the main page
 node scripts/compare-heads.mjs http://127.0.0.1:8080 https://playsunrise.net   # link-preview tags against another deployment
 ```
 
+## How the modding book stays current
+
+`content/docs/modding` is a copy of Sunrise's own book, `docs/modding/src` in sunrise-org/sunrise, rewritten by
+`scripts/sync-modding-docs.mjs` (its header says what the copy changes). The daily
+`.github/workflows/docs-sync.yml` runs it now, so the copy no longer waits for a hand sync: it follows the newest
+Sunrise commit that has both a Nightly and a published Mod SDK (`scripts/docs-sync-plan.mjs` picks it from the
+releases list and writes the PR's body), syncs the book at that commit, fails the run if the change would touch
+anything outside `content/docs/modding/**` or `public/media/docs/modding/**`, tests and builds the site, and
+force-pushes `docs/sync-modding-book`, opening or updating one PR for normal review. `source.json` records the
+commit the copy is from. Sunrise's repository is public, so the workflow needs no Sunrise credentials; it pushes
+and opens the PR as the `sunrise-sunny[bot]` GitHub App from the `sunny-deploy` environment.
+
 ## Layout
 
 ```
