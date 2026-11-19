@@ -48,7 +48,9 @@ test("Cloudflare's injected beacon may load, by path, and reports only to this s
 
 test("the Caddyfile keeps Next.js's redirects as 308s and hands the server routes to the site service", () => {
   const file = caddyfile({ service: "site-api:8080" });
-  for (const [from, to] of REDIRECTS) assert.ok(file.includes(`redir ${from} ${to}{query} 308`), from);
+  for (const [from, to] of REDIRECTS) assert.ok(file.includes(`redir ${from} ${to}{?query} 308`), from);
+  // {query} has no leading "?": /roadmap?ref=x would land on /teamref=x. {?query} adds it only when there is one.
+  assert.doesNotMatch(file, /[^?]query\}/);
   assert.ok(file.includes(`@service path ${SERVICE_PATHS.join(" ")}`));
   assert.ok(file.includes("reverse_proxy site-api:8080"));
   assert.ok(file.includes("rewrite @shared /perf/c.html"));
