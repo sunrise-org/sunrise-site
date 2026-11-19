@@ -21,7 +21,7 @@ import {
   type Ratings,
   type Sort,
 } from "@/components/mods-logic";
-import { GitHubStars, ModIcon, Stars } from "@/components/mods-ui";
+import { ModIcon, Stars } from "@/components/mods-ui";
 import { liveMods, liveRatings, useLive } from "@/lib/live";
 
 const SEGMENT = "min-h-8 max-w-full rounded-md px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent";
@@ -250,7 +250,6 @@ export function ModsList({
     return (
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
         {rating && <Stars rating={rating} className="text-muted" t={t.stars} comma={comma} />}
-        {p.stars > 0 && <GitHubStars stars={p.stars} className="text-muted" t={t.stars} numberLocale={numberLocale} />}
         {p.downloads > 0 && <span className="tabular-nums">{downloads(p.downloads)}</span>}
         {p.updated && <span>{date(p.updated)}</span>}
       </span>
