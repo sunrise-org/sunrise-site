@@ -12,6 +12,7 @@ export async function SiteBody({ locale, children }: { locale: Locale; children:
   const [releases, launcher] = await Promise.all([getReleases(), getLauncherRelease()]);
   return (
     <>
+      <script src="/renderer.js" />
       <DawnBackdrop />
       <PointerGlow />
       <script src="/unseen.js" data-ids={(releases ?? []).map((release) => release.id).join(",")} />

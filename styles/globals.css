@@ -1435,6 +1435,21 @@ select optgroup {
   .site-header { background: #362c2f; }
   .footer-horizon::after { animation: none; filter: none; }
 }
+
+/* A browser drawing without the GPU (<html class="slow-renderer">, components/renderer.ts): a software compositor
+   redraws the full-window meadow, the backdrop blurs and the footer glow every frame, and the entrance animations
+   wait on those frames. Text shows at once, the scenery holds still and the blurs go, as on phones. */
+.slow-renderer :is(.rise, .reveal, .glass-enter, .logo-float, .dawn-sun, .dawn-grass),
+.slow-renderer .footer-horizon::after {
+  animation: none;
+}
+.slow-renderer :is(.glass-panel, .docs-body) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.slow-renderer .site-header { background: #362c2f; }
+.slow-renderer .footer-horizon::after { filter: none; will-change: auto; }
+.slow-renderer .cat-visitor { display: none; }
+.slow-renderer::view-transition-group(*),
+.slow-renderer::view-transition-old(*),
+.slow-renderer::view-transition-new(*) { animation: none !important; }
 .skip-link { position: fixed; z-index: 100; left: 1rem; top: 1rem; padding: 12px 18px; border-radius: 10px; background: var(--foreground); color: var(--background); font-weight: 600; transform: translateY(-160%); }
 .skip-link:focus { transform: translateY(0); }
 #cat-visitors { z-index: 40; }

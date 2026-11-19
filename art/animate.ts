@@ -1,11 +1,12 @@
 import { MOTION_KEY, motionPaused } from "../components/motion.ts";
+import { slowRenderer } from "../components/renderer.ts";
 
 // Pixel art needs 24fps on desktop and 12fps on phones (the main window runs faster); inactive scenes schedule no frames.
 export function animatePixels(canvas: HTMLCanvasElement, draw: (time: number) => void, paused = motionPaused, maxFps = 24, compactFps = 12) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const compact = matchMedia("(max-width: 48rem)");
   let raf = 0, visible = false, clock = 0, previous = 0, painted = 0;
-  const running = () => visible && !document.hidden && !motion.matches && !paused();
+  const running = () => visible && !document.hidden && !motion.matches && !paused() && !slowRenderer();
   const tick = (now: number) => {
     if (!running()) { sync(); return; }
     if (previous) clock += Math.min(now - previous, 100);

@@ -1,4 +1,5 @@
 import { MOTION_KEY, motionPaused } from "../components/motion.ts";
+import { slowRenderer } from "../components/renderer.ts";
 
 const BALLOON_KEY = "sunrise:balloon-visit";
 type Visit = "peek" | "walk" | "balloon";
@@ -13,7 +14,7 @@ export function startCatVisits() {
   let active: { anchor: HTMLElement; node: HTMLElement; animations: Animation[]; finish: () => void } | null = null;
   let balloonSeen = false;
   try { balloonSeen = sessionStorage.getItem(BALLOON_KEY) === "1"; } catch {}
-  const blocked = () => motion.matches || motionPaused() || document.hidden;
+  const blocked = () => motion.matches || motionPaused() || slowRenderer() || document.hidden;
   const visible = (node: HTMLElement) => {
     const b = node.getBoundingClientRect();
     if (node.dataset.catVisit !== "balloon") return b.top >= 88 && b.top < innerHeight - 48;

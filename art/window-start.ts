@@ -4,9 +4,12 @@ import { roomScene, type RoomKind } from "./room-scene.ts";
 import { animatePixels } from "./animate.ts";
 import { startCatVisits } from "./cat-visits.ts";
 import { dawnCats } from "./dawn-cats.ts";
+import { checkRenderer } from "./renderer-check.ts";
 
 // Start the decorative scene without waiting for the React islands to hydrate.
 if (storedMotionPaused()) setMotionPaused(true);
+// A browser drawing without the GPU keeps the scenes' still frame, as with reduced motion (components/renderer.ts).
+checkRenderer();
 for (const canvas of document.querySelectorAll<HTMLCanvasElement>("canvas[data-dawn-cats]")) {
   const render=dawnCats(),context=canvas.getContext("2d");
   if(!context) continue;
