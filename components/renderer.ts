@@ -17,11 +17,14 @@ export type WebGLProbe = { api: boolean; strict: string | null; loose: string | 
 
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render/i;
 
-// null when the probe can't tell (no WebGL in workers on this browser): the frame times decide then.
+// Slow only on positive evidence: a software renderer's name. A refused context alone proves nothing (WebGL off by a
+// privacy setting, extension or policy, a WebGL-only driver blocklist, a lost context), so with no renderer at all, or
+// no WebGL in workers, this is null and the frame times decide.
 export function webglVerdict(probe: WebGLProbe): Verdict | null {
   if (!probe.api) return null;
-  if (probe.strict === null) return "slow";
-  return SOFTWARE.test(probe.strict) ? "slow" : "fast";
+  const seen = [probe.strict, probe.loose].filter((name): name is string => name !== null);
+  if (seen.some((name) => SOFTWARE.test(name))) return "slow";
+  return seen.length ? "fast" : null;
 }
 
 // Frame times after the page has loaded: slow when most frames take longer than a 22fps frame. The median keeps one
