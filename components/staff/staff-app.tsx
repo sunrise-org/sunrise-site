@@ -245,7 +245,7 @@ function Help() {
             hours once.
           </>,
           <>
-            <strong className="text-foreground">Verified contributors</strong> (GitHub linked and proved on Discord) are listed first, with their merged pull requests.
+            <strong className="text-foreground">Verified contributors</strong> (GitHub linked and proved on Discord) are listed first, with a link to their pull requests.
           </>,
         ]}
       />

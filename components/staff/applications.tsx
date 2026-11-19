@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "@/components/link";
+import { GAME_URL } from "@/components/game-repo";
 import { useState, type FormEvent } from "react";
-import { api, left, safeGithubUrl, when, type Application, type Choice, type Dashboard, type People } from "@/components/staff/api";
+import { api, left, when, type Application, type Choice, type Dashboard, type People } from "@/components/staff/api";
 import { AREA, BADGE, Empty, Field, GHOST_SM, Guard, LINK, Lines, PRIMARY, SECONDARY, Status } from "@/components/staff/ui";
 
 export const ROLE: Record<string, string> = { mod: "Mod", support: "Support", team: "Sunrise Team" };
@@ -60,37 +61,17 @@ export async function ownerAct(dashboard: Dashboard, id: string, action: string,
   return true;
 }
 
-function Prs({ prs }: { prs?: { url: string; title: string; number: number }[] }) {
-  return (
-    <>
-      {(prs ?? []).map((p, i) => {
-        const href = safeGithubUrl(p.url);
-        return (
-          <span key={`${p.number}-${i}`}>
-            {i > 0 && " · "}
-            {href ? (
-              <a href={href} title={p.title} rel="noreferrer" className={LINK}>
-                #{p.number}
-              </a>
-            ) : (
-              `#${p.number}`
-            )}
-          </span>
-        );
-      })}
-    </>
-  );
-}
-
 function Contributor({ c }: { c: Application["contributor"] }) {
   if (!c) return null;
   if (!c.verified) return <span className={BADGE}>GitHub: {c.login} (not verified)</span>;
   return (
     <span className={`${BADGE} bg-[#8be0b4]/15 text-success-ink`}>
-      Contributor · {c.merged == null ? "pull requests unknown" : plural(c.merged, "merged PR")}
+      Contributor
     </span>
   );
 }
+
+const prsUrl = (login: string) => `${GAME_URL}/pulls?q=is%3Apr+author%3A${encodeURIComponent(login)}`;
 
 function Ballot({ a, dashboard, onDone }: { a: Application; dashboard: Dashboard; onDone: () => Promise<void> }) {
   const [status, setStatus] = useState("");
@@ -196,11 +177,6 @@ function More({ a, people, dashboard, onDone }: { a: Application; people: People
         ) : a.status === "open" ? (
           <p className="text-muted">{a.owner ? "Who voted what shows here when the vote closes." : "The others' votes show here once you vote (or when the vote closes)."}</p>
         ) : null}
-        {(a.contributor?.prs?.length ?? 0) > 3 && (
-          <p>
-            More pull requests: <Prs prs={a.contributor?.prs?.slice(3)} />
-          </p>
-        )}
         {!a.contributor && <p className="text-muted">No GitHub account linked on Discord.</p>}
         {v.canVote && (
           <p className="flex flex-wrap items-center gap-2">
@@ -246,10 +222,10 @@ function ApplicationCard({ a, people, dashboard, onDone }: { a: Application; peo
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <span className={BADGE}>{ROLE[a.role] ?? a.role}</span>
           <Contributor c={a.contributor} />
-          {a.contributor?.verified && a.contributor.prs?.length ? (
-            <span className="text-muted">
-              <Prs prs={a.contributor.prs.slice(0, 3)} />
-            </span>
+          {a.contributor?.verified && a.contributor.login ? (
+            <a href={prsUrl(a.contributor.login)} rel="noreferrer" className={LINK}>
+              Their pull requests on GitHub
+            </a>
           ) : null}
         </p>
       </header>
