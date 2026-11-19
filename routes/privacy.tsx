@@ -149,7 +149,7 @@ export default function PrivacyPage() {
 
         <Part title="What the server fetches">
           <p>
-            To show releases, the roadmap, contributors and mods, the server
+            To show releases, the roadmap and mods, the server
             fetches them from GitHub and, where configured, from the mod
             registry and the telemetry service. Those requests carry nothing
             about you. It also fetches the GitHub and Discord avatars the pages

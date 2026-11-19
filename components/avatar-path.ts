@@ -11,8 +11,3 @@ export function githubAvatarKey(source: string): string | null {
     return null;
   }
 }
-
-export function localAvatar(source: string): string {
-  const key = githubAvatarKey(source);
-  return key ? `/avatars/${key}.webp` : source;
-}

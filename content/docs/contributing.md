@@ -52,4 +52,4 @@ Every merge to `main` that players can see is released automatically, so `main` 
 
 Never commit game files, decompiled source or prepared resources. `tools/check_public_tree.py` rejects them, and `git config core.hooksPath .githooks` runs it before every commit. Tracked Java is allowed only under the project's own `dev/horizonlab` namespace.
 
-[CONTRIBUTING.md](https://github.com/sunrise-org/sunrise/blob/main/CONTRIBUTING.md) is the short version of this page, and the [contributors](/#contributors) are listed on the home page.
+[CONTRIBUTING.md](https://github.com/sunrise-org/sunrise/blob/main/CONTRIBUTING.md) is the short version of this page, and the [contributors](https://github.com/sunrise-org/sunrise/graphs/contributors) are listed on GitHub.

@@ -23,7 +23,7 @@ Sunrise is made by its own team, Umut, Xmilon, Ari and Isloka, with everyone who
 
 ## Thank you
 
-To everyone who has written code for Sunrise, sent a bug report or tried an early build: thank you. Every contributor is listed among the [Sunrise contributors](/#contributors).
+To everyone who has written code for Sunrise, sent a bug report or tried an early build: thank you. Every contributor is listed among the [Sunrise contributors](https://github.com/sunrise-org/sunrise/graphs/contributors).
 
 ## Stay in touch
 

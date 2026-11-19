@@ -1,6 +1,5 @@
 import { About } from "@/components/about";
 import { Community } from "@/components/community";
-import { Contributors } from "@/components/contributors";
 import { getReleases } from "@/components/github-releases";
 import { Hero } from "@/components/hero";
 import { HomeRoadmap } from "@/components/home-roadmap";
@@ -95,7 +94,6 @@ export async function HomePage({ locale }: { locale: Locale }) {
       <ModCode locale={locale} />
       <HomeRoadmap locale={locale} />
       <Community locale={locale} />
-      <Contributors locale={locale} />
       <Parity locale={locale} />
       <Thanks locale={locale} />
     </main>

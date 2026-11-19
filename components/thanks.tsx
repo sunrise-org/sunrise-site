@@ -1,6 +1,7 @@
 import Link from "@/components/link";
 import { getMessages, type Locale } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
+import { GAME_URL } from "@/components/game-repo";
 import { NEOFORGE_URL, PROFILER_HELPER_URL } from "@/components/links";
 import { SunriseTeam } from "@/components/sunrise-team";
 
@@ -9,7 +10,7 @@ const CARDS = [
   { key: "neoforge", href: NEOFORGE_URL },
   { key: "modders", href: "/modding-team" },
   { key: "profiler", href: PROFILER_HELPER_URL },
-  { key: "everyone", href: "/#contributors" },
+  { key: "everyone", href: `${GAME_URL}/graphs/contributors` },
 ] as const;
 
 // Eight sparks fly out from the card's corner when it is hovered or focused; a heart floats up after them.

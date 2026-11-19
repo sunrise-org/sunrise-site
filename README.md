@@ -127,7 +127,7 @@ scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), per
   the build with the prop's name.
 - **Live data.** `lib/live.ts`'s `useLive` renders the prerendered value, then what the site service has now: the
   releases list and its view counts, the header's new-release dot, the launcher download links, the mods list and its
-  ratings, and the contributors. In the browser, `components/github-api.ts` and `mods-data.ts` read through the site
+  ratings. In the browser, `components/github-api.ts` and `mods-data.ts` read through the site
   service (`/api/github/…`, `/api/registry/index.json`, `/api/mods/ratings`), which caches and allowlists them.
 - Pages are rebuilt with each image, and every hour (`.github/workflows/site-web.yml`). A mod published after a build
   has no page or share card until the next one; the list and the launcher show it at once.
@@ -138,10 +138,8 @@ At build time the loaders read GitHub (`GITHUB_TOKEN`, a read-only token, lifts 
 (`MODS_INDEX_URL` points a build elsewhere) and the game's branch (`GAME_REPO`, `GAME_REF`, defaulting to `sunrise-org/sunrise` at `main`; README parity numbers,
 `docs/api/*.md`). `lib/cache.ts` reads each once per build. A source that fails shows its page's fallback, as before.
 
-Contributor and team profile pictures are fetched from GitHub during the build, resized to 96px WebP files and served
-from `/avatars/`. The contributor list sorts the combined repository counts from most commits to least. Newly seen
-contributors use the image service until the next build includes their picture; the static preview needs no API for
-the pictures already built.
+Team profile pictures are fetched from GitHub during the build, resized to 96px WebP files and served
+from `/avatars/`. The static preview needs no API for the pictures already built.
 
 ## Background artwork
 

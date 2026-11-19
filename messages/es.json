@@ -149,19 +149,6 @@
         }
       }
     },
-    "contributors": {
-      "eyebrow": "Colaboradores de Sunrise",
-      "title": "Hecho por {n} personas.",
-      "claude": "…y<claude/>Claude también",
-      "titleFallback": "Hecho por sus colaboradores.",
-      "lead": "Todos los que tienen commits en {repo}, contando el trabajo de antes del fork. Primero los que más.",
-      "all": "Todos los colaboradores en GitHub",
-      "oneCommit": "1 commit",
-      "commits": "{n} commits",
-      "webDeveloper": "Creador del sitio",
-      "siteTitle": "Este sitio",
-      "siteLead": "playsunrise.net lo hacen Xmilon y Umut, en {repo}."
-    },
     "parity": {
       "harnesses": "pruebas diferenciales cuando empezamos: cada una pasa las mismas entradas por Sunrise y por el cliente y el servidor vanilla, y compara lo que sale.",
       "title": "Dónde empezó el proyecto.",

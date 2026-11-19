@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { getContributors } from "@/components/contributors-data";
 import { getLauncherRelease, getReleases, launcherBuild, type LauncherBuild, type Release } from "@/components/github-releases";
 import { getModRatings, getMods } from "@/components/mods-data";
 import { summarize, type ModSummary, type Ratings } from "@/components/mods-logic";
@@ -31,5 +30,3 @@ export const liveLauncher = async (): Promise<LauncherBuild | null> => launcherB
 export const liveMods = async (): Promise<ModSummary[] | null> => (await getMods())?.map(summarize) ?? null;
 
 export const liveRatings = (): Promise<Ratings | null> => getModRatings();
-
-export const liveContributors = getContributors;

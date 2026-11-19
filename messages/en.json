@@ -144,19 +144,6 @@
         }
       }
     },
-    "contributors": {
-      "eyebrow": "Sunrise contributors",
-      "title": "Built by {n} people.",
-      "claude": "…and<claude/>Claude too",
-      "titleFallback": "Built by its contributors.",
-      "lead": "Everyone with commits in {repo}, counting the work from before the fork. Most commits first.",
-      "all": "All contributors on GitHub",
-      "oneCommit": "1 commit",
-      "commits": "{n} commits",
-      "webDeveloper": "Site maker",
-      "siteTitle": "This site",
-      "siteLead": "playsunrise.net is made by Xmilon and Umut, in {repo}."
-    },
     "parity": {
       "harnesses": "differential harnesses when we started: each drives the same inputs through Sunrise and through the vanilla client and server, and compares what comes out.",
       "title": "Where the project started.",

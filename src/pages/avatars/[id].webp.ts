@@ -1,12 +1,10 @@
 import type { APIContext } from "astro";
 import sharp from "sharp";
-import { getContributors } from "@/components/contributors-data";
 import { githubAvatarKey } from "@/components/avatar-path";
 import { TEAM, SITE_MAKERS } from "@/components/team";
 
 export async function getStaticPaths() {
   const sources = [
-    ...((await getContributors()) ?? []).map((c) => c.avatar),
     ...[...new Set([...TEAM.flatMap(({ login }) => login ? [login] : []), ...SITE_MAKERS])].map((login) => `https://avatars.githubusercontent.com/${login}`),
   ];
   const avatars = new Map<string, string>();

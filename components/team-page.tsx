@@ -1,4 +1,5 @@
 import Image from "@/components/image";
+import { GAME_URL } from "@/components/game-repo";
 import { PixelCritter } from "@/components/pixel-critter";
 import Link from "@/components/link";
 import { GitHubIcon } from "@/components/icons";
@@ -87,9 +88,10 @@ export function TeamPage() {
       <p className="mt-16 text-[15px] leading-relaxed text-muted">
         Sunrise grew out of Horizon, founded by Ludovic Marie. Everyone who wrote its code, before the fork and after, is
         listed under{" "}
-        <Link href="/#contributors" className="sun-link text-accent-ink">
+        <a href={`${GAME_URL}/graphs/contributors`} target="_blank" rel="noreferrer" className="sun-link inline-flex items-center gap-1 text-accent-ink">
           Sunrise contributors
-        </Link>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
         , and the people behind the mod API on{" "}
         <Link href="/modding-team" className="sun-link text-accent-ink">
           the modding team
