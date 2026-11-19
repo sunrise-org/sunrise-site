@@ -85,30 +85,6 @@ export function BarChart({ title, weeks, series, unit = "" }: { title: string; w
   );
 }
 
-export function RankChart({ title, entries }: { title: string; entries: [string, number][] }) {
-  const max = Math.max(1, ...entries.map(([, v]) => v));
-  return (
-    <figure className="rounded-2xl bg-surface p-4 sm:p-5">
-      <figcaption className="text-sm font-medium text-foreground">{title}</figcaption>
-      {entries.length ? (
-        <ul className="mt-3 space-y-2 text-[13px]">
-          {entries.map(([name, v]) => (
-            <li key={name} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_3rem] items-center gap-3">
-              <span className="truncate text-muted">{name}</span>
-              <span className="h-2.5 rounded-[3px] bg-lavender">
-                <i className="block h-full rounded-[3px] bg-lavender" style={{ width: `${Math.round((v / max) * 100)}%` }} />
-              </span>
-              <span className="text-right text-muted tabular-nums">{fmt(v)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-3 text-sm text-muted">None.</p>
-      )}
-    </figure>
-  );
-}
-
 export function Tile({ value, label, note }: { value: ReactNode; label: string; note?: ReactNode }) {
   return (
     <div className="rounded-2xl bg-surface p-4 sm:p-5">

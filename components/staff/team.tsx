@@ -18,9 +18,8 @@ import {
   type PublicItem,
   type TeamItem,
   type Who,
-  type WorkCard,
 } from "@/components/staff/api";
-import { BarChart, DataSet, RankChart, Tile, fmt, type Row } from "@/components/staff/charts";
+import { BarChart, DataSet, Tile, fmt, type Row } from "@/components/staff/charts";
 import { selectTab, tabFromHash, useHash, useScrollToHash } from "@/components/staff/hash";
 import { Inbox, inboxCount, inboxGroups } from "@/components/staff/inbox";
 import {
@@ -57,17 +56,12 @@ const STATUSES: [string, string][] = [
   ["shipped", "Shipped"],
 ];
 const STATUS_NAME = Object.fromEntries(STATUSES);
-const KIND: Record<string, string> = { pr: "PR", issue: "Issue", card: "Card" };
 
 type TeamStats = {
   generatedAt: string;
-  weeks: { week: string; opened: number; merged: number; medianHoursToFirstReview: number | null; medianHoursToMerge: number | null; reviewedShare?: number | null }[];
-  openPullRequests: { ready: number; drafts: number; oldestReadyDays: number | null; ci: { passing: number; failing: number; pending: number; none: number } };
-  bugs: { open: number; crucial: number; openIssues: number; bySource: Record<string, number>; byArea: Record<string, number>; noArea: number };
+  weeks: { week: string }[];
   releases: { lastGame: string | null; medianHoursBetweenGame: number | null; gamePerWeek: number[]; launcherPerWeek: number[] };
   discord: { messages: number; dailyActive: number; joins: number; leaves: number }[];
-  roadmap: { id: string; title: string; status: string; merged: number; open: number }[];
-  people: { login: string; opened: number; merged: number }[];
 };
 
 type Ctx = { data: Overview; reload: () => Promise<void> };
@@ -205,34 +199,6 @@ function KanbanCard({ c, ctx }: { c: Card; ctx: Ctx }) {
   );
 }
 
-function WorkBoardCard({ k }: { k: WorkCard }) {
-  const href = safeGithubUrl(k.url);
-  const inner = (
-    <>
-      <span className="block text-[14px] text-foreground">{k.title}</span>
-      <span className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
-        <span>
-          {KIND[k.kind ?? ""] ?? "Card"} #{k.number}
-        </span>
-        {(k.people ?? []).slice(0, 2).map((p, i) => (
-          <span key={i}>{p?.name || p?.login}</span>
-        ))}
-      </span>
-    </>
-  );
-  return (
-    <li className="rounded-xl bg-surface/80 p-3">
-      {href ? (
-        <a href={href} rel="noreferrer" className="block hover:opacity-80">
-          {inner}
-        </a>
-      ) : (
-        <div>{inner}</div>
-      )}
-    </li>
-  );
-}
-
 function Board({ ctx }: { ctx: Ctx }) {
   const { data } = ctx;
   return (
@@ -277,49 +243,6 @@ function Board({ ctx }: { ctx: Ctx }) {
             </div>
           </Form>
         </div>
-      </section>
-      <section>
-        <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">Work board</h2>
-        <Note>
-          The work board from GitHub, as on{" "}
-          <Link href="/hub" className={LINK}>
-            the hub
-          </Link>{" "}
-          (read-only here).
-        </Note>
-        <Guard what="The work board">
-          {data.board?.columns?.length ? (
-            <div className="mt-4 grid gap-4 lg:grid-cols-3">
-              {data.board.columns.map((c) => {
-                const cards = c.cards ?? [];
-                return (
-                  <section key={c.name} className={CARD}>
-                    <h3 className="flex items-center justify-between text-sm font-medium text-foreground">
-                      {c.name} <span className="text-muted tabular-nums">{cards.length}</span>
-                    </h3>
-                    <ul className="mt-3 space-y-2">
-                      {cards.slice(0, 12).map((k, i) => (
-                        <WorkBoardCard key={`${k.number}-${i}`} k={k} />
-                      ))}
-                    </ul>
-                    {cards.length > 12 && (
-                      <p className="mt-2 text-xs text-muted">
-                        and {cards.length - 12} more on{" "}
-                        <Link href="/hub" className={LINK}>
-                          the hub
-                        </Link>
-                      </p>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="mt-4">
-              <Empty>The work board isn&apos;t loaded yet.</Empty>
-            </div>
-          )}
-        </Guard>
       </section>
     </div>
   );
@@ -651,20 +574,10 @@ function Decisions({ ctx }: { ctx: Ctx }) {
 
 function Stats({ s }: { s: TeamStats }) {
   const w = s.weeks.map((x) => x.week);
-  const pr = s.openPullRequests;
-  const sources = Object.entries(s.bugs.bySource).map(
-    ([k, v]) => [({ discord: "From Discord", website: "From the website", github: "On GitHub" } as Record<string, string>)[k] ?? k, v] as [string, number],
-  );
-  const areas = Object.entries(s.bugs.byArea).sort((a, b) => b[1] - a[1]);
   return (
     <div className="space-y-6">
-      <p className="text-[15px] text-white/60">
-        GitHub counts for sunrise-org/sunrise over the last 12 weeks, and Discord counters (counts only, no messages). Updated {relative(Date.parse(s.generatedAt))}.
-      </p>
+      <p className="text-[15px] text-white/60">Release and Discord counters (counts only, no messages). Updated {relative(Date.parse(s.generatedAt))}.</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile value={fmt(pr.ready)} label="pull requests ready for review" note={`${fmt(pr.drafts)} drafts${pr.oldestReadyDays != null ? ` · oldest ${pr.oldestReadyDays} d` : ""}`} />
-        <Tile value={`${fmt(pr.ci.passing)} / ${fmt(pr.ci.failing)}`} label="CI passing / failing" note={`${fmt(pr.ci.pending)} running, ${fmt(pr.ci.none)} without CI`} />
-        <Tile value={fmt(s.bugs.open)} label="open bugs" note={`${fmt(s.bugs.crucial)} crucial · ${fmt(s.bugs.openIssues)} open issues`} />
         <Tile
           value={s.releases.lastGame ? relative(Date.parse(s.releases.lastGame)) : "–"}
           label="last game release"
@@ -672,9 +585,6 @@ function Stats({ s }: { s: TeamStats }) {
         />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <BarChart title="Pull requests per week" weeks={w} series={[{ name: "Opened", values: s.weeks.map((x) => x.opened) }, { name: "Merged", values: s.weeks.map((x) => x.merged) }]} />
-        <BarChart title="Median hours to the first review" weeks={w} series={[{ name: "Hours", values: s.weeks.map((x) => x.medianHoursToFirstReview) }]} unit=" h" />
-        <BarChart title="Median hours from opening to merge" weeks={w} series={[{ name: "Hours", values: s.weeks.map((x) => x.medianHoursToMerge) }]} unit=" h" />
         <BarChart title="Releases per week" weeks={w} series={[{ name: "Game", values: s.releases.gamePerWeek }, { name: "Launcher", values: s.releases.launcherPerWeek }]} />
         <BarChart title="Discord messages per week" weeks={w} series={[{ name: "Messages", values: s.discord.map((x) => x.messages) }]} />
         <BarChart title="Discord members active per day (weekly average)" weeks={w} series={[{ name: "Members", values: s.discord.map((x) => x.dailyActive) }]} />
@@ -683,15 +593,12 @@ function Stats({ s }: { s: TeamStats }) {
           weeks={w}
           series={[{ name: "Joins", values: s.discord.map((x) => x.joins) }, { name: "Leaves", values: s.discord.map((x) => x.leaves) }]}
         />
-        <RankChart title="Open bugs by where they came from" entries={sources} />
-        {areas.length > 0 && <RankChart title={`Open bugs by area (${fmt(s.bugs.noArea)} without an area label)`} entries={areas} />}
       </div>
     </div>
   );
 }
 
 const iso = (v?: string | number | null) => (v == null || v === "" ? "" : new Date(v).toISOString());
-const r1 = (v?: number | null) => (v == null ? null : Math.round(v * 10) / 10);
 
 function datasets(o: Overview, s: TeamStats | null): { id: string; title: string; rows: Row[] }[] {
   const name = (id?: string | null) => (id ? o.people?.[id] || id : "");
@@ -730,28 +637,19 @@ function datasets(o: Overview, s: TeamStats | null): { id: string; title: string
     },
   ];
   if (s) {
-    sets.push(
-      { id: "roadmap-progress", title: "Roadmap items: pull requests labelled for them", rows: s.roadmap.map((i) => ({ id: i.id, title: i.title, status: i.status, merged: i.merged, open: i.open })) },
-      { id: "contributors", title: "Contributors, last 12 weeks (GitHub)", rows: s.people.map((p) => ({ login: p.login, opened: p.opened, merged: p.merged })) },
-      {
-        id: "weeks",
-        title: "Weekly numbers",
-        rows: s.weeks.map((x, i) => ({
-          week: x.week,
-          opened: x.opened,
-          merged: x.merged,
-          medianHoursToFirstReview: r1(x.medianHoursToFirstReview),
-          medianHoursToMerge: r1(x.medianHoursToMerge),
-          reviewedPercent: x.reviewedShare ?? null,
-          gameReleases: s.releases.gamePerWeek[i],
-          launcherReleases: s.releases.launcherPerWeek[i],
-          discordMessages: s.discord[i]?.messages,
-          discordDailyActive: s.discord[i]?.dailyActive,
-          joins: s.discord[i]?.joins,
-          leaves: s.discord[i]?.leaves,
-        })),
-      },
-    );
+    sets.push({
+      id: "weeks",
+      title: "Weekly numbers",
+      rows: s.weeks.map((x, i) => ({
+        week: x.week,
+        gameReleases: s.releases.gamePerWeek[i],
+        launcherReleases: s.releases.launcherPerWeek[i],
+        discordMessages: s.discord[i]?.messages,
+        discordDailyActive: s.discord[i]?.dailyActive,
+        joins: s.discord[i]?.joins,
+        leaves: s.discord[i]?.leaves,
+      })),
+    });
   }
   return sets;
 }
@@ -763,7 +661,7 @@ function Data({ data, stats }: { data: Overview; stats: TeamStats | null }) {
     <div className="space-y-8">
       <p className="text-[15px] text-muted">
         What this dashboard holds and counts, as tables. Each exports as CSV (cells that start with = + - @ get a leading quote, so a spreadsheet never runs
-        them) or JSON. Generated {generated}.{stats ? "" : " The GitHub tables come once they are counted."}
+        them) or JSON. Generated {generated}.
       </p>
       <nav className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
         {sets.map((x) => (
