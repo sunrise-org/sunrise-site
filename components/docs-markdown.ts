@@ -26,7 +26,15 @@ function href(url: string) {
   return REPO_BLOB + url.replace(/^\.?\//, "");
 }
 
+// Control characters a page never needs (tab, newline and carriage return stay). Removed from every input first, so
+// text can't hold the \u0000 and \u0001 marks the renderer uses for its own code and link placeholders.
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+// How deep quotes and list items may nest before the rest is shown as plain text: submitted text can't recurse the
+// renderer into a stack overflow.
+const MAX_DEPTH = 12;
+
 export function inline(text: string): string {
+  text = text.replace(CONTROL, "");
   const codes: string[] = [];
   let out = text.replace(/`([^`]+)`/g, (_, code: string) => {
     codes.push(code);
@@ -43,14 +51,16 @@ export function inline(text: string): string {
     .replace(/(^|[^\w])_([^_\s][^_]*)_(?!\w)/g, "$1<em>$2</em>")
     .replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, (_, u: string) => `<a href="${u}">${u}</a>`);
   out = out.replace(/\u0001(\d+)\u0001/g, (_, i: string) => {
-    const [label, url] = links[Number(i)];
+    const link = links[Number(i)];
+    if (!link) return "";
+    const [label, url] = link;
     const target = href(url);
-    const body = inline(label.replace(/\u0000(\d+)\u0000/g, (__, c: string) => `\`${codes[Number(c)]}\``));
+    const body = inline(label.replace(/\u0000(\d+)\u0000/g, (__, c: string) => `\`${codes[Number(c)] ?? ""}\``));
     if (!target) return body;
     const external = /^https?:/i.test(target) ? ' target="_blank" rel="noreferrer"' : "";
     return `<a href="${escape(target)}"${external}>${body}</a>`;
   });
-  return out.replace(/\u0000(\d+)\u0000/g, (_, i: string) => `<code>${escape(codes[Number(i)])}</code>`);
+  return out.replace(/\u0000(\d+)\u0000/g, (_, i: string) => `<code>${escape(codes[Number(i)] ?? "")}</code>`);
 }
 
 // Code colours: for each language, the kinds of token in the order they are tried. A token is one <span class="tok-…">.
@@ -154,13 +164,13 @@ const indentOf = (line: string) => line.match(/^ */)![0].length;
 const ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
 
 // An item holding more than a line of text (a code block, a second paragraph) is rendered as blocks.
-function item(lines: string[], imageSize: ImageSize) {
-  if (!lines.some((l) => !l.trim() || /^\s*(```|~~~)/.test(l))) return inline(lines.map((l) => l.trim()).join(" "));
+function item(lines: string[], imageSize: ImageSize, depth: number) {
+  if (depth >= MAX_DEPTH || !lines.some((l) => !l.trim() || /^\s*(```|~~~)/.test(l))) return inline(lines.map((l) => l.trim()).join(" "));
   const indent = Math.min(...lines.slice(1).filter((l) => l.trim()).map(indentOf));
-  return markdown([lines[0], ...lines.slice(1).map((l) => l.slice(indent))].join("\n"), [], imageSize);
+  return markdown([lines[0], ...lines.slice(1).map((l) => l.slice(indent))].join("\n"), [], imageSize, depth + 1);
 }
 
-function list(lines: string[], start: number, imageSize: ImageSize): [string, number] {
+function list(lines: string[], start: number, imageSize: ImageSize, depth: number): [string, number] {
   const base = indentOf(lines[start]);
   const ordered = /\d/.test(lines[start].match(ITEM)![2]);
   const items: { text: string[]; children: string[] }[] = [];
@@ -191,8 +201,8 @@ function list(lines: string[], start: number, imageSize: ImageSize): [string, nu
     const m = line.match(ITEM);
     if (m && indentOf(line) === base) {
       items.push({ text: [m[3]], children: [] });
-    } else if (m && indentOf(line) > base) {
-      const [html, end] = list(lines, i, imageSize);
+    } else if (m && indentOf(line) > base && depth < MAX_DEPTH) {
+      const [html, end] = list(lines, i, imageSize, depth + 1);
       items[items.length - 1].children.push(html);
       i = end;
       continue;
@@ -204,7 +214,7 @@ function list(lines: string[], start: number, imageSize: ImageSize): [string, nu
     i++;
   }
   const tag = ordered ? "ol" : "ul";
-  const body = items.map((it) => `<li>${item(it.text, imageSize)}${it.children.join("")}</li>`).join("");
+  const body = items.map((it) => `<li>${item(it.text, imageSize, depth)}${it.children.join("")}</li>`).join("");
   return [`<${tag}>${body}</${tag}>`, i];
 }
 
@@ -221,8 +231,8 @@ export function plainText(md: string) {
   return md.replace(/`/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "");
 }
 
-export function markdown(source: string, headings: DocHeading[] = [], imageSize: ImageSize = () => null): string {
-  const lines = source.replace(/\r\n?/g, "\n").split("\n");
+export function markdown(source: string, headings: DocHeading[] = [], imageSize: ImageSize = () => null, depth = 0): string {
+  const lines = source.replace(CONTROL, "").replace(/\r\n?/g, "\n").split("\n");
   const out: string[] = [];
   let i = 0;
   while (i < lines.length) {
@@ -271,7 +281,7 @@ export function markdown(source: string, headings: DocHeading[] = [], imageSize:
       out.push(html);
       i = end;
     } else if (ITEM.test(line)) {
-      const [html, end] = list(lines, i, imageSize);
+      const [html, end] = list(lines, i, imageSize, depth);
       out.push(html);
       i = end;
     } else if (line.startsWith(">")) {
@@ -279,12 +289,14 @@ export function markdown(source: string, headings: DocHeading[] = [], imageSize:
       while (i < lines.length && lines[i].startsWith(">")) quote.push(lines[i++].replace(/^>\s?/, ""));
       // GitHub's alert syntax, `> [!TIP] Optional title`, makes a labelled callout.
       const alert = quote[0].match(/^\[!(NOTE|TIP|WARNING)\]\s*(.*)$/i);
-      if (alert) {
+      if (depth >= MAX_DEPTH) {
+        out.push(`<blockquote><p>${inline(quote.join(" "))}</p></blockquote>`);
+      } else if (alert) {
         const kind = alert[1].toLowerCase();
         const title = inline(alert[2] || CALLOUTS[kind]);
-        out.push(`<div class="callout callout-${kind}" role="note"><p class="callout-title">${title}</p>${markdown(quote.slice(1).join("\n"), [], imageSize)}</div>`);
+        out.push(`<div class="callout callout-${kind}" role="note"><p class="callout-title">${title}</p>${markdown(quote.slice(1).join("\n"), [], imageSize, depth + 1)}</div>`);
       } else {
-        out.push(`<blockquote>${markdown(quote.join("\n"), [], imageSize)}</blockquote>`);
+        out.push(`<blockquote>${markdown(quote.join("\n"), [], imageSize, depth + 1)}</blockquote>`);
       }
     } else {
       const para: string[] = [];
