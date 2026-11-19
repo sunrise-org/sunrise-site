@@ -130,4 +130,4 @@ Run them inside your mod's folder.
 - `cargo sunrise-mod --version` prints the commit the tool was built from.
 
 > [!NOTE] Which build these guides follow
-> These guides were last compared with the modding book and the mod tool's source at [sunrise-org/sunrise `9367467`](https://github.com/sunrise-org/sunrise/tree/9367467d522e6581ebf050962c37e169a7afd463). The book's pages on this site, under [Modding Sunrise](/docs/modding), are copied from that same commit. The commands were compared with that source, not run.
+> These guides were last compared with the modding book and the mod tool's source at [sunrise-org/sunrise `57b3c8c`](https://github.com/sunrise-org/sunrise/tree/57b3c8c185e650c366850ee5d9c2f01e97076302). The book's pages on this site, under [Modding Sunrise](/docs/modding), are copied from that same commit. The commands were compared with that source, not run.

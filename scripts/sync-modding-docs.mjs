@@ -2,7 +2,7 @@
 //   node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo]
 // The site has no mdBook, so the copy differs from the source in four ways:
 // - {{#include file:anchor}} lines are replaced by the code they name;
-// - the tables mdBook's sdk-tables preprocessor generates ({{#sdk-…}}) become a link to the published book;
+// - the tables mdBook's sdk-tables preprocessor generates ({{#sdk-…}}) become a note that the book build makes them;
 // - the book's images are copied to public/media/docs/modding;
 // - prose says Sunrise where the book says Horizon, and playsunrise.net where it says playhorizon.dev (sunriseNaming
 //   below). Code, file, crate and binary names stay;
@@ -21,7 +21,6 @@ if (!checkout || !rev) {
 const SRC = "docs/modding/src";
 const OUT = join(import.meta.dirname, "..", "content", "docs", "modding");
 const MEDIA = join(import.meta.dirname, "..", "public", "media", "docs", "modding");
-const PUBLISHED = "https://arismoko.github.io/horizon";
 const git = (...args) => execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8", maxBuffer: 1 << 28 });
 
 const commit = git("rev-parse", `${rev}^{commit}`).trim();
@@ -70,10 +69,6 @@ function sunriseNaming(text) {
 const FORK_NOTE = /^> \*\*This book documents the fork's mod API\.\*\*.*\n\n/m;
 const EDITS = {
   "how-to/publish.md": [[FORK_NOTE, ""]],
-  "reference/registry-index.md": [
-    [FORK_NOTE, ""],
-    ["opens a pull request on\n[horizon-rust/horizon-mods](https://github.com/horizon-rust/horizon-mods).", "opens a pull request on\n[sunrise-org/sunrise-mods](https://github.com/sunrise-org/sunrise-mods)."],
-  ],
 };
 
 // Sunrise's builds, SDK releases and tool come from its own repository (PREBUILT_REPO and the launcher's REPO there).
@@ -102,13 +97,12 @@ rmSync(MEDIA, { recursive: true, force: true });
 const tree = git("ls-tree", "-r", "--name-only", commit, SRC).split("\n");
 const files = tree.filter((f) => f.endsWith(".md"));
 for (const path of files) {
-  const page = path.slice(SRC.length + 1).replace(/\.md$/, ".html");
   // Keep the indentation of the include line on every line it brings in: a block inside a list item stays in it.
   const text = show(path)
     .replace(/^([ \t]*)\{\{#(?:rustdoc_)?include ([^ }]+)\s*\}\}$/gm, (_, pad, target) =>
       include(path, target).split("\n").map((l) => (l ? pad + l : l)).join("\n"),
     )
-    .replace(/^\{\{#(sdk-[a-z]+)\}\}$/gm, `This table is generated when the book is built: see it in [the published book](${PUBLISHED}/${page}).`);
+    .replace(/^\{\{#(sdk-[a-z]+)\}\}$/gm, `This table is generated when the book is built with mdBook from [\`docs/modding\`](${GAME}/tree/main/docs/modding), so this copy doesn't show it.`);
   const out = join(OUT, path.slice(SRC.length + 1));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, edit(path.slice(SRC.length + 1), sunriseNaming(text)));

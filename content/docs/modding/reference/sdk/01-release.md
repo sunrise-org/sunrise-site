@@ -3,7 +3,7 @@
 Every SDK is the release `sdk-<build id>` of this repository, at
 `https://github.com/sunrise-org/sunrise/releases/download/sdk-<build id>/<file>`. Its files:
 
-This table is generated when the book is built: see it in [the published book](https://arismoko.github.io/horizon/reference/sdk/01-release.html).
+This table is generated when the book is built with mdBook from [`docs/modding`](https://github.com/sunrise-org/sunrise/tree/main/docs/modding), so this copy doesn't show it.
 
 The compiled slices exist once per [host](06-hosts.md); a file named `…-server.tar.xz` is the dedicated server's.
 Everything else exists once per build. `.tar.xz` files are tar archives compressed with xz; `surface.json` is the
@@ -17,7 +17,7 @@ from the copy in that game's release, and keeps the answer, so it is known offli
 The launcher fetches only the compiled slices the instance's mods need, decided once for the whole set of enabled
 mods. The routes and their slices come from the same input list the launcher and the packager read:
 
-This table is generated when the book is built: see it in [the published book](https://arismoko.github.io/horizon/reference/sdk/01-release.html).
+This table is generated when the book is built with mdBook from [`docs/modding`](https://github.com/sunrise-org/sunrise/tree/main/docs/modding), so this copy doesn't show it.
 
 Each slice unpacks into its own folder. Using a kept slice again checks only its files' names and sizes against a
 stamp written after its verified unpack; it does not hash them again.

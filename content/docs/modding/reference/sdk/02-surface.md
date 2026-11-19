@@ -9,7 +9,7 @@ byte-identical for one commit: sorted, with no paths or timestamps.
 Every record has an id, unique in the document, and a `hash` over its contract. Members (a trait's methods, a type's
 fields and variants, a hook's arguments) are records of their own:
 
-This table is generated when the book is built: see it in [the published book](https://arismoko.github.io/horizon/reference/sdk/02-surface.html).
+This table is generated when the book is built with mdBook from [`docs/modding`](https://github.com/sunrise-org/sunrise/tree/main/docs/modding), so this copy doesn't show it.
 
 An item's path is one a mod writes after `mod_api::`: the path of the module that defines it when that module is
 public, so a re-export added later never changes its id; otherwise its shortest public path. A record's `paths`

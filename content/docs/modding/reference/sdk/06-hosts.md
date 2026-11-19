@@ -2,7 +2,7 @@
 
 The compiled slices are built for these computers, the game's and, where listed, the dedicated server's:
 
-This table is generated when the book is built: see it in [the published book](https://arismoko.github.io/horizon/reference/sdk/06-hosts.html).
+This table is generated when the book is built with mdBook from [`docs/modding`](https://github.com/sunrise-org/sunrise/tree/main/docs/modding), so this copy doesn't show it.
 
 On any other computer the launcher builds no native mods and says `E_NATIVE_HOST: no prebuilt game supports this
 computer; use a supported host`. Intel Macs and Windows on ARM run the launcher but have no SDK, and a dedicated
