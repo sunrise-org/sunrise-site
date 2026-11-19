@@ -116,18 +116,15 @@ That `.smod` is your whole mod. You can now [test it](/docs/test-a-mod), or send
 
 ## The tool's commands
 
-Run them inside your mod's folder.
+The ones you use every day, run inside your mod's folder:
 
-- `cargo sunrise-mod new <folder>` makes a mod from the example template. Add `--name "Name"` to set its display name.
-- `cargo sunrise-mod new <folder> --template native` makes a mod with Rust code (the manifest, `Cargo.toml` and `src/lib.rs`), pins it to the current Nightly's build and fetches that build's SDK into `.sunrise/sdk/`. `--template wasm` makes one for the game's sandbox.
-- `cargo sunrise-mod check`, in a mod with Rust code, compiles it against the pinned SDK for your computer and for wasm32, and lists what it uses of the API. It is the quick loop after each edit.
-- `cargo sunrise-mod build` checks your files and packs them into `target/sunrise-mod/<id>.smod`. For a native mod it then compiles your code against the prebuilt game of the pinned build. The first build downloads that build's compiled parts once, for every project.
-- `cargo sunrise-mod build --wasm` first builds your Rust to `mod.wasm`, for the game's sandbox.
-- `cargo sunrise-mod run` builds the mod and starts the game with it turned on. For a native mod, name your [prepared resources](/docs/modding/start/first-mod#prepared-resources) with `--resources <folder>`. For a content mod, name the game with `--game <path to sunrise-client>`. Arguments after `--` go to the game.
-- `cargo sunrise-mod check <file>` reads a `.smod` the way the mod registry does. Add `--json` for JSON.
-- `cargo sunrise-mod hooks <words>` searches the pinned build's hooks, offline.
-- `cargo sunrise-mod update` repins a native mod to the current Nightly build. Use `--sunrise <build>` to select a build.
-- `cargo sunrise-mod --version` prints the commit the tool was built from.
+- `cargo sunrise-mod new <folder>` makes a mod. Add `--template native` for one with Rust code.
+- `cargo sunrise-mod check` checks your files and, for Rust code, compiles it. Run it after each edit.
+- `cargo sunrise-mod build` packs the mod into `target/sunrise-mod/<id>.smod`, and compiles a native mod.
+- `cargo sunrise-mod run` builds the mod and starts the game with it.
+- `cargo sunrise-mod check <file>` reads a `.smod` the way the mod registry does.
+
+The book's [Commands](/docs/modding/reference/sdk/commands) page lists every command and option.
 
 > [!NOTE] Which build these guides follow
 > These guides were last compared with the modding book and the mod tool's source at [sunrise-org/sunrise `57b3c8c`](https://github.com/sunrise-org/sunrise/tree/57b3c8c185e650c366850ee5d9c2f01e97076302). The book's pages on this site, under [Modding Sunrise](/docs/modding), are copied from that same commit. The commands were compared with that source, not run.
