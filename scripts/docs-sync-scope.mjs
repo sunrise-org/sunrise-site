@@ -48,19 +48,21 @@ export function safeRelative(path) {
 
 // Media the site may serve from its own origin: raster images whose bytes start with their format's signature. SVG
 // is refused outright (a parser-free filter can't promise a passive document). Returns the reason it isn't, or "".
-const RASTER = {
-  png: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
-  jpg: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
-  jpeg: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
-  gif: (b) => /^GIF8[79]a$/.test(b.subarray(0, 6).toString("latin1")),
-  webp: (b) => b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP",
-};
+// A Map, not an object literal: an extension like "constructor" must not find an inherited property.
+const RASTER = new Map([
+  ["png", (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))],
+  ["jpg", (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff],
+  ["jpeg", (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff],
+  ["gif", (b) => /^GIF8[79]a$/.test(b.subarray(0, 6).toString("latin1"))],
+  ["webp", (b) => b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP"],
+]);
 
 export function inertMedia(name, bytes) {
   const ext = /\.([a-z]+)$/.exec(name)?.[1];
   if (ext === "svg") return `${name}: the automated sync accepts no new or changed SVG; sync it by hand in a reviewed PR`;
-  if (!ext || !RASTER[ext]) return `${name}: only .png, .jpg, .jpeg, .gif and .webp media are copied`;
-  return RASTER[ext](bytes) ? "" : `${name}: its bytes are not a ${ext.toUpperCase()} image`;
+  const signature = ext ? RASTER.get(ext) : undefined;
+  if (!signature) return `${name}: only .png, .jpg, .jpeg, .gif and .webp media are copied`;
+  return signature(bytes) ? "" : `${name}: its bytes are not a ${ext.toUpperCase()} image`;
 }
 
 // git diff-tree -r -z --raw --no-renames output: ":<old mode> <new mode> <old sha> <new sha> <status>\0<path>\0" per

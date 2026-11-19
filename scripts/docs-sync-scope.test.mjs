@@ -140,6 +140,9 @@ test("media that isn't inert fails: HTML in images, a PNG that isn't one", () =>
   for (const [name, data] of [
     ["frontend/site/public/media/docs/modding/x.html", "<script>alert(1)</script>"],
     ["frontend/site/public/media/docs/modding/x.png", "<svg onload=alert(1)>"],
+    // Inherited Object properties as extensions: the allowlist checks its own entries only.
+    ["frontend/site/public/media/docs/modding/x.constructor", "<svg onload=alert(1)>"],
+    ["frontend/site/public/media/docs/modding/x.tostring", "<svg onload=alert(1)>"],
   ]) {
     const r = repo(({ put }) => put(name, data));
     assert.ok(problems(r).length, name);
@@ -201,6 +204,7 @@ test("raster media must carry its format's signature", () => {
   assert.notEqual(inertMedia("a.jpg", PNG), "");
   assert.notEqual(inertMedia("a.PNG", PNG), "");
   assert.notEqual(inertMedia("a.js", Buffer.from("alert(1)")), "");
+  for (const ext of ["constructor", "tostring", "hasownproperty", "valueof"]) assert.match(inertMedia(`a.${ext}`, Buffer.from("<svg onload=alert(1)>")), /only \.png/, ext);
   assert.match(inertMedia("a.svg", Buffer.from(SVG)), /no new or changed SVG/);
 });
 
