@@ -2,8 +2,8 @@ import Image from "@/components/image";
 import type { CSSProperties } from "react";
 import { WindowScene } from "@/components/window-scene";
 import { AppleIcon, DownloadIcon, GitHubIcon, LinuxIcon, RustIcon, WindowsIcon } from "@/components/icons";
-import { getLauncherDownloads, getLauncherRelease, launcherBuild } from "@/components/github-releases";
-import { format, getMessages, NUMBER_LOCALE, rich, type Locale } from "@/components/i18n";
+import { getLauncherRelease, launcherBuild } from "@/components/github-releases";
+import { getMessages, rich, type Locale } from "@/components/i18n";
 import { LauncherLink, LauncherMeta } from "@/components/launcher-download";
 import { GITHUB_URL, RUST_WIKI_URL } from "@/components/links";
 
@@ -20,7 +20,7 @@ function Dot({ className = "mx-2" }: { className?: string }) {
 export async function Hero({ locale }: { locale: Locale }) {
   const { home, footer } = getMessages(locale);
   const t = home.hero;
-  const [release, downloads] = await Promise.all([getLauncherRelease(), getLauncherDownloads()]);
+  const release = await getLauncherRelease();
   const launcher = launcherBuild(release);
   return (
     <section className="relative isolate flex min-h-[max(100svh,46rem)] flex-col overflow-hidden max-[56rem]:min-h-[max(100svh,62rem)]">
@@ -101,20 +101,10 @@ export async function Hero({ locale }: { locale: Locale }) {
                 Linux
               </LauncherLink>
             </span>
-            {(launcher || downloads !== null) && (
+            {launcher && (
             <span className="basis-full whitespace-nowrap sm:basis-auto">
               <Dot className="mr-2 hidden sm:inline" />
               <LauncherMeta build={launcher} label={t.launcher} dot={<Dot />} />
-              {downloads !== null && (
-                <>
-                  {launcher && <Dot />}
-                  <span title={t.downloadsTitle}>
-                    {rich(format(t.downloads, { n: downloads.toLocaleString(NUMBER_LOCALE[locale]) }), {
-                      n: (chunks) => <span className="tabular-nums">{chunks}</span>,
-                    })}
-                  </span>
-                </>
-              )}
             </span>
             )}
           </div>

@@ -75,8 +75,6 @@
       "download": "Descargar el launcher",
       "github": "Ver en GitHub",
       "launcher": "Launcher {version}",
-      "downloadsTitle": "Descargas del launcher desde GitHub, todas las versiones, actualizaciones incluidas",
-      "downloads": "<n>{n}</n> descargas",
       "promise": "Sin anuncios. Sin tienda. Sin ingresos personales."
     },
     "about": {
