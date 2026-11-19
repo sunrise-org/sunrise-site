@@ -69,10 +69,6 @@ function sunriseNaming(text) {
 const FORK_NOTE = /^> \*\*This book documents the fork's mod API\.\*\*.*\n\n/m;
 const EDITS = {
   "how-to/publish.md": [[FORK_NOTE, ""]],
-  "reference/registry-index.md": [
-    [FORK_NOTE, ""],
-    ["opens a pull request on\n[horizon-rust/horizon-mods](https://github.com/horizon-rust/horizon-mods).", "opens a pull request on\n[sunrise-org/sunrise-mods](https://github.com/sunrise-org/sunrise-mods)."],
-  ],
 };
 
 // Sunrise's builds, SDK releases and tool come from its own repository (PREBUILT_REPO and the launcher's REPO there).
