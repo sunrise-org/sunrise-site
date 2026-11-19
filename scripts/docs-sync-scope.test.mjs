@@ -4,12 +4,13 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
-import { BOT, checkCommit, commitMessage, inertMedia, inertSvg, parseRawDiff, safeRelative, verify } from "./docs-sync-scope.mjs";
+import { botIdentity, checkCommit, commitMessage, inertMedia, parseRawDiff, safeRelative, verify } from "./docs-sync-scope.mjs";
 
 const PAGE = "frontend/site/content/docs/modding/start/quickstart.md";
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" role="img"><title id="t">A</title><path d="M0 0L10 10" fill="none"/></svg>\n';
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16)]);
-const MESSAGE = commitMessage("520fc4882de3abb8ecd8b98293f4d7263bc88181", "2026-11-19");
+const BOT = botIdentity("sunny-docs-sync", "123456789");
+const MESSAGE = commitMessage("520fc4882de3abb8ecd8b98293f4d7263bc88181", "2026-11-19", BOT);
 
 const scratch = mkdtempSync(join(tmpdir(), "docs-sync-scope-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));
@@ -17,7 +18,7 @@ after(() => rmSync(scratch, { recursive: true, force: true }));
 // A repository with a base commit holding the site, the book and a file outside it; `change` edits the work tree
 // (and index) for the candidate, which is committed as the bot unless `as` says otherwise.
 let n = 0;
-function repo(change, { as = BOT, message = MESSAGE } = {}) {
+function repo(change, { as = String(BOT), message = MESSAGE } = {}) {
   const dir = join(scratch, `r${n++}`);
   mkdirSync(dir);
   const [, name, email] = /^(.*) <(.*)>$/.exec(as);
@@ -50,14 +51,14 @@ function repo(change, { as = BOT, message = MESSAGE } = {}) {
   git("commit", "-q", "--allow-empty", "-F", join(scratch, "msg"));
   return { dir, base, candidate: git("rev-parse", "HEAD"), git };
 }
-const problems = (r, opts = { message: MESSAGE }) => verify(r.dir, r.base, r.candidate, opts).problems;
+const problems = (r, opts = { identity: BOT, message: MESSAGE }) => verify(r.dir, r.base, r.candidate, opts).problems;
 
 test("a page edit and a new image inside the two folders pass, and the summary lists them", () => {
   const r = repo(({ put }) => {
     put(PAGE, "# Quickstart\n\nNew.\n");
     put("frontend/site/public/media/docs/modding/cover.png", PNG);
   });
-  const { problems, diff } = verify(r.dir, r.base, r.candidate, { message: MESSAGE });
+  const { problems, diff } = verify(r.dir, r.base, r.candidate, { identity: BOT, message: MESSAGE });
   assert.deepEqual(problems, []);
   assert.deepEqual(diff.map((e) => `${e.status} ${e.path}`), [`M ${PAGE}`, "A frontend/site/public/media/docs/modding/cover.png"]);
 });
@@ -135,15 +136,32 @@ test("unsafe names fail: dot-files, dot segments, spaces, non-ASCII, other file 
   assert.equal(safeRelative("how-to/01-world/block_tags.md"), "");
 });
 
-test("media that isn't inert fails: HTML in images, SVG with script, a PNG that isn't one", () => {
+test("media that isn't inert fails: HTML in images, a PNG that isn't one", () => {
   for (const [name, data] of [
     ["frontend/site/public/media/docs/modding/x.html", "<script>alert(1)</script>"],
-    ["frontend/site/public/media/docs/modding/x.svg", '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'],
     ["frontend/site/public/media/docs/modding/x.png", "<svg onload=alert(1)>"],
   ]) {
     const r = repo(({ put }) => put(name, data));
     assert.ok(problems(r).length, name);
   }
+});
+
+test("SVG is refused when the commit adds or changes one, however plain; an SVG already in the base may stay or go", () => {
+  for (const data of [
+    SVG,
+    '<?xml-stylesheet href="https://x/a.css"?><svg xmlns="http://www.w3.org/2000/svg"/>',
+    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:h="http://www.w3.org/1999/xhtml"><h:script>alert(1)</h:script></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg"><a href="&#106;avascript:alert(1)"><text>x</text></a></svg>',
+  ]) {
+    const added = repo(({ put }) => put("frontend/site/public/media/docs/modding/new.svg", data));
+    assert.match(problems(added).join("\n"), /accepts no new or changed SVG/);
+  }
+  const changed = repo(({ put }) => put("frontend/site/public/media/docs/modding/mod-kinds.svg", SVG.replace("A", "B")));
+  assert.match(problems(changed).join("\n"), /accepts no new or changed SVG/);
+  const kept = repo(({ put }) => put(PAGE, "# changed\n"));
+  assert.deepEqual(problems(kept), []);
+  const removed = repo(({ git }) => git("rm", "-q", "frontend/site/public/media/docs/modding/mod-kinds.svg"));
+  assert.deepEqual(problems(removed), []);
 });
 
 test("the candidate commit itself: its parent, identity and message", () => {
@@ -158,46 +176,22 @@ test("the candidate commit itself: its parent, identity and message", () => {
     put(PAGE, "# y\n");
   });
   assert.match(problems(two).join("\n"), /parent is .*not the trusted base/);
-  assert.match(checkCommit(`tree t\nparent p\nauthor ${BOT} 1 +0000\ncommitter ${BOT} 1 +0000\ngpgsig x\n\nm`, { base: "p" }).join(), /headers/);
+  assert.match(checkCommit(`tree t\nparent p\nauthor ${BOT} 1 +0000\ncommitter ${BOT} 1 +0000\ngpgsig x\n\nm`, { base: "p", identity: BOT }).join(), /headers/);
 });
 
 test("an empty change fails, and a git error throws instead of reading as no change", () => {
   const empty = repo(() => {});
   assert.match(problems(empty).join("\n"), /changes nothing/);
-  assert.throws(() => verify(empty.dir, empty.base, "f".repeat(40)));
-  assert.throws(() => verify(join(scratch, "missing"), empty.base, empty.candidate));
-  assert.throws(() => verify(empty.dir, "HEAD", empty.candidate), /full 40-character/);
+  const opts = { identity: BOT, message: MESSAGE };
+  assert.throws(() => verify(empty.dir, empty.base, "f".repeat(40), opts));
+  assert.throws(() => verify(join(scratch, "missing"), empty.base, empty.candidate, opts));
+  assert.throws(() => verify(empty.dir, "HEAD", empty.candidate, opts), /full 40-character/);
 });
 
 test("the raw diff parser refuses rename records and truncated output", () => {
   const z = "0".repeat(40);
   assert.throws(() => parseRawDiff(`:100644 100644 ${z} ${z} R100\0a\0b\0`), /unexpected|ends inside/);
   assert.throws(() => parseRawDiff(`:100644 100644 ${z} ${z} M\0`), /ends inside/);
-});
-
-test("the SVG check passes the book's diagrams and refuses scripts, handlers, foreign content and external URLs", () => {
-  assert.equal(inertSvg(SVG), "");
-  assert.equal(
-    inertSvg('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"><defs><marker id="a" orient="auto-start-reverse"><path d="M0 0"/></marker></defs><path marker-end="url(#a)" d="M0 0"/><text x="1">a &amp; b</text></svg>'),
-    "",
-  );
-  for (const bad of [
-    '<svg><script>alert(1)</script></svg>',
-    '<svg><g onclick="x()"/></svg>',
-    '<svg><g ONLOAD="x()"/></svg>',
-    '<svg><foreignObject><div/></foreignObject></svg>',
-    '<svg><style>@import url(https://x)</style></svg>',
-    '<svg><use href="https://x/a.svg#b"/></svg>',
-    '<svg><a href="javascript:alert(1)"><text>x</text></a></svg>',
-    '<svg><rect fill="url(https://x/y)"/></svg>',
-    '<svg><rect style="fill:red"/></svg>',
-    '<!DOCTYPE svg [<!ENTITY x "y">]><svg/>',
-    "<svg><![CDATA[<script>]]></svg>",
-    "<svg><text>&x;</text></svg>",
-    "<html><svg/></html>",
-    "<svg><g/<script>",
-  ])
-    assert.notEqual(inertSvg(bad), "", bad);
 });
 
 test("raster media must carry its format's signature", () => {
@@ -207,11 +201,15 @@ test("raster media must carry its format's signature", () => {
   assert.notEqual(inertMedia("a.jpg", PNG), "");
   assert.notEqual(inertMedia("a.PNG", PNG), "");
   assert.notEqual(inertMedia("a.js", Buffer.from("alert(1)")), "");
+  assert.match(inertMedia("a.svg", Buffer.from(SVG)), /no new or changed SVG/);
 });
 
 test("the commit message is built only from a full commit id and a date", () => {
   assert.match(MESSAGE, /^docs: modding book at 520fc48 \(Nightly 2026-11-19\)\n\nSynced from sunrise-org\/sunrise@520fc48/);
-  assert.match(MESSAGE, /\nSigned-off-by: sunrise-sunny\[bot\] <356764333\+sunrise-sunny\[bot\]@users\.noreply\.github\.com>\n$/);
-  assert.throws(() => commitMessage("520fc48", "2026-11-19"));
-  assert.throws(() => commitMessage("520fc4882de3abb8ecd8b98293f4d7263bc88181", "2026-11-19\n\nSigned-off-by: x"));
+  assert.match(MESSAGE, /\nSigned-off-by: sunny-docs-sync\[bot\] <123456789\+sunny-docs-sync\[bot\]@users\.noreply\.github\.com>\n$/);
+  assert.throws(() => commitMessage("520fc48", "2026-11-19", BOT));
+  assert.throws(() => commitMessage("520fc4882de3abb8ecd8b98293f4d7263bc88181", "2026-11-19\n\nSigned-off-by: x", BOT));
+  assert.throws(() => botIdentity("sunny docs", "1"));
+  assert.throws(() => botIdentity("sunny-docs-sync", "1 <x>"));
+  assert.throws(() => botIdentity(undefined, undefined));
 });

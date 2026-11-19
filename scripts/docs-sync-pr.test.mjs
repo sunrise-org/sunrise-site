@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ours } from "./docs-sync-pr.mjs";
+import { checked, ours } from "./docs-sync-pr.mjs";
 
 const pr = (head, base = {}) => ({
   number: 1,
@@ -16,4 +16,14 @@ test("only sunny's own docs/sync-modding-book into sunny's main counts", () => {
   assert.equal(ours([pr({ ref: "docs/Sync-Modding-Book" })]).length, 0, "another case");
   assert.equal(ours([pr({}, { ref: "release" })]).length, 0, "another base");
   assert.equal(ours([{ ...pr(), state: "closed" }]).length, 0);
+});
+
+test("a created or updated PR counts only at the pushed commit and with a real number", () => {
+  const sha = "a".repeat(40);
+  const at = (head, extra = {}) => ({ ...pr({ sha: head }), ...extra });
+  assert.equal(checked(at(sha), sha), "");
+  assert.match(checked(at("b".repeat(40)), sha), /not the pushed/);
+  for (const number of [0, -1, 1.5, "1", "1/../../x", null]) assert.match(checked(at(sha, { number }), sha), /not a positive integer/);
+  assert.match(checked({ ...at(sha), base: { ref: "main", repo: { full_name: "x/y" } } }, sha), /is not sunrise-org/);
+  assert.match(checked(undefined, sha), /is not/);
 });

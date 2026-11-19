@@ -3,8 +3,9 @@
 // The site has no mdBook, so the copy differs from the source in four ways:
 // - {{#include file:anchor}} lines are replaced by the code they name;
 // - the tables mdBook's sdk-tables preprocessor generates ({{#sdk-…}}) become a note that the book build makes them;
-// - the book's images are copied to public/media/docs/modding, byte for byte (SVG gets the naming below), and only if
-//   they are inert media (scripts/docs-sync-scope.mjs: signed raster images and drawing-only SVG);
+// - the book's images are copied to public/media/docs/modding: raster images byte for byte, and only if their bytes
+//   match their type (scripts/docs-sync-scope.mjs). SVG is never copied: an SVG whose renamed text equals the copy
+//   already in the site (reviewed into main) stays, and a new or changed one fails the sync, to be synced by hand;
 // - prose says Sunrise where the book says Horizon, and playsunrise.net where it says playhorizon.dev (sunriseNaming
 //   below). Code, file, crate and binary names stay;
 // - EDITS: the few passages that are about the book's own fork and upstream's registry rather than about Sunrise.
@@ -13,7 +14,7 @@
 // refuses, two images with the same name in different folders, or a destination folder reached through a symlink.
 // components/modding-docs.ts turns the copies into pages.
 import { execFileSync } from "node:child_process";
-import { lstatSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, sep } from "node:path";
 import { inertMedia, safeRelative } from "./docs-sync-scope.mjs";
 
@@ -143,6 +144,10 @@ function edit(file, text) {
 
 // Checked before deleting, so a symlinked folder never sends the delete elsewhere.
 for (const root of [OUT, MEDIA]) destination(root, "x");
+// The SVGs already in the site, read before the media folder is cleared: the only SVG bytes a sync may write.
+const reviewed = new Map();
+if (existsSync(MEDIA))
+  for (const name of readdirSync(MEDIA)) if (name.endsWith(".svg") && lstatSync(destination(MEDIA, name)).isFile()) reviewed.set(name, readFileSync(join(MEDIA, name)));
 rmSync(OUT, { recursive: true, force: true });
 rmSync(MEDIA, { recursive: true, force: true });
 const tree = [...entries.keys()].filter((f) => f.startsWith(`${SRC}/`));
@@ -174,9 +179,14 @@ for (const path of images) {
   if (named.has(key)) throw new Error(`${path} and ${named.get(key)} would both be /media/docs/modding/${name}`);
   named.set(key, path);
   let bytes = blob(path);
-  if (name.endsWith(".svg")) bytes = Buffer.from(sunriseNaming(bytes.toString("utf8").replace(/\r\n?/g, "\n")), "utf8");
-  const why = inertMedia(name, bytes);
-  if (why) throw new Error(`${path}: ${why}`);
+  if (name.endsWith(".svg")) {
+    bytes = Buffer.from(sunriseNaming(bytes.toString("utf8").replace(/\r\n?/g, "\n")), "utf8");
+    if (!reviewed.get(name)?.equals(bytes))
+      throw new Error(`${path} is new or changed; the automated sync copies no SVG, so sync it by hand in a reviewed PR`);
+  } else {
+    const why = inertMedia(name, bytes);
+    if (why) throw new Error(`${path}: ${why}`);
+  }
   const out = destination(MEDIA, name);
   mkdirSync(MEDIA, { recursive: true });
   writeFileSync(out, bytes);

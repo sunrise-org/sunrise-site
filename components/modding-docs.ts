@@ -116,7 +116,17 @@ export function book(files: Record<string, string>, source: BookSource): Book {
   const problems: string[] = [];
   const blob = (path: string) => `https://github.com/${source.repo}/blob/${source.commit}/${path}`;
 
+  const bySlug = new Map([...byFile.values()].map((p) => [p.slug, p]));
   function link(from: BookPage, url: string) {
+    // A root-relative link into the book is already a site path: it must name one of the copy's pages, and an anchor
+    // one of that page's site heading ids. Other site paths aren't the book's to check.
+    const rooted = /^\/docs\/(modding(?:\/[^#?]*)?)\/?(?:#(.*))?$/.exec(url);
+    if (rooted) {
+      const target = bySlug.get(rooted[1].replace(/\/$/, ""));
+      if (!target) problems.push(`${from.file}: ${url} names a page the copy doesn't have`);
+      else if (rooted[2] && !idsOf(target).some((h) => h.site && h.site === rooted[2])) problems.push(`${from.file}: ${url} names an anchor ${target.file} doesn't have`);
+      return url;
+    }
     if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(url)) return url;
     const [path, anchor = ""] = url.split("#");
     const file = path ? posix.normalize(posix.join(posix.dirname(from.file), path)) : from.file;

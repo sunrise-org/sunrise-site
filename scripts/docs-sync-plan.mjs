@@ -2,9 +2,9 @@
 //   node scripts/docs-sync-plan.mjs <sunrise-checkout>
 //     [--source content/docs/modding/source.json] [--releases <file>] [--outputs <file>]
 // The commit the book follows is the newest published (not draft) release tagged `sdk-<sha>` whose tag, in the clone
-// of the canonical repository, points at that full <sha>, and for which a published Nightly release ("Nightly
-// 2026-11-19 · 520fc48") has a tag pointing at the same full commit: the pages may never describe an SDK that can't be
-// downloaded yet, and a title that merely mentions seven characters proves nothing. The repository is always
+// of the canonical repository, points at that full <sha>, and for which a published Nightly release has a tag pointing
+// at the same full commit: the pages may never describe an SDK that can't be downloaded yet. A Nightly is known by its
+// tag alone, Sunrise's rolling `nightly` or a dated `nightly-YYYY-MM-DD`; release titles prove nothing. The repository is always
 // sunrise-org/sunrise; a source.json naming another one fails.
 // It diffs that commit's docs/modding/src against the commit source.json records and prints the PR body
 // (markdown) to stdout. The body's page lists come from the book's source, and say so: the workflow adds the
@@ -21,7 +21,9 @@ const CANONICAL = "sunrise-org/sunrise";
 const SRC = "docs/modding/src";
 const API = "https://api.github.com";
 const SDK_TAG = /^sdk-([0-9a-f]{40})$/;
-const NIGHTLY_DATE = /^Nightly (\d{4}-\d{2}-\d{2})\b/;
+// Sunrise's Nightly tags: the rolling `nightly` and the dated ones it leaves behind (nightly-2026-11-19).
+const NIGHTLY_TAG = /^nightly(?:-(\d{4}-\d{2}-\d{2}))?$/;
+const DATE = /^(\d{4}-\d{2}-\d{2})T/;
 const TAG_NAME = /^[A-Za-z0-9][A-Za-z0-9._@/-]{0,200}$/;
 const FULL_SHA = /^[0-9a-f]{40}$/;
 
@@ -35,12 +37,13 @@ export function pickTarget(releases, tagCommit) {
   for (const release of byAge) {
     const sha = SDK_TAG.exec(release.tag_name)?.[1];
     if (!sha || tagCommit(release.tag_name) !== sha) continue;
-    const nightly = byAge.find((r) => NIGHTLY_DATE.test(r.name ?? "") && tagCommit(r.tag_name) === sha);
+    const nightly = byAge.find((r) => NIGHTLY_TAG.test(r.tag_name) && DATE.test(r.created_at ?? "") && tagCommit(r.tag_name) === sha);
     if (!nightly) continue;
     return {
       sha,
       short: sha.slice(0, 7),
-      nightlyDate: NIGHTLY_DATE.exec(nightly.name)[1] ?? (nightly.created_at ?? "").slice(0, 10),
+      // A dated tag carries its date; the rolling one is dated by its release.
+      nightlyDate: NIGHTLY_TAG.exec(nightly.tag_name)[1] ?? DATE.exec(nightly.created_at)[1],
       nightlyTag: nightly.tag_name,
     };
   }

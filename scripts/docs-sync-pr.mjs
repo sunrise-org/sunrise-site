@@ -13,11 +13,19 @@ export const BRANCH = "docs/sync-modding-book";
 export const BASE = "main";
 const API = `https://api.github.com/repos/${REPO}`;
 
+// A PR this script may report or edit: ours, with a positive integer number, and its head at the pushed commit.
+export function checked(pr, sha) {
+  if (ours([pr]).length !== 1) return `PR #${pr?.number} is not ${REPO}:${BRANCH} into ${BASE}`;
+  if (!Number.isSafeInteger(pr.number) || pr.number < 1) return `the PR number ${JSON.stringify(pr.number)} is not a positive integer`;
+  if (pr.head.sha !== sha) return `PR #${pr.number}'s head is ${pr.head.sha}, not the pushed ${sha}`;
+  return "";
+}
+
 // The open PRs that are this workflow's: head branch and repository, base branch and repository, all exact.
 export function ours(pulls) {
   return pulls.filter(
     (p) =>
-      p.state === "open" &&
+      p?.state === "open" &&
       p.head?.ref === BRANCH &&
       p.head?.repo?.full_name === REPO &&
       p.base?.ref === BASE &&
@@ -59,15 +67,20 @@ async function main() {
     if (!open.length) {
       const made = await call("POST", `${API}/pulls`, { title, body, head: BRANCH, base: BASE, maintainer_can_modify: false });
       if (made.status !== 201) throw new Error(`opening the PR failed: HTTP ${made.status} ${JSON.stringify(made.data.errors ?? made.data.message ?? "")}`);
-      if (ours([made.data]).length !== 1) throw new Error(`the opened PR #${made.data.number} is not ${REPO}:${BRANCH} into ${BASE}`);
-      console.log(`opened ${made.data.html_url}`);
+      // Another writer could have moved the branch between the push and this call: the new PR must be at our commit.
+      const why = checked(made.data, sha);
+      if (why) throw new Error(`opened a PR, but ${why}; check the branch before trusting it`);
+      console.log(`opened #${made.data.number} at ${sha}`);
       return;
     }
     const [pr] = open;
+    if (!Number.isSafeInteger(pr.number) || pr.number < 1) throw new Error(`the PR number ${JSON.stringify(pr.number)} is not a positive integer`);
     if (pr.head.sha === sha) {
       const patched = await call("PATCH", `${API}/pulls/${pr.number}`, { title, body });
       if (patched.status !== 200) throw new Error(`updating #${pr.number} failed: HTTP ${patched.status}`);
-      console.log(`updated ${pr.html_url}`);
+      const why = checked(patched.data, sha);
+      if (why) throw new Error(`updated #${pr.number}, but ${why}`);
+      console.log(`updated #${pr.number} at ${sha}`);
       return;
     }
     await new Promise((r) => setTimeout(r, 5000));

@@ -11,7 +11,7 @@ const UNANNOUNCED = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const OLD = "57b3c8c185e650c366850ee5d9c2f01e97076302";
 
 // The real list's shape, newest last release kinds mixed in: SDK tags carry the full commit sha, and the
-// Nightly's title names the commit it built as a seven-character token.
+// Nightly's title names the commit it built as a seven-character token (titles don't count; tags do).
 const releases = [
   { tag_name: "nightly", name: "Nightly 2026-11-19 · 520fc48", created_at: "2026-11-19T10:36:47Z" },
   { tag_name: `sdk-${UNANNOUNCED}`, name: "Mod SDK aaaaaaaaaa", created_at: "2026-11-19T09:00:00Z" },
@@ -57,15 +57,32 @@ test("a title that mentions the commit proves nothing: the Nightly's tag must po
   // An sdk-<sha> release whose tag points somewhere else is not that SDK.
   const forged = pickTarget(releases, tags({ [`sdk-${SHA}`]: "2".repeat(40) }));
   assert.equal(forged.sha, "ed3ac19558d8dc1092c431312848cbb58fb01e41");
-  // A Nightly titled for nothing in particular still pairs by its tag; a draft never does.
+  // A Nightly titled for nothing in particular still pairs by its tag, dated by its release; a draft never does.
   const untitled = [
     { tag_name: `sdk-${SHA}`, name: "Mod SDK", created_at: "2026-11-19T08:00:00Z" },
-    { tag_name: "nightly", name: "Nightly 2026-11-19", created_at: "2026-11-19T09:00:00Z" },
+    { tag_name: "nightly", name: "Build", created_at: "2026-11-19T09:00:00Z" },
   ];
   assert.equal(pickTarget(untitled, tags()).sha, SHA);
+  assert.equal(pickTarget(untitled, tags()).nightlyDate, "2026-11-19");
   assert.equal(pickTarget([untitled[0], { ...untitled[1], draft: true }], tags()), null);
   // A tag name the clone can't safely be asked about is skipped, not passed to git.
   assert.equal(pickTarget([{ ...untitled[0], tag_name: `sdk-${SHA}` }, { ...untitled[1], tag_name: "--upload-pack=x" }], tags()), null);
+});
+
+test("a release titled like a Nightly is not one unless its tag is a Nightly tag", () => {
+  const sdk = { tag_name: `sdk-${SHA}`, name: "Mod SDK 520fc4882d", created_at: "2026-11-19T08:00:00Z" };
+  // An unrelated release at the same commit with a Nightly's title, and the SDK release itself titled like one.
+  for (const fake of [
+    { tag_name: "verifier@1.0.0", name: "Nightly 2026-11-19 · 520fc48", created_at: "2026-11-19T09:00:00Z" },
+    { tag_name: "nightly-source/2026-11-19-520fc48", name: "Nightly 2026-11-19 · 520fc48", created_at: "2026-11-19T09:00:00Z" },
+    { tag_name: "Nightly", name: "Nightly 2026-11-19 · 520fc48", created_at: "2026-11-19T09:00:00Z" },
+    { tag_name: "nightly-2026-11-19-rc", name: "Nightly 2026-11-19", created_at: "2026-11-19T09:00:00Z" },
+  ])
+    assert.equal(pickTarget([sdk, fake], tags({ [fake.tag_name]: SHA })), null, fake.tag_name);
+  assert.equal(pickTarget([{ ...sdk, name: "Nightly 2026-11-19 · 520fc48" }], tags()), null);
+  // A dated Nightly tag dates the pair itself.
+  const dated = pickTarget([sdk, { tag_name: "nightly-2026-11-18", name: "x", created_at: "2026-11-19T09:00:00Z" }], tags({ "nightly-2026-11-18": SHA }));
+  assert.equal(dated.nightlyDate, "2026-11-18");
 });
 
 const scratch = mkdtempSync(join(tmpdir(), "docs-sync-plan-"));
@@ -83,7 +100,7 @@ test("in a real clone: tags resolve to full commits, and a recorded commit that 
   assert.equal(resolve(`sdk-${head}`), head);
   assert.equal(resolve("nightly"), head);
   assert.equal(resolve("missing"), null);
-  assert.equal(pickTarget([{ tag_name: `sdk-${head}`, created_at: "1" }, { tag_name: "nightly", name: "Nightly 2026-11-19", created_at: "2" }], resolve).sha, head);
+  assert.equal(pickTarget([{ tag_name: `sdk-${head}`, created_at: "2026-11-19T01:00:00Z" }, { tag_name: "nightly", created_at: "2026-11-19T02:00:00Z" }], resolve).sha, head);
   assert.equal(commitExists(scratch, head), true);
   assert.equal(commitExists(scratch, OLD), false);
   assert.equal(commitExists(scratch, "not a sha"), false);
