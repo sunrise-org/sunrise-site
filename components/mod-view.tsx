@@ -22,19 +22,17 @@ import {
   categoryLabel,
   downloadsText,
   fileSize,
-  githubRepo,
   https,
   installCommand,
   isOfficial,
   owners,
   safeDownloads,
   screenshotsOf,
-  starsOf,
   tagsOf,
   type ModProject,
   type Rating,
 } from "@/components/mods-logic";
-import { GitHubStars, ModIcon, Stars } from "@/components/mods-ui";
+import { ModIcon, Stars } from "@/components/mods-ui";
 import { PixelAurora } from "@/components/pixel-aurora";
 
 // A mod's page from its registry entry: the built page (routes/mod.tsx) and the live one for a mod listed since the build
@@ -268,7 +266,6 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
   const authors = (p.authors ?? []).join(", ");
   const caps = v.capabilities ?? [];
   const shots = screenshotsOf(p);
-  const stars = starsOf(p);
   const downloads = safeDownloads(p.downloads);
   const build = buildsOn(v);
   const tabs: ModTab[] = [
@@ -316,14 +313,6 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                   <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
                     {rating && <Stars rating={rating} className="text-muted" />}
                     {rating && <Dot />}
-                    {stars > 0 && (
-                      <>
-                        <a href={githubRepo(p.source)} className="transition-colors hover:text-foreground">
-                          <GitHubStars stars={stars} />
-                        </a>
-                        <Dot />
-                      </>
-                    )}
                     {downloads > 0 && (
                       <>
                         <span className="tabular-nums">{downloadsText(downloads)}</span>

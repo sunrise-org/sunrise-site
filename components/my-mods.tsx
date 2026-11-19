@@ -26,7 +26,7 @@ export type OwnedProject = {
 };
 
 /** A pull request the submission form opened for the signed-in account (`submitted-by` in its body). */
-type Submission = { number: number; title: string; state: string; merged: boolean; url: string; created: string };
+type Submission = { number: number; title: string; state: string; url: string };
 
 const BUTTON =
   "inline-flex h-9 items-center rounded-lg bg-lavender px-3.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent";
@@ -96,7 +96,7 @@ function Project({ p }: { p: OwnedProject }) {
   );
 }
 
-function Submissions({ title, list, open }: { title: string; list: Submission[]; open: boolean }) {
+function Submissions({ title, list }: { title: string; list: Submission[] }) {
   if (!list.length) return null;
   return (
     <section className="mt-10">
@@ -105,15 +105,9 @@ function Submissions({ title, list, open }: { title: string; list: Submission[];
         {list.map((s) => (
           <li key={s.number} className={`${CARD} flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between`}>
             <span className="text-[15px] text-foreground">{s.title}</span>
-            <span className="flex items-center gap-3 text-sm text-muted">
-              <span className={open ? "text-warning-ink" : s.merged ? "text-success-ink" : "text-muted"}>
-                {open ? "Waiting for review" : s.merged ? "Published" : "Closed"}
-              </span>
-              <span>{s.created}</span>
-              <a href={s.url} className="font-medium text-accent-ink underline underline-offset-4 hover:text-foreground">
-                #{s.number}
-              </a>
-            </span>
+            <a href={s.url} className="text-sm font-medium text-accent-ink underline underline-offset-4 hover:text-foreground">
+              #{s.number}
+            </a>
           </li>
         ))}
       </ul>
@@ -147,7 +141,7 @@ export function MyMods({ projects }: { projects: OwnedProject[] }) {
     return (
       <div className={`${CARD} mt-8 py-8`}>
         <p className="max-w-xl text-[15px] leading-relaxed text-muted">
-          Sign in with the GitHub account you submit with to see your mods, their versions and the submissions waiting for review. The site reads
+          Sign in with the GitHub account you submit with to see your mods, their versions and your submissions. The site reads
           only your public profile.
         </p>
         <a href={LOGIN} className={`${PRIMARY} mt-5`}>
@@ -159,15 +153,17 @@ export function MyMods({ projects }: { projects: OwnedProject[] }) {
 
   const me = login.toLowerCase();
   const owned = projects.filter((p) => p.owners.some((o) => o.toLowerCase() === me));
-  const open = (submissions ?? []).filter((s) => s.state === "open");
-  const done = (submissions ?? []).filter((s) => s.state !== "open");
+  // Every open submission, then the 20 newest closed ones: a pending PR never drops behind closed ones. The state
+  // only picks what's listed; the page shows titles and PR links, and GitHub shows the rest.
+  const all = submissions ?? [];
+  const list = [...all.filter((s) => s.state === "open"), ...all.filter((s) => s.state !== "open").slice(0, 20)];
 
   return (
     <div className="mt-8">
       <p className="text-[15px] text-muted">
         Signed in as <strong className="text-foreground">{login}</strong>.
       </p>
-      <Submissions title="Waiting for review" list={open} open />
+      <Submissions title="Submissions" list={list} />
       <section className="mt-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">Listed</h2>
@@ -187,7 +183,6 @@ export function MyMods({ projects }: { projects: OwnedProject[] }) {
           </p>
         )}
       </section>
-      <Submissions title="Earlier submissions" list={done.slice(0, 20)} open={false} />
     </div>
   );
 }

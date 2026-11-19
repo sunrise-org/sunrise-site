@@ -1,4 +1,3 @@
-import { githubFetch } from "@/components/github-api";
 import { rawMainUrl } from "@/components/github-fresh";
 import { KINDS, readRevoked, withoutRevoked, type ModProject, type Ratings } from "@/components/mods-logic";
 import { cached } from "@/lib/cache";
@@ -66,47 +65,6 @@ export async function getMod(id: string) {
   const mods = await getMods();
   return mods?.find((p) => p.id === id) ?? null;
 }
-
-/** A pull request the submission form opened for an account, as "Your mods" lists it. */
-export type Submission = { number: number; title: string; state: string; merged: boolean; url: string; created: string };
-
-/**
- * The registry pull requests the submission form opened for `login`, newest first: the form writes
- * `<!-- submitted-by: <login> -->` into each one's body. GitHub's search matches words, so the body is checked again.
- */
-async function getSubmissionsUncached(login: string): Promise<Submission[] | null> {
-  const marker = `<!-- submitted-by: ${login.toLowerCase()} -->`;
-  const query = `repo:sunrise-org/sunrise-mods is:pr in:body "submitted-by: ${login}"`;
-  try {
-    const res = await githubFetch(`/search/issues?q=${encodeURIComponent(query)}&sort=created&order=desc&per_page=50`);
-    if (!res.ok) throw new Error(`GitHub responded ${res.status} ${res.statusText}`);
-    const { items } = (await res.json()) as {
-      items?: {
-        number: number;
-        title: string;
-        state: string;
-        html_url: string;
-        created_at: string;
-        body?: string;
-        pull_request?: { merged_at?: string | null };
-      }[];
-    };
-    return (items ?? [])
-      .filter((i) => (i.body ?? "").toLowerCase().includes(marker))
-      .map((i) => ({
-        number: i.number,
-        title: i.title,
-        state: i.state,
-        merged: Boolean(i.pull_request?.merged_at),
-        url: i.html_url,
-        created: i.created_at.slice(0, 10),
-      }));
-  } catch (error) {
-    console.error(`Couldn't load the submissions of ${login}:`, error);
-    return null;
-  }
-}
-export const getSubmissions = cached("getSubmissions", getSubmissionsUncached);
 
 async function getModPolicyUncached(): Promise<string | null> {
   try {

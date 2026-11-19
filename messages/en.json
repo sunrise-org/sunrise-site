@@ -403,9 +403,7 @@
       "stars": {
         "title": "{mean} out of 5 from {n} ratings",
         "titleOne": "{mean} out of 5 from {n} rating",
-        "rated": "Rated {mean} out of 5",
-        "github": "{n} stars on GitHub",
-        "githubOne": "{n} star on GitHub"
+        "rated": "Rated {mean} out of 5"
       },
       "views": {
         "group": "View",

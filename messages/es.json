@@ -408,9 +408,7 @@
       "stars": {
         "title": "{mean} de 5 con {n} valoraciones",
         "titleOne": "{mean} de 5 con {n} valoración",
-        "rated": "Valorado con {mean} de 5",
-        "github": "{n} estrellas en GitHub",
-        "githubOne": "{n} estrella en GitHub"
+        "rated": "Valorado con {mean} de 5"
       },
       "views": {
         "group": "Vista",
