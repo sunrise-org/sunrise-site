@@ -6,7 +6,7 @@ import { GHOST_SM, SECONDARY_SM } from "@/components/staff/ui";
 export const fmt = (n?: number | null) =>
   n == null ? "–" : Number.isInteger(n) ? n.toLocaleString("en") : n.toLocaleString("en", { maximumFractionDigits: 1 });
 
-export const weekLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en", { day: "numeric", month: "short", timeZone: "UTC" });
+const weekLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en", { day: "numeric", month: "short", timeZone: "UTC" });
 
 const COLORS = ["#a98fff", "#8be0b4"];
 
@@ -119,7 +119,7 @@ export function Tile({ value, label, note }: { value: ReactNode; label: string; 
   );
 }
 
-export function Table({ cols, rows }: { cols: string[]; rows: (string | number | null | undefined)[][] }) {
+function Table({ cols, rows }: { cols: string[]; rows: (string | number | null | undefined)[][] }) {
   return (
     <div className="mt-3 overflow-x-auto rounded-xl bg-surface/80">
       <table className="w-full text-left text-[13px]">
@@ -156,10 +156,10 @@ const csvCell = (v: unknown) => {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-export const toCsv = (rows: Row[]) =>
+const toCsv = (rows: Row[]) =>
   rows.length ? [Object.keys(rows[0]), ...rows.map((r) => Object.values(r))].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n" : "";
 
-export function download(file: string, text: string, type: string) {
+function download(file: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = Object.assign(document.createElement("a"), { href: url, download: file });
   document.body.append(a);

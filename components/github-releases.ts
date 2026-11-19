@@ -5,7 +5,7 @@ import { GITHUB_URL } from "@/components/links";
 import { newestLauncher, type LauncherRelease } from "@/components/launcher-release";
 import { cached } from "@/lib/cache";
 
-export { LAUNCHER_FILES, type LauncherFile, type LauncherRelease } from "@/components/launcher-release";
+export type { LauncherRelease } from "@/components/launcher-release";
 // "none": GitHub answered and no launcher release has Sunrise's files yet; null: GitHub couldn't be read.
 export type LauncherLookup = LauncherRelease | "none" | null;
 const LAUNCHER_PAGES = 3;
@@ -14,7 +14,7 @@ const REPO = GAME_REPO;
 
 export const RELEASES_URL = `${GITHUB_URL}/releases`;
 
-export const RELEASE_LIMIT = 40;
+const RELEASE_LIMIT = 40;
 
 export type ReleaseKind = "horizon" | "launcher" | "nightly";
 export type ReleaseAsset = { name: string; size: number; url: string };

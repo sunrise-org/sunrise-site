@@ -10,7 +10,6 @@ export const TAGS = {
   mods: "github:sunrise-org/sunrise-mods:main", // sunrise-mods' main (the mod policy, the registry index it publishes)
   apiGaps: "github:arismoko-horizon:main", // arismoko/horizon's contributors (the home page's credits)
 } as const;
-export const REVALIDATE_TAGS: readonly string[] = Object.values(TAGS);
 
 
 // raw.githubusercontent.com caches a branch for five minutes, so files are read at the branch's commit instead.
@@ -25,7 +24,7 @@ async function refShaUncached(repo: string, ref: string): Promise<string> {
     return ref;
   }
 }
-export const refSha = cached("refSha", refShaUncached);
+const refSha = cached("refSha", refShaUncached);
 
 
 // A repository's main branch, for the repositories that are not the game's.

@@ -13,7 +13,7 @@ export const CRITTER_SIZE: Record<CritterKind, [number, number]> = {
   tabby: [CAT_W, CAT_H - 1],
 };
 
-export function critter(kind: CritterKind, seed = 4, start: State = "sit") {
+function critter(kind: CritterKind, seed = 4, start: State = "sit") {
   const [w, h] = CRITTER_SIZE[kind];
   const px = new Pixels(w, h);
   const stage = new Stage();
@@ -46,7 +46,7 @@ export function startCritter(canvas: HTMLCanvasElement, kind: CritterKind, opts:
 }
 
 // Shared clock for small, fixed-size scenes and their animals.
-export function startPixelAnimation(canvas: HTMLCanvasElement, c: { w: number; h: number; stage: Stage; render(t: number): Pixels }, paused?: () => boolean) {
+function startPixelAnimation(canvas: HTMLCanvasElement, c: { w: number; h: number; stage: Stage; render(t: number): Pixels }, paused?: () => boolean) {
   const g = canvas.getContext("2d");
   if (!g) return () => {};
   canvas.width = c.w;

@@ -3,7 +3,7 @@
 import { Component, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { safeLink } from "@/components/staff/api";
 
-export const FIELD =
+const FIELD =
   "w-full rounded-lg bg-lavender px-3.5 text-[15px] text-foreground placeholder:text-muted outline-none transition-colors focus:bg-lavender focus-visible:ring-2 focus-visible:ring-accent";
 export const INPUT = `${FIELD} h-10`;
 export const AREA = `${FIELD} py-2.5 leading-relaxed`;

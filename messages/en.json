@@ -44,7 +44,6 @@
     "legal": {
       "privacy": "Privacy policy"
     },
-    "linksLabel": "More",
     "links": {
       "about": "About",
       "team": "Team",
@@ -52,7 +51,6 @@
       "development": "Development",
       "moddingTeam": "Modding team"
     },
-    "madeInRust": "Made in the open, in Rust.",
     "motionPause": "Pause animations",
     "motionPlay": "Play animations",
     "start": "Start here",
