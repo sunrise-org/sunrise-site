@@ -7,6 +7,7 @@ import { after, test } from "node:test";
 import { botIdentity, checkCommit, commitMessage, inertMedia, parseRawDiff, safeRelative, verify } from "./docs-sync-scope.mjs";
 
 const PAGE = "frontend/site/content/docs/modding/start/quickstart.md";
+const REDIRECTS = "frontend/site/content/docs/modding/redirects.json";
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" role="img"><title id="t">A</title><path d="M0 0L10 10" fill="none"/></svg>\n';
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16)]);
 const BOT = botIdentity("sunny-docs-sync", "123456789");
@@ -39,6 +40,7 @@ function repo(change, { as = String(BOT), message = MESSAGE } = {}) {
   git("init", "-q", "-b", "main");
   put(PAGE, "# Quickstart\n");
   put("frontend/site/content/docs/modding/source.json", "{}\n");
+  put(REDIRECTS, "{}\n");
   put("frontend/site/public/media/docs/modding/mod-kinds.svg", SVG);
   put("frontend/site/package.json", "{}\n");
   put(".github/workflows/ci.yml", "on: push\n");
@@ -61,6 +63,16 @@ test("a page edit and a new image inside the two folders pass, and the summary l
   const { problems, diff } = verify(r.dir, r.base, r.candidate, { identity: BOT, message: MESSAGE });
   assert.deepEqual(problems, []);
   assert.deepEqual(diff.map((e) => `${e.status} ${e.path}`), [`M ${PAGE}`, "A frontend/site/public/media/docs/modding/cover.png"]);
+});
+
+test("the book's redirects.json may change, but only to plain addresses in canonical form, and may not go", () => {
+  const good = repo(({ put }) => put(REDIRECTS, '{\n  "how-to/wasm-mods": "how-to/native-mods"\n}\n'));
+  assert.deepEqual(problems(good), []);
+  for (const text of ['{\n  "how-to/x 308\\n\\tredir /a": "start"\n}\n', '{"how-to/x": "start"}\n', "[]\n"]) {
+    const bad = repo(({ put }) => put(REDIRECTS, text));
+    assert.match(problems(bad).join("\n"), /redirects\.json/, text);
+  }
+  assert.match(problems(repo(({ git }) => git("rm", "-q", REDIRECTS))).join("\n"), /has no .*redirects\.json/);
 });
 
 test("a path outside the folders fails, even next to good ones", () => {

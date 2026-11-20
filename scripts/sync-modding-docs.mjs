@@ -1,14 +1,14 @@
 // Copies the modding book (docs/modding/src) of a game checkout into content/docs/modding, at one commit.
-//   node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo]
-// The site has no mdBook, so the copy differs from the source in four ways:
+//   node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo] [--accept-svg <name>]...
+// The site has no mdBook, so the copy differs from the source in these ways:
 // - {{#include file:anchor}} lines are replaced by the code they name;
 // - the tables mdBook's sdk-tables preprocessor generates ({{#sdk-…}}) become a note that the book build makes them;
 // - the book's images are copied to public/media/docs/modding: raster images byte for byte, and only if their bytes
 //   match their type (scripts/docs-sync-scope.mjs). SVG is never copied: an SVG whose renamed text equals the copy
-//   already in the site (reviewed into main) stays, and a new or changed one fails the sync, to be synced by hand;
+//   already in the site (reviewed into main) stays, and a new or changed one fails unless a person names it (--accept-svg);
 // - prose says Sunrise where the book says Horizon, and playsunrise.net where it says playhorizon.dev (sunriseNaming
 //   below). Code, file, crate and binary names stay;
-// - EDITS: the few passages that are about the book's own fork and upstream's registry rather than about Sunrise.
+// - docs/modding/redirects.json is checked against the pages and copied as redirects.json ({} when the book has none).
 // Everything it reads is a regular blob (100644 or 100755) of the pinned commit, pages, images and includes alike: a
 // symlink, gitlink or tree where a file should be fails the sync, as does any name docs-sync-scope.mjs's safeRelative
 // refuses, two images with the same name in different folders, or a destination folder reached through a symlink.
@@ -16,15 +16,21 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, sep } from "node:path";
+import { bookRedirectProblems, canonical, parseBookRedirects } from "./book-redirects.mjs";
 import { inertMedia, safeRelative } from "./docs-sync-scope.mjs";
 
-const [checkout, rev, repo = "sunrise-org/sunrise"] = process.argv.slice(2);
-if (!checkout || !rev) {
-  console.error("usage: node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo]");
+const args = process.argv.slice(2);
+const acceptSvg = new Set();
+for (let i = args.indexOf("--accept-svg"); i >= 0; i = args.indexOf("--accept-svg")) acceptSvg.add(args.splice(i, 2)[1]);
+const [checkout, rev, repo = "sunrise-org/sunrise"] = args;
+if (!checkout || !rev || [...acceptSvg].some((n) => !n?.endsWith(".svg"))) {
+  console.error("usage: node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo] [--accept-svg <name>.svg]...");
   process.exit(2);
 }
 
 const SRC = "docs/modding/src";
+const REDIRECTS = "docs/modding/redirects.json";
+const GAME = "https://github.com/sunrise-org/sunrise";
 const OUT = join(import.meta.dirname, "..", "content", "docs", "modding");
 const MEDIA = join(import.meta.dirname, "..", "public", "media", "docs", "modding");
 const SITE = join(import.meta.dirname, "..");
@@ -115,41 +121,8 @@ function sunriseNaming(text) {
     .join("\n");
 }
 
-// Each edit must match, so a book that changed under it fails the sync instead of shipping the old wording.
-const FORK_NOTE = /^> \*\*This book documents the fork's mod API\.\*\*.*\n\n/m;
-const EDITS = {
-  "how-to/publish.md": [[FORK_NOTE, ""]],
-};
-
-// Sunrise's builds, SDK releases and tool come from its own repository (PREBUILT_REPO and the launcher's REPO there).
-const GAME = "https://github.com/sunrise-org/sunrise";
-const EVERYWHERE = [
-  [/--git https:\/\/github\.com\/arismoko\/horizon cargo-horizon-mod/g, `--git ${GAME} cargo-horizon-mod`],
-  [/https:\/\/github\.com\/arismoko\/horizon\/releases\/download\/sdk-/g, `${GAME}/releases/download/sdk-`],
-  [/https:\/\/github\.com\/arismoko\/horizon\/blob\/main\/docs\//g, `${GAME}/blob/main/docs/`],
-  [/\(https:\/\/github\.com\/arismoko\/horizon\)/g, `(${GAME})`],
-  [/at your `horizon` commit on \[GitHub\]\(https:\/\/github\.com\/arismoko\/horizon\)/g, `at your \`horizon\` commit on [GitHub](${GAME})`],
-  // The book's own published pages are these pages here.
-  [/https:\/\/sunrise-org\.github\.io\/sunrise\/([\w/-]+)\.html/g, "https://playsunrise.net/docs/modding/$1"],
-];
-
-function edit(file, text) {
-  for (const [from, to] of EVERYWHERE) text = text.replace(from, to);
-  for (const [from, to] of EDITS[file] ?? []) {
-    if (typeof from === "string" ? !text.includes(from) : !from.test(text)) throw new Error(`${file}: the edit for ${from} matches nothing`);
-    text = text.replace(from, to);
-  }
-  return text;
-}
-
 // Checked before deleting, so a symlinked folder never sends the delete elsewhere.
 for (const root of [OUT, MEDIA]) destination(root, "x");
-// The SVGs already in the site, read before the media folder is cleared: the only SVG bytes a sync may write.
-const reviewed = new Map();
-if (existsSync(MEDIA))
-  for (const name of readdirSync(MEDIA)) if (name.endsWith(".svg") && lstatSync(destination(MEDIA, name)).isFile()) reviewed.set(name, readFileSync(join(MEDIA, name)));
-rmSync(OUT, { recursive: true, force: true });
-rmSync(MEDIA, { recursive: true, force: true });
 const tree = [...entries.keys()].filter((f) => f.startsWith(`${SRC}/`));
 for (const path of tree) {
   const why = safeRelative(path.slice(SRC.length + 1));
@@ -158,6 +131,7 @@ for (const path of tree) {
   if (type !== "blob" || (mode !== "100644" && mode !== "100755")) throw new Error(`${path} is mode ${mode} ${type}, not a regular file`);
 }
 const files = tree.filter((f) => f.endsWith(".md"));
+const pages = new Map();
 for (const path of files) {
   // Keep the indentation of the include line on every line it brings in: a block inside a list item stays in it.
   const text = show(path)
@@ -165,14 +139,20 @@ for (const path of files) {
       include(path, target).split("\n").map((l) => (l ? pad + l : l)).join("\n"),
     )
     .replace(/^\{\{#(sdk-[a-z]+)\}\}$/gm, `This table is generated when the book is built with mdBook from [\`docs/modding\`](${GAME}/tree/main/docs/modding), so this copy doesn't show it.`);
-  const out = destination(OUT, path.slice(SRC.length + 1));
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, edit(path.slice(SRC.length + 1), sunriseNaming(text)));
+  pages.set(destination(OUT, path.slice(SRC.length + 1)), sunriseNaming(text));
 }
+const redirects = entries.has(REDIRECTS) ? parseBookRedirects(show(REDIRECTS), REDIRECTS) : {};
+const wrong = bookRedirectProblems(redirects, files.map((f) => f.slice(SRC.length + 1)));
+if (wrong.length) throw new Error(`${REDIRECTS} at ${commit.slice(0, 7)}:\n${wrong.join("\n")}`);
+// The SVGs already in the site: the only SVG bytes a sync may write, unless a person names one with --accept-svg.
+const reviewed = new Map();
+if (existsSync(MEDIA))
+  for (const name of readdirSync(MEDIA)) if (name.endsWith(".svg") && lstatSync(destination(MEDIA, name)).isFile()) reviewed.set(name, readFileSync(join(MEDIA, name)));
 // The pages point at images/<name> only (components/modding-docs.ts), so the media folder is flat: two images with
 // one name fail instead of one silently replacing the other. Raster bytes are copied as they are.
 const images = tree.filter((f) => f.startsWith(`${SRC}/images/`));
 const named = new Map();
+const media = new Map();
 for (const path of images) {
   const name = posix.basename(path);
   const key = name.toLowerCase();
@@ -181,15 +161,28 @@ for (const path of images) {
   let bytes = blob(path);
   if (name.endsWith(".svg")) {
     bytes = Buffer.from(sunriseNaming(bytes.toString("utf8").replace(/\r\n?/g, "\n")), "utf8");
-    if (!reviewed.get(name)?.equals(bytes))
-      throw new Error(`${path} is new or changed; the automated sync copies no SVG, so sync it by hand in a reviewed PR`);
+    if (!reviewed.get(name)?.equals(bytes) && !acceptSvg.delete(name))
+      throw new Error(`${path} is new or changed; the automated sync copies no SVG, so review it and sync by hand with --accept-svg ${name}`);
   } else {
     const why = inertMedia(name, bytes);
     if (why) throw new Error(`${path}: ${why}`);
   }
-  const out = destination(MEDIA, name);
+  media.set(destination(MEDIA, name), bytes);
+}
+if (acceptSvg.size) throw new Error(`--accept-svg names ${[...acceptSvg].join(", ")}, which the book doesn't have as a new or changed SVG`);
+
+// Nothing is deleted until everything above is read and checked, so a failed sync leaves the copy as it was.
+rmSync(OUT, { recursive: true, force: true });
+rmSync(MEDIA, { recursive: true, force: true });
+for (const [out, text] of pages) {
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, text);
+}
+for (const [out, bytes] of media) {
   mkdirSync(MEDIA, { recursive: true });
   writeFileSync(out, bytes);
 }
+mkdirSync(OUT, { recursive: true });
+writeFileSync(destination(OUT, "redirects.json"), canonical(redirects));
 writeFileSync(destination(OUT, "source.json"), `${JSON.stringify({ repo, commit, path: SRC }, null, 2)}\n`);
-console.log(`${files.length} pages and ${images.length} images from ${repo}@${commit.slice(0, 7)}`);
+console.log(`${files.length} pages, ${images.length} images and ${Object.keys(redirects).length} redirects from ${repo}@${commit.slice(0, 7)}`);

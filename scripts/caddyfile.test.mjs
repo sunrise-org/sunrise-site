@@ -3,7 +3,9 @@ import { test } from "node:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { siteRedirects } from "./book-redirects.mjs";
 import {
+  BOOK_REDIRECTS,
   caddyfile,
   CF_BEACON,
   checkModPage,
@@ -84,6 +86,20 @@ test("a redirect that would hide a page or land nowhere fails the build", () => 
   assert.deepEqual(checkRedirects(dist, [["/docs/gone", "/docs"]]), []);
   assert.equal(checkRedirects(dist, [["/docs/kept", "/docs"]]).length, 1);
   assert.equal(checkRedirects(dist, [["/docs/gone", "/docs/nowhere"]]).length, 1);
+});
+
+test("the book's redirects are served, and each must have lost its page and land on one in the built site", () => {
+  for (const r of BOOK_REDIRECTS) assert.ok(REDIRECTS.some(([f, t]) => f === r[0] && t === r[1]), r[0]);
+  assert.ok(BOOK_REDIRECTS.every(([from]) => caddyfile().includes(`\tredir ${from} `)));
+  const dist = mkdtempSync(join(tmpdir(), "book-redirects-"));
+  mkdirSync(join(dist, "docs", "modding", "how-to"), { recursive: true });
+  writeFileSync(join(dist, "docs", "modding.html"), "");
+  writeFileSync(join(dist, "docs", "modding", "how-to", "native-mods.html"), "");
+  const synced = siteRedirects({ "how-to/wasm-mods": "how-to/native-mods", "start/gone": "" });
+  assert.deepEqual(checkRedirects(dist, synced), []);
+  writeFileSync(join(dist, "docs", "modding", "how-to", "wasm-mods.html"), "");
+  assert.match(checkRedirects(dist, synced).join(), /wasm-mods is a page/);
+  assert.match(checkRedirects(dist, siteRedirects({ "how-to/gone": "how-to/missing" })).join(), /isn't a page/);
 });
 
 test("a mod id with no built page gets the page that reads the registry, before the files are tried", () => {

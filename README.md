@@ -50,8 +50,8 @@ keeps it current through one reviewed PR on the fixed branch `docs/sync-modding-
   sunrise-org/sunrise (never another repository). It also writes the PR body.
 - **build job** (CI pool, read-only token, no environment, no App key): syncs the book, commits the candidate on the
   run's own commit of main, checks it (`scripts/docs-sync-scope.mjs`, below) and its routes and links
-  (`scripts/docs-sync-check.mjs`: every old page keeps a page or a `scripts/doc-redirects.json` entry, and the sync
-  adds no link to a missing page or anchor), uploads it as a git bundle, and only then runs npm: lint, typecheck,
+  (`scripts/docs-sync-check.mjs`: every old page and book redirect keeps a page or a redirect, every player doc link
+  into the book reaches a page, directly or through a redirect, and the sync adds no link to a missing page or anchor), uploads it as a git bundle, and only then runs npm: lint, typecheck,
   tests and build.
 - **publish job** (deploy runner, `docs-sync` environment): checks out the run's commit of main, verifies the
   bundled candidate with that commit's `scripts/docs-sync-scope.mjs`, and only then mints a token from the docs App
@@ -68,7 +68,12 @@ keeps it current through one reviewed PR on the fixed branch `docs/sync-modding-
   included. The paths must be plain ASCII names, every file a regular non-executable file (no symlinks, gitlinks or
   executables), no two paths may collide case-insensitively, and media the commit adds or changes must be a raster
   image whose bytes match its type. SVG is refused: the sync keeps the SVGs already reviewed into main and fails on a
-  new or changed one, which then needs a hand-synced, reviewed PR. Any git error fails the run.
+  new or changed one, which then needs a hand-synced, reviewed PR (`--accept-svg <name>` names the SVG a person
+  reviewed). `redirects.json` must parse as the book's redirects. Any git error fails the run.
+- **The book's redirects.** The game's `docs/modding/redirects.json` maps each address its book removed or renamed to
+  the page that replaced it, and the game's CI makes the PR that removes a page add its entry. The sync checks it
+  against the pages and copies it to `content/docs/modding/redirects.json` (`{}` for a book without one); the build
+  serves it next to `scripts/doc-redirects.json` and fails if the two send one address to different places.
 
 Both jobs run only for `schedule` or `workflow_dispatch` on `refs/heads/main` while main is protected. A first step
 checks this case-sensitively.
@@ -163,7 +168,8 @@ reduced-motion and tab-visibility controls; the tiny cat layer is softened separ
   (stable since 6.0) writes a `<meta>` tag, which can't set `frame-ancestors`, and hashes inline scripts the site no
   longer has, so it isn't used.
 - next.config.ts's redirects (308), and 308s for the 156 docs URLs sunrise-site main renamed or retired
-  (`scripts/doc-redirects.json`; the build fails if one would hide a page or lands on none); its private headers for the staff pages and `/apply`, and its
+  (`scripts/doc-redirects.json`), and the modding book's own (`content/docs/modding/redirects.json`); the build fails if
+  one would hide a page or lands on none, or if two send one address to different places; its private headers for the staff pages and `/apply`, and its
   frame headers for the mod forms; no trailing slashes.
 - `/api/*`, `/staff/api/*`, `/data/*` and `/api-gaps/evidence.json` go to the site service (`SITE_SERVICE`), with
   bodies over 80 MB refused first.

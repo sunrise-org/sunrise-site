@@ -12,8 +12,8 @@
 //   with no dot-files, no "." or "..", no trailing dot and no backslash or control character;
 // - both sides of every entry are absent or a regular, non-executable blob (100644): symlinks (120000), gitlinks
 //   (160000), executables and trees-as-entries fail;
-// - in the candidate's tree, the folders hold only what the sync writes (pages, source.json, media), no two paths
-//   there fold to the same name, and every media blob the commit adds or changes passes inertMedia below: raster
+// - in the candidate's tree, the folders hold only what the sync writes (pages, source.json, redirects.json, media), no two paths
+//   there fold to the same name, redirects.json parses as the book's redirects, and every media blob the commit adds or changes passes inertMedia below: raster
 //   images only. SVG is refused: a document format the site would serve from its own origin, so the sync keeps the
 //   SVGs already reviewed into main and fails on a new or changed one (sync-modding-docs.mjs).
 // --summary writes the candidate's own change list (markdown) for the PR body: what the commit changes, not what the
@@ -21,10 +21,12 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { parseBookRedirects } from "./book-redirects.mjs";
 
 export const CONTENT_ROOT = "frontend/site/content/docs/modding/";
 export const MEDIA_ROOT = "frontend/site/public/media/docs/modding/";
 export const ROOTS = [CONTENT_ROOT, MEDIA_ROOT];
+export const BOOK_REDIRECTS = `${CONTENT_ROOT}redirects.json`;
 // The docs App's bot account, from the repository variables DOCS_SYNC_APP_SLUG and DOCS_SYNC_BOT_ID.
 export function botIdentity(slug, id) {
   if (!/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(slug ?? "")) throw new Error(`the App slug ${JSON.stringify(slug)} is not a GitHub App slug`);
@@ -86,8 +88,8 @@ function inScope(path) {
   const rest = path.slice(root.length);
   const why = safeRelative(rest);
   if (why) return `${JSON.stringify(path)}: ${why}`;
-  if (root === CONTENT_ROOT && !(rest.endsWith(".md") || rest === "source.json"))
-    return `${JSON.stringify(path)}: the book's folder holds only .md pages and source.json`;
+  if (root === CONTENT_ROOT && !(rest.endsWith(".md") || rest === "source.json" || rest === "redirects.json"))
+    return `${JSON.stringify(path)}: the book's folder holds only .md pages, source.json and redirects.json`;
   return "";
 }
 
@@ -190,8 +192,16 @@ export function verify(dir, base, candidate, { identity, message }) {
   problems.push(...checkEntries(diff));
   const tree = parseLsTree(git(["ls-tree", "-r", "-z", "--full-tree", candidate, "--", ...ROOTS]));
   problems.push(...checkTree(tree));
+  if (!tree.some((e) => e.path === BOOK_REDIRECTS)) problems.push(`the candidate has no ${BOOK_REDIRECTS}; the sync always writes one`);
   // Media already in the trusted base was reviewed there; what the commit adds or changes must be inert.
   for (const e of diff) {
+    if (e.path === BOOK_REDIRECTS && e.status !== "D" && e.newMode === "100644") {
+      try {
+        parseBookRedirects(git(["cat-file", "blob", e.newSha]), BOOK_REDIRECTS);
+      } catch (error) {
+        problems.push(error.message);
+      }
+    }
     if (!e.path.startsWith(MEDIA_ROOT) || e.status === "D" || e.newMode !== "100644") continue;
     const why = inertMedia(e.path, git(["cat-file", "blob", e.newSha], "buffer"));
     if (why) problems.push(why);

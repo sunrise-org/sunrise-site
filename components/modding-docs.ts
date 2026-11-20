@@ -62,6 +62,9 @@ function headings(text: string): Heading[] {
   return out;
 }
 
+// The ids a page's headings get on the site, for a link into it from outside the book.
+export const siteIds = (text: string) => new Set(headings(text).map((h) => h.site).filter(Boolean));
+
 // A page starts with its title at level 1: a source whose first heading is deeper is lifted, the rest of its
 // headings with it (never above level 2). The book's HTML (the lede paragraph, the cards' wrapper) is unwrapped, and
 // each image is one line pointing at its copy under /media.

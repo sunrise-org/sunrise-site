@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { mergeRedirects, readBookRedirects, siteRedirects } from "./book-redirects.mjs";
 
 const CDN = "https://cdn.playsunrise.net";
 // Cloudflare Web Analytics' edge-injected beacon loads from here (a versioned path) and reports to this site's own /cdn-cgi/rum.
@@ -85,7 +86,10 @@ export const NEXT_REDIRECTS = [
   ["/staff/setup", "/hub/setup"],
 ];
 
-export const REDIRECTS = [...NEXT_REDIRECTS, ...DOC_REDIRECTS];
+// The modding book's own, synced with it (scripts/book-redirects.mjs): the pages the game's book removed or renamed.
+export const BOOK_REDIRECTS = siteRedirects(readBookRedirects());
+
+export const REDIRECTS = mergeRedirects({ "next.config.ts": NEXT_REDIRECTS, "scripts/doc-redirects.json": DOC_REDIRECTS, "the book's redirects.json": BOOK_REDIRECTS });
 
 // A redirect must not hide a page that exists, and must land on one.
 export function checkRedirects(dist, redirects = REDIRECTS) {
