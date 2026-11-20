@@ -29,10 +29,17 @@ export function compare(before, after, redirects) {
   if (dropped.length) failures.push(`${dropped.length} redirect(s) of the old book are gone with no page in their place:\n${dropped.map(([f, t]) => `  ${f} -> ${t}`).join("\n")}`);
   const links = playerLinks(after.players ?? {}, after, redirects);
   if (links.length) failures.push(`${links.length} player doc link(s) into the book lead nowhere:\n${links.map((p) => `  ${p}`).join("\n")}`);
-  const known = new Set(before.problems);
-  const added = after.problems.filter((p) => !known.has(p));
+  // A problem is keyed by its page's address, so one carried by a page that moved under a redirect is not new.
+  const key = (b, p, follow) => {
+    const at = p.indexOf(": ");
+    const slug = [...b.pages.values()].find((page) => page.file === p.slice(0, at))?.slug;
+    const to = slug && follow ? redirects[`/docs/${slug}`] : undefined;
+    return `${to ? to.slice("/docs/".length) : (slug ?? p.slice(0, at))}${p.slice(at)}`;
+  };
+  const known = new Set(before.problems.map((p) => key(before, p, true)));
+  const added = after.problems.filter((p) => !known.has(key(after, p, false)));
   if (added.length) failures.push(`${added.length} new link problem(s):\n${added.map((p) => `  ${p}`).join("\n")}`);
-  return { failures, carried: after.problems.filter((p) => known.has(p)) };
+  return { failures, carried: after.problems.filter((p) => known.has(key(after, p, false))) };
 }
 
 // A player doc's /docs/modding link reaches a book page, directly or through one redirect, and that page's anchor.

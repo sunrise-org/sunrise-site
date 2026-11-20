@@ -90,3 +90,14 @@ test("every player doc link into the copied book reaches a page", () => {
   const copy = book(Object.fromEntries(names.map((f) => [f.replaceAll("\\", "/"), readFileSync(join(root, f), "utf8")])), JSON.parse(readFileSync(join(root, "source.json"), "utf8")));
   assert.deepEqual(playerLinks(playerDocs(), copy, allRedirects(siteRedirects(readBookRedirects()))), []);
 });
+
+test("a link gap a page carries keeps being carried when the page moves under a redirect, and not when it moves without one", () => {
+  const hooks = (file) => book({ "introduction.md": "# Intro\n", [file]: "# Hooks\n\nSee [notes](../../reference/hook-notes.md#x).\n" }, source);
+  const before = hooks("how-to/entities/named-hook-points.md");
+  const now = hooks("how-to/entities/entity-hooks.md");
+  const moved = Object.fromEntries(siteRedirects({ "how-to/entities/named-hook-points": "how-to/entities/entity-hooks" }));
+  assert.deepEqual(compare(before, now, moved).failures, []);
+  assert.deepEqual(compare(before, now, moved).carried, ["how-to/entities/entity-hooks.md: ../../reference/hook-notes.md#x names a page the copy doesn't have"]);
+  const elsewhere = Object.fromEntries(siteRedirects({ "how-to/entities/named-hook-points": "" }));
+  assert.match(compare(before, now, elsewhere).failures.join("\n"), /1 new link problem/);
+});
