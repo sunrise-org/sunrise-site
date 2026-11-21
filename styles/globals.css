@@ -169,9 +169,10 @@ select optgroup {
   }
 }
 
-.release-list[data-filter="horizon"] > :not([data-kind="horizon"]),
+.release-list[data-filter="stable"] > :not([data-kind="stable"]),
+.release-list[data-filter="nightly"] > :not([data-kind="nightly"]),
 .release-list[data-filter="launcher"] > :not([data-kind="launcher"]),
-.release-list[data-filter="nightly"] > :not([data-kind="nightly"]) {
+.release-list[data-filter="tools"] > :not([data-kind="tools"]) {
   display: none;
 }
 

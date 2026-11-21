@@ -33,7 +33,7 @@ const SCREENSHOTS = [
 export async function HomePage({ locale }: { locale: Locale }) {
   const { meta } = getMessages(locale);
   const releases = await getReleases();
-  const game = releases?.find((r) => r.kind === "horizon");
+  const game = releases?.find((r) => r.kind === "stable");
 
   return (
     <main id="main-content" tabIndex={-1}>

@@ -3,6 +3,7 @@ import { GAME_REPO } from "@/components/game-repo";
 import { githubFetch } from "@/components/github-api";
 import { GITHUB_URL } from "@/components/links";
 import { newestLauncher, type LauncherRelease } from "@/components/launcher-release";
+import { kindOf, type ReleaseKind } from "@/components/release-kind";
 import { cached } from "@/lib/cache";
 
 export type { LauncherRelease } from "@/components/launcher-release";
@@ -16,7 +17,7 @@ export const RELEASES_URL = `${GITHUB_URL}/releases`;
 
 const RELEASE_LIMIT = 40;
 
-export type ReleaseKind = "horizon" | "launcher" | "nightly";
+export type { ReleaseKind } from "@/components/release-kind";
 export type ReleaseAsset = { name: string; size: number; url: string };
 export type Release = {
   id: number;
@@ -43,9 +44,6 @@ type GitHubRelease = {
   assets: { name: string; size: number; browser_download_url: string }[];
 };
 
-const kindOf = (r: GitHubRelease): ReleaseKind =>
-  r.tag_name.startsWith("launcher@") ? "launcher" : r.prerelease || r.tag_name.startsWith("nightly") ? "nightly" : "horizon";
-
 async function getReleasesUncached(): Promise<Release[] | null> {
   let releases: GitHubRelease[];
   try {
@@ -64,7 +62,7 @@ async function getReleasesUncached(): Promise<Release[] | null> {
       id: r.id,
       tag: r.tag_name,
       title: r.name || r.tag_name,
-      kind: kindOf(r),
+      kind: kindOf(r.tag_name),
       published: r.published_at,
       url: r.html_url,
       notes: r.body ?? "",

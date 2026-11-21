@@ -2,6 +2,7 @@
 
 import { DownloadIcon, ExternalLinkIcon, MoonIcon } from "@/components/icons";
 import { RELEASES_URL, type Release, type ReleaseKind } from "@/components/github-releases";
+import { stableNumber } from "@/components/release-kind";
 import type { Messages } from "@/components/i18n";
 import { format, rich } from "@/components/i18n-text";
 import { ReleaseItem, ReleaseList, ReleaseViews } from "@/components/release-seen";
@@ -18,20 +19,23 @@ function Dot() {
 }
 
 const KINDS: { kind: ReleaseKind; chip: string }[] = [
-  { kind: "horizon", chip: "bg-brand/25 text-accent-ink" },
+  { kind: "stable", chip: "bg-brand/25 text-accent-ink ring-1 ring-accent/40 ring-inset" },
   { kind: "launcher", chip: "bg-lavender text-muted" },
+  { kind: "tools", chip: "bg-lavender/60 text-muted" },
   {
     kind: "nightly",
     chip: "bg-[linear-gradient(100deg,#3a1233,#7a2350)] text-accent-ink shadow-[0_0_12px_-2px_rgba(242,166,94,0.45)] ring-1 ring-accent/25 ring-inset",
   },
 ];
 
-function KindChip({ kind, t }: { kind: ReleaseKind; t: T }) {
+function KindChip({ kind, tag, t }: { kind: ReleaseKind; tag: string; t: T }) {
   const { chip } = KINDS.find((k) => k.kind === kind)!;
+  const number = kind === "stable" && stableNumber(tag);
   return (
     <span className={`inline-flex w-fit items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${chip}`}>
       {kind === "nightly" && <MoonIcon fill="currentColor" strokeWidth={0} className="size-3 text-warning-ink" />}
       {t.kinds[kind]}
+      {number && ` · ${number}`}
     </span>
   );
 }
@@ -56,7 +60,7 @@ function ReleaseSummary({ release, numberLocale, t }: { release: Release; number
   return (
     <>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <KindChip kind={release.kind} t={t} />
+        <KindChip kind={release.kind} tag={release.tag} t={t} />
         <span className="min-w-0 [overflow-wrap:anywhere] text-[17px] font-medium text-foreground transition-colors group-data-seen:text-muted">{name}</span>
       </span>
       {headline && (

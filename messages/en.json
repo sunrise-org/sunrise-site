@@ -249,13 +249,13 @@
   },
   "releases": {
     "meta": {
-      "title": "Sunrise releases: the launcher, the nightly builds and the mod SDK",
-      "description": "Every Sunrise release as it ships, with its notes and downloads, straight from GitHub: the launcher, the game's nightly builds and the mod SDK."
+      "title": "Sunrise releases: stable releases, Nightlies, the launcher and the mod SDK",
+      "description": "Every Sunrise release as it ships, with its notes and downloads, straight from GitHub: the game's stable releases and Nightlies, the launcher and the mod SDK."
     },
     "eyebrow": "Releases",
     "title": "Every release,",
     "titleAccent": "as it ships.",
-    "lead": "Sunrise, its launcher and the nightly builds, straight from GitHub. Open one to read its notes; the ones you've opened are marked as seen.",
+    "lead": "Sunrise's stable releases and Nightlies, its launcher and the mod SDK, straight from GitHub. Open one to read its notes; the ones you've opened are marked as seen.",
     "browse": "Browse releases",
     "allOnGitHub": "All releases on GitHub",
     "changelog": "Changelog",
@@ -263,9 +263,10 @@
     "latestFallback": "Releases are on GitHub.",
     "unreachable": "GitHub couldn't be reached just now. Every release is listed on <link>the releases page on GitHub</link>.",
     "kinds": {
-      "horizon": "Sunrise",
+      "stable": "Stable",
+      "nightly": "Nightly",
       "launcher": "Launcher",
-      "nightly": "Nightly"
+      "tools": "Mod SDK and tools"
     },
     "noNotes": "No notes for this release.",
     "downloads": "Downloads",
@@ -273,9 +274,10 @@
     "list": {
       "tabs": {
         "all": "All",
-        "horizon": "Sunrise",
+        "stable": "Stable",
+        "nightly": "Nightly",
         "launcher": "Launcher",
-        "nightly": "Nightly"
+        "tools": "Mod SDK and tools"
       },
       "newCount": "{n} new",
       "caughtUp": "All caught up",

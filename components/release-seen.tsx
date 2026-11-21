@@ -154,7 +154,7 @@ export function useUnseenBadge(ids: number[]) {
 
 type Filter = "all" | ReleaseKind;
 
-const TABS: Filter[] = ["all", "horizon", "launcher", "nightly"];
+const TABS: Filter[] = ["all", "stable", "nightly", "launcher", "tools"];
 
 export function ReleaseList({ t, entries, children }: { t: ListText; entries: { id: number; kind: ReleaseKind }[]; children: ReactNode }) {
   const [filter, setFilter] = useState<Filter>("all");

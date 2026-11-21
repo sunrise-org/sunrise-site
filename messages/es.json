@@ -254,13 +254,13 @@
   },
   "releases": {
     "meta": {
-      "title": "Versiones de Sunrise: el launcher, las builds nocturnas y el SDK de mods",
-      "description": "Cada versión de Sunrise, con sus notas y descargas, directamente desde GitHub: el launcher, las builds nocturnas del juego y el SDK de mods."
+      "title": "Versiones de Sunrise: versiones estables, Nightlies, el launcher y el SDK de mods",
+      "description": "Cada versión de Sunrise, con sus notas y descargas, directamente desde GitHub: las versiones estables y las Nightlies del juego, el launcher y el SDK de mods."
     },
     "eyebrow": "Versiones",
     "title": "Cada versión,",
     "titleAccent": "tal como sale.",
-    "lead": "Sunrise, su launcher y las builds nightly, directamente desde GitHub. Abre una para leer sus notas; las que ya abriste quedan marcadas como vistas.",
+    "lead": "Las versiones estables y las Nightlies de Sunrise, su launcher y el SDK de mods, directamente desde GitHub. Abre una para leer sus notas; las que ya abriste quedan marcadas como vistas.",
     "browse": "Ver versiones",
     "allOnGitHub": "Todas las versiones en GitHub",
     "changelog": "Registro de cambios",
@@ -268,9 +268,10 @@
     "latestFallback": "Las versiones están en GitHub.",
     "unreachable": "Ahora mismo no se pudo contactar con GitHub. Todas las versiones están en <link>la página de versiones de GitHub</link>.",
     "kinds": {
-      "horizon": "Sunrise",
+      "stable": "Estable",
+      "nightly": "Nightly",
       "launcher": "Launcher",
-      "nightly": "Nightly"
+      "tools": "SDK de mods y herramientas"
     },
     "noNotes": "Esta versión no tiene notas.",
     "downloads": "Descargas",
@@ -278,9 +279,10 @@
     "list": {
       "tabs": {
         "all": "Todas",
-        "horizon": "Sunrise",
+        "stable": "Estable",
+        "nightly": "Nightly",
         "launcher": "Launcher",
-        "nightly": "Nightly"
+        "tools": "SDK de mods y herramientas"
       },
       "newCount": "{n} nuevas",
       "caughtUp": "Todo al día",
