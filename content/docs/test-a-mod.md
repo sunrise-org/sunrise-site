@@ -44,7 +44,7 @@ cargo sunrise-mod run --game <path to sunrise-client> -- --resources <folder> \
   --game-dir target/sunrise-mod/game --home target/sunrise-mod/home
 ```
 
-- It packs the mod and starts `sunrise-client` with it turned on. The game is in the download for your computer in the [Nightly release](https://github.com/sunrise-org/sunrise/releases/tag/nightly).
+- It packs the mod and starts `sunrise-client` with it turned on. The game is in the download for your computer in the release your mod is made for: the [Nightly release](https://github.com/sunrise-org/sunrise/releases/tag/nightly), or the [Stable release](https://github.com/sunrise-org/sunrise/releases/tag/26.3-0.1.0) for a mod made for 0.1.0.
 - Arguments after `--` go to the game. `--resources` names [resources prepared from your own Minecraft](/docs/modding/start/first-mod#prepared-resources), by its full path.
 - `--game-dir` and `--home` keep the test game's saves, settings and logs under your project's `target/`.
 

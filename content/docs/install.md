@@ -56,8 +56,8 @@ The game opens on vanilla's title screen. Your worlds, options and logs live in 
 
 ## Updating
 
-- **Sunrise.** The launcher looks for a new Nightly when it starts and every 30 minutes while it is open. With **Install new versions automatically** on (the default), it installs it and moves you to it if you were on the newest version. Your worlds stay where they are. New Nightlies come out a few times a day; an older Nightly is removed once nothing plays it, and versions you installed by hand stay until you remove them on the **Versions** page.
-- **The launcher.** It updates itself from its own releases. When one is ready it says **A new version is available**: choose **Update**, the launcher closes, installs it and opens again. If you close it instead, the update goes in then and the next start is the new launcher. A launcher from before 0.2 (0.16 or older) updates twice in a row: first to 0.17, then to 0.2. Then it installs Sunrise 0.2 like any update.
+- **Sunrise.** Each profile follows a channel, Stable or Nightly (see [below](#stable-and-nightly)). The launcher looks for a newer build on that channel when it starts and every 30 minutes while it is open. When it finds one, **Update game** appears on Home. **Play** keeps starting the build you have until you choose it. Your worlds stay where they are.
+- **The launcher.** It updates itself from its own releases. When one is ready it says **A new version is available**: choose **Update**, the launcher closes, installs it and opens again. If you close it instead, the update goes in then and the next start is the new launcher.
 
 ### Stuck on an old launcher? Download it again once
 
@@ -65,15 +65,20 @@ A launcher can only update itself where it is allowed to write. One opened from 
 
 Settings shows which launcher you have. If it is older than the newest [launcher release](https://github.com/sunrise-org/sunrise/releases?q=launcher&expanded=true), download the launcher again from the home page and install it as described above: on macOS, drag it onto Applications and open it from there; on Windows, extract the ZIP first. Your instances, worlds and settings stay where they are, because they are not inside the launcher. You only do this once: from then on it updates itself.
 
-## One version for everyone: the Nightly
+## Stable and Nightly
 
-Sunrise ships one build, the **Nightly**: the latest Sunrise, plus a few changes the Team picked to try before they are merged. Before a Nightly goes out, the game has to start and draw a world on our test machine, and nothing goes out while a serious problem is open. The game shows which Nightly you play ("Nightly 2026-10-28 · 9b772b2"): give that when you report a bug. You can install an earlier one (the last week's) or an older numbered release by hand on the **Versions** page.
+Sunrise comes in two channels:
 
-Launchers from before this change still show a **Nightly builds** setting, or an **Updates** choice. The launcher updates itself, and from then on it plays the Nightly for everyone; the setting goes away.
+- **Stable** is the numbered releases, starting with [26.3-0.1.0](https://github.com/sunrise-org/sunrise/releases/tag/26.3-0.1.0). Use it to play. A new profile follows Stable.
+- **Nightly** is the latest Sunrise. It comes out a few times a day, so it has the newest changes first. Before a Nightly goes out, the game has to start and draw a world on our test machine, and nothing goes out while a serious problem is open.
+
+Profiles made with an older launcher stay on Nightly. To move one to Stable, open the build picker on Home and choose **Latest Stable**. **Latest Nightly** moves it back. You can also pick one exact build there, and the profile keeps playing that build until you change it.
+
+The game shows which build you play. Give that when you report a bug.
 
 ## The Versions page
 
-It lists Sunrise's builds, newest first: the current Nightly, the last week's, then the numbered releases from before. You can install a version, remove it, or choose which one **Play** starts. Each release's notes are on the **Patch notes** page, and on [GitHub](https://github.com/sunrise-org/sunrise/releases).
+It lists the builds you have installed, then the current Nightly and the stable releases you can install. You can install a version, remove it, or choose which one **Play** starts. Each release's notes are on the **Patch notes** page, and on [GitHub](https://github.com/sunrise-org/sunrise/releases).
 
 ## Something went wrong
 

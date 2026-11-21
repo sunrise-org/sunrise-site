@@ -64,11 +64,15 @@ Only if you say yes, and each kind has its own switch. Everything is off by defa
 
 ## How often does it update?
 
-Often. Every change players can see is released automatically after it is merged, so new versions can come out several times a day. Each one is tested before it goes out (the game has to start and draw a world), and the launcher installs it as soon as it is out. There is one version for everyone. See [Install](/docs/install#updating).
+It depends on your channel. Stable gets a new numbered release now and then. The Nightly comes out several times a day, with every change players can see soon after it is merged. Each build is tested before it goes out: the game has to start and draw a world. When a newer build comes out on your profile's channel, the launcher offers it on Home. See [Stable and Nightly](/docs/install#stable-and-nightly).
 
 ## What do the version numbers mean?
 
-Since 0.2, every release has a number: 0.2.0, then 0.2.1, 0.2.2 and so on, one for each release. The game and the launcher are both on 0.2 and count on their own, so you can play Sunrise 0.2.7 with launcher 0.2.3. A bigger step, such as 0.3, is announced when it comes. Releases before 0.2 were named after the day they came out (2026.10.19.15); every 0.2 release is newer than all of them.
+A stable release is named after the Minecraft version it plays, then its own release number. In **26.3-0.1.0**, 26.3 is the Minecraft: Java Edition version and 0.1.0 is the release, Sunrise's first stable one. Each new release for the same Minecraft version raises the release number: 0.1.1 comes after 0.1.0, and so on. When Sunrise moves to a new Minecraft version, the first part changes with it.
+
+For mods, the release number is a promise. Within a line, such as 26.3-0.x, a hotfix (0.1.0 to 0.1.1) never changes the mod API, and a minor release (0.1 to 0.2) only adds to it. Only a major release may break mods. A mod that patches game code directly, with `[native.*]` tables, may need a rebuild on any release.
+
+A Nightly has no number. It is named after its day and the commit it was built from, such as "Nightly 2026-11-20 · 9425651". The launcher has version numbers of its own (such as 1.1.2), which count separately from the game's.
 
 ## How do I report a bug?
 

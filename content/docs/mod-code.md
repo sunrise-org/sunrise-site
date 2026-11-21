@@ -65,7 +65,7 @@ mixins = "<40-character horizon-mixins commit>"
 - The top is the same as for a mod with only data.
 - `[native]` selects native code and pins its build.
 - `sunrise` pins the game build; `mixins` pins the horizon-mixins tool. Your code is compiled against the prebuilt game of that build, never rebuilding the game for a mod.
-- The tool pins the current Nightly by default (or `--sunrise <build>`). Keep the pins it writes.
+- The tool pins the current Nightly by default. `--sunrise <build>` pins another build: `nightly`, `nightly-<YYYY-MM-DD>` or a commit. To make the mod for Stable 0.1.0, the build new profiles play, use the commit of the release: `--sunrise <commit>`, where `<commit>` is in the name of its Mod SDK release, `sdk-<commit>`. Keep the pins it writes.
 
 The mod's id and version come from this file only, never from `Cargo.toml`.
 
@@ -228,7 +228,7 @@ Your native binary targets one exact game build. API-only source can fit another
 cargo sunrise-mod update
 ```
 
-- It repins the mod to the current Nightly build.
+- It repins the mod to the current Nightly build. `cargo sunrise-mod update --sunrise <commit>` repins it to a stable release instead.
 - It reports changes to API items your mod uses before repinning, or names a mod made for exactly one build.
 - Then build again and fix what the compiler names.
 
