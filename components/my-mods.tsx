@@ -5,13 +5,11 @@ import { useEffect, useState } from "react";
 import { ModIcon } from "@/components/mods-ui";
 import { KIND_NAMES, SUBMIT_URL } from "@/components/mods-logic";
 
-/** A version as "Your mods" lists it: what Sunrise it is made for and, for the newest, whether it still builds. */
+/** A version as "Your mods" lists it: what Sunrise it is made for. */
 export type OwnedVersion = {
   version: string;
   published: string;
   madeFor: string;
-  broken: { horizon: string; code: string } | null;
-  native: boolean;
 };
 
 /** A listed project, with the owners the index names, for "Your mods". */
@@ -35,19 +33,7 @@ const PRIMARY =
 const CARD = "rounded-2xl bg-surface px-5 py-5 sm:px-6";
 const LOGIN = "/api/mods/auth/login?back=/mods/mine";
 
-function Status({ v }: { v: OwnedVersion }) {
-  if (v.broken) {
-    return (
-      <span className="text-[#f07a6a]" title={`The registry's daily check: ${v.broken.code} on Sunrise ${v.broken.horizon.slice(0, 7)}`}>
-        Doesn&apos;t build on the newest Nightly ({v.broken.code})
-      </span>
-    );
-  }
-  return v.native ? <span className="text-success-ink">Builds on the newest Nightly</span> : null;
-}
-
 function Project({ p }: { p: OwnedProject }) {
-  const [newest, ...older] = p.versions;
   return (
     <article className={CARD}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -77,17 +63,15 @@ function Project({ p }: { p: OwnedProject }) {
           <tr>
             <th className="py-1.5 pr-4 font-medium">Version</th>
             <th className="py-1.5 pr-4 font-medium">Published</th>
-            <th className="hidden py-1.5 pr-4 font-medium sm:table-cell">Made for</th>
-            <th className="py-1.5 font-medium">Status</th>
+            <th className="py-1.5 font-medium">Made for</th>
           </tr>
         </thead>
         <tbody className="text-muted">
-          {[newest, ...older].map((v, i) => (
+          {p.versions.map((v) => (
             <tr key={v.version} className="border-t border-line">
               <td className="py-2 pr-4 font-mono text-foreground">{v.version}</td>
               <td className="py-2 pr-4 whitespace-nowrap">{v.published || "—"}</td>
-              <td className="hidden py-2 pr-4 sm:table-cell">{v.madeFor}</td>
-              <td className="py-2">{i === 0 ? <Status v={v} /> : <span className="text-muted">Older version</span>}</td>
+              <td className="py-2">{v.madeFor}</td>
             </tr>
           ))}
         </tbody>

@@ -3,7 +3,7 @@ import Link from "@/components/link";
 import { Fragment, type ReactNode } from "react";
 import { markdown, type DocHeading } from "@/components/docs-markdown";
 import { DocsProse } from "@/components/docs-page-tools";
-import { CheckIcon, ChevronDownIcon, DownloadIcon, ShieldIcon, XIcon } from "@/components/icons";
+import { ChevronDownIcon, DownloadIcon, ShieldIcon } from "@/components/icons";
 import { ModDownload } from "@/components/mod-download";
 import { ModEditLink } from "@/components/mod-edit-link";
 import { ModFileLink } from "@/components/mod-file-link";
@@ -16,7 +16,6 @@ import {
   POLICY_URL,
   REGISTRY,
   apiLabel,
-  buildsOn,
   calendarDate,
   categoriesOf,
   categoryLabel,
@@ -267,7 +266,6 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
   const caps = v.capabilities ?? [];
   const shots = screenshotsOf(p);
   const downloads = safeDownloads(p.downloads);
-  const build = buildsOn(v);
   const tabs: ModTab[] = [
     { id: "description", label: "Description" },
     ...(shots.length ? [{ id: "gallery", label: "Gallery", count: shots.length }] : []),
@@ -438,9 +436,7 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                     </tr>
                   </thead>
                   <tbody>
-                    {p.versions.map((x, i) => {
-                      const b = buildsOn(x);
-                      return (
+                    {p.versions.map((x, i) => (
                         <Fragment key={x.version}>
                           <tr className="border-t border-line">
                             <td className="px-4 pt-3 pb-1 font-semibold text-foreground">
@@ -452,16 +448,7 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                             <td className="px-4 pt-3 pb-1">{x.game}</td>
                             <td className="px-4 pt-3 pb-1 text-muted">{calendarDate(x.published) || "–"}</td>
                             <td className="px-4 pt-3 pb-1 text-muted tabular-nums">{fileSize(x.file.size)}</td>
-                            <td className={`px-4 pt-3 pb-1 ${b ? (b.ok ? "text-success-ink" : "text-danger-ink") : "text-muted"}`}>
-                              {b ? (
-                                <span className="inline-flex items-center gap-1">
-                                  {b.ok ? <CheckIcon className="size-3.5 shrink-0" /> : <XIcon className="size-3.5 shrink-0" />}
-                                  {b.label}
-                                </span>
-                              ) : (
-                                apiLabel(x.api) || "–"
-                              )}
-                            </td>
+                            <td className="px-4 pt-3 pb-1 text-muted">{apiLabel(x.api) || "–"}</td>
                             <td className="px-4 pt-3 pb-1 text-right">
                               {https(x.file.url) && (
                                 <ModFileLink
@@ -479,13 +466,11 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                           </tr>
                           <tr>
                             <td colSpan={6} className="px-4 pb-3 text-[12px] text-muted">
-                              {b?.detail && <span className="mb-1 block text-danger-ink">{b.detail}</span>}
                               SHA-256 <span className="font-mono break-all text-foreground/80">{x.file.sha256}</span>
                             </td>
                           </tr>
                         </Fragment>
-                      );
-                    })}
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -499,16 +484,6 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                 {v.side && <Row k="Side">{v.side === "client" ? "Client" : v.side}</Row>}
                 {apiLabel(v.api) && <Row k={v.api?.startsWith("native-") ? "Made on" : "Mod API"}>{apiLabel(v.api).replace(/^(made on |API )/, "")}</Row>}
               </dl>
-              {build && (
-                <div className={`mt-3 border-t border-line pt-3 ${build.ok ? "text-success-ink" : "text-danger-ink"}`}>
-                  <p className="inline-flex items-center gap-1.5 font-medium">
-                    {build.ok ? <CheckIcon className="size-3.5 shrink-0" /> : <XIcon className="size-3.5 shrink-0" />}
-                    {build.label}
-                  </p>
-                  {build.detail && <p className="mt-1 text-[13px] break-words">{build.detail}</p>}
-                  {!build.ok && <p className="mt-1 text-[13px] text-muted">From the registry&apos;s daily check.</p>}
-                </div>
-              )}
               {p.kind === "mod" && (
                 <div className="mt-3 border-t border-line pt-3">
                   <p className="text-muted">What it may do</p>
