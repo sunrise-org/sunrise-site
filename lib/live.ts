@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getLauncherRelease, getReleases, launcherBuild, type LauncherBuild, type Release } from "@/components/github-releases";
-import { getModRatings, getMods } from "@/components/mods-data";
-import { summarize, type ModSummary, type Ratings } from "@/components/mods-logic";
+import { getCollections, getModRatings, getMods } from "@/components/mods-data";
+import { summarize, type ModCollection, type ModSummary, type Ratings } from "@/components/mods-logic";
 
 // The prerendered value first, so hydration matches the page; then what the site service has now, if it answers.
 export function useLive<T>(initial: T, load: () => Promise<T | null>): T {
@@ -30,3 +30,5 @@ export const liveLauncher = async (): Promise<LauncherBuild | null> => launcherB
 export const liveMods = async (): Promise<ModSummary[] | null> => (await getMods())?.map(summarize) ?? null;
 
 export const liveRatings = (): Promise<Ratings | null> => getModRatings();
+
+export const liveCollections = async (): Promise<ModCollection[] | null> => (await getMods()) && (await getCollections());

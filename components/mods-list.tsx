@@ -11,18 +11,21 @@ import {
   CATEGORIES,
   KINDS,
   SORTS,
+  sortsFor,
   SUBMIT_URL,
   categoryLabel,
   count,
   matches,
   ratingOf,
   sorted,
+  type ModCollection,
   type ModSummary,
   type Ratings,
   type Sort,
 } from "@/components/mods-logic";
+import { CollectionCard } from "@/components/mods-collections";
 import { ModIcon, Stars } from "@/components/mods-ui";
-import { liveMods, liveRatings, useLive } from "@/lib/live";
+import { liveCollections, liveMods, liveRatings, useLive } from "@/lib/live";
 
 const SEGMENT = "min-h-8 max-w-full rounded-md px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const segment = (on: boolean) => `${SEGMENT} ${on ? "bg-sky-surface text-foreground" : "text-muted hover:text-foreground"}`;
@@ -111,16 +114,19 @@ type T = Messages["mods"]["list"];
 export function ModsList({
   projects: listed,
   ratings: rated,
+  collections: listedCollections,
   t,
   numberLocale,
 }: {
   projects: ModSummary[];
   ratings: Ratings | null;
+  collections: ModCollection[];
   t: T;
   numberLocale: string;
 }) {
   const projects = useLive(listed, liveMods);
   const ratings = useLive(rated, liveRatings);
+  const collections = useLive(listedCollections, liveCollections);
   const comma = numberLocale !== "en-US";
   const kindName = (kind: string) => t.kindNames[kind as keyof T["kindNames"]] as string | undefined;
   const label = (slug: string) => t.categories[slug as keyof T["categories"]] ?? categoryLabel(slug);
@@ -128,7 +134,11 @@ export function ModsList({
   const [kind, setKind] = useState("all");
   const [category, setCategory] = useState("");
   const [text, setText] = useState("");
-  const [order, setOrder] = useState<Sort>("updated");
+  const [picked, setOrder] = useState<Sort>("updated");
+  // "Best rated" is offered only once ratings are open. A stale ?sort=rating stays in the address but sorts as the default
+  // until they open (the address is only rewritten when the visitor picks another sort).
+  const sorts = sortsFor(ratings);
+  const order: Sort = sorts.some(([value]) => value === picked) ? picked : "updated";
   const [view, setView] = useState<View>("list");
   const [read, setRead] = useState(false);
   useEffect(() => {
@@ -143,8 +153,8 @@ export function ModsList({
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
   useEffect(() => {
-    if (read) toAddress(kind, category, text, order);
-  }, [read, kind, category, text, order]);
+    if (read) toAddress(kind, category, text, picked);
+  }, [read, kind, category, text, picked]);
   const pickKind = (k: string) => {
     setKind(k);
     if (k !== "all" && !CATEGORIES[k]?.includes(category)) setCategory("");
@@ -158,6 +168,19 @@ export function ModsList({
       ),
     [projects, kind, text, category, order, ratings],
   );
+  // Collections show on the unfiltered "All" view, or when the search matches the collection or one of its mods.
+  const byId = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
+  const shownCollections = useMemo(() => {
+    if (kind !== "all" || category) return [];
+    const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+    return collections
+      .map((c) => ({ c, members: c.members.flatMap((id) => byId.get(id) ?? []) }))
+      .filter(({ c, members }) => {
+        if (!members.length) return false;
+        const hay = `${c.id} ${c.name} ${c.summary}`.toLowerCase();
+        return words.every((w) => hay.includes(w)) || members.some((m) => matches(m, "all", text));
+      });
+  }, [collections, byId, kind, category, text]);
   const tally = useMemo(() => {
     const t: Record<string, number> = { all: projects.length };
     for (const p of projects) t[p.kind] = (t[p.kind] ?? 0) + 1;
@@ -336,7 +359,7 @@ export function ModsList({
                   size="sm"
                   labelledBy="mods-sort-label"
                   value={order}
-                  options={SORTS.map(([value]) => ({ value, label: t.sorts[value] }))}
+                  options={sorts.map(([value]) => ({ value, label: t.sorts[value] }))}
                   onChange={(v) => setOrder(v as Sort)}
                 />
               </div>
@@ -357,6 +380,14 @@ export function ModsList({
               ))}
             </div>
           </div>
+
+          {shownCollections.length > 0 && (
+            <section aria-label={t.collections.heading} className="mt-3 grid gap-3">
+              {shownCollections.map(({ c, members }) => (
+                <CollectionCard key={c.id} collection={c} members={members} t={t.collections} />
+              ))}
+            </section>
+          )}
 
           {shown.length === 0 ? (
             <div className="mt-3 rounded-2xl bg-surface px-5 py-10 text-center">

@@ -44,6 +44,16 @@ export type ModSummary = {
   /** Its newest version's publish date (YYYY-MM-DD), "" when the index doesn't say. */
   updated: string;
 };
+/** A registry collection (sunrise-mods `collections/<id>.toml`): mods made to be played together, shown as one card. */
+export type ModCollection = {
+  id: string;
+  name: string;
+  summary: string;
+  description: string;
+  icon: string;
+  /** The ids of its member mods that are listed, in the registry's order. */
+  members: string[];
+};
 export type Rating = { average: number; count: number };
 export type Ratings = Record<string, Rating>;
 
@@ -144,6 +154,7 @@ export type Sort = (typeof SORTS)[number][0];
 export const https = (url?: string) => (typeof url === "string" && url.startsWith("https://") ? url : "");
 
 const strings = (list: unknown) => (Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : []);
+const SLUG_ID = /^[a-z0-9_]{1,64}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,23}$/;
 /** The project's categories that are its kind's, and its plain tags: the index may carry anything. */
 export const categoriesOf = (p: ModProject) => strings(p.categories).filter((c) => CATEGORIES[p.kind]?.includes(c));
@@ -185,6 +196,36 @@ export function summarize(p: ModProject): ModSummary {
     cover: screenshotsOf(p)[0] ?? "",
     updated: calendarDate(p.versions[0].published),
   };
+}
+
+/** Ratings are open once the service answers and at least one project has one: until then "Best rated" would only be A-Z. */
+export const ratingsOpen = (ratings: Ratings | null) => !!ratings && Object.keys(ratings).some((id) => ratingOf(ratings, id));
+
+/** The sorts the list offers: "Best rated" only while ratings are open. */
+export const sortsFor = (ratings: Ratings | null) => SORTS.filter(([value]) => value !== "rating" || ratingsOpen(ratings));
+
+/** The index's collections that have the shape the registry writes, their members cut to the projects listed; one left with none is left out. */
+export function readCollections(raw: unknown, projects: readonly { id: string }[]): ModCollection[] {
+  if (!Array.isArray(raw)) return [];
+  const listed = new Set(projects.map((p) => p.id));
+  const out: ModCollection[] = [];
+  for (const c of raw) {
+    if (!c || typeof c !== "object" || typeof c.id !== "string" || typeof c.name !== "string" || !SLUG_ID.test(c.id) || !Array.isArray(c.members)) continue;
+    const members = (c.members as unknown[]).flatMap((m): string[] => {
+      const id = m && typeof m === "object" ? (m as { id?: unknown }).id : undefined;
+      return typeof id === "string" && listed.has(id) ? [id] : [];
+    });
+    if (!members.length) continue;
+    out.push({
+      id: c.id,
+      name: c.name,
+      summary: typeof c.summary === "string" ? c.summary : "",
+      description: typeof c.description === "string" ? c.description : "",
+      icon: https(c.icon),
+      members: [...new Set(members)],
+    });
+  }
+  return out;
 }
 
 export function sorted(projects: ModSummary[], by: Sort, ratings: Ratings | null) {

@@ -352,6 +352,11 @@
         "modpack": "Modpack",
         "shader": "Shader pack"
       },
+      "collections": {
+        "heading": "Collections",
+        "one": "1 mod",
+        "many": "{n} mods"
+      },
       "sorts": {
         "updated": "Recently updated",
         "downloads": "Most downloaded",

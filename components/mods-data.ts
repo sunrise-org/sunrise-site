@@ -1,5 +1,5 @@
 import { rawMainUrl } from "@/components/github-fresh";
-import { KINDS, readRevoked, withoutRevoked, type ModProject, type Ratings } from "@/components/mods-logic";
+import { KINDS, readCollections, readRevoked, withoutRevoked, type ModCollection, type ModProject, type Ratings } from "@/components/mods-logic";
 import { cached } from "@/lib/cache";
 
 // In the browser both come through the site service, which caches them; MODS_INDEX_URL points a build at another index.
@@ -14,7 +14,7 @@ function ratingsUrl() {
 const SCHEMA = 1;
 const KNOWN = new Set<string>(KINDS.map(([k]) => k));
 
-function readIndex(index: unknown): ModProject[] | null {
+function readIndex(index: unknown): { projects: ModProject[]; collections: ModCollection[] } | null {
   if (!index || typeof index !== "object") return null;
   const { schema, projects, revoked } = index as { schema?: number; projects?: unknown; revoked?: unknown };
   if (typeof schema !== "number" || schema > SCHEMA || !Array.isArray(projects)) return null;
@@ -30,22 +30,26 @@ function readIndex(index: unknown): ModProject[] | null {
       p.versions.length > 0 &&
       typeof p.versions[0]?.file?.name === "string",
   );
-  return withoutRevoked(listed, readRevoked(revoked));
+  const kept = withoutRevoked(listed, readRevoked(revoked));
+  // Collections come from the same index (`collections`, from sunrise-mods `collections/<id>.toml`); an older index has none.
+  return { projects: kept, collections: readCollections((index as { collections?: unknown }).collections, kept) };
 }
 
-async function getModsUncached(): Promise<ModProject[] | null> {
+async function getIndexUncached(): Promise<{ projects: ModProject[]; collections: ModCollection[] } | null> {
   try {
     const res = await fetch(INDEX_URL);
     if (!res.ok) throw new Error(`The registry responded ${res.status} ${res.statusText}`);
-    const projects = readIndex(await res.json());
-    if (!projects) throw new Error("The registry's index is in a format this site doesn't read");
-    return projects;
+    const index = readIndex(await res.json());
+    if (!index) throw new Error("The registry's index is in a format this site doesn't read");
+    return index;
   } catch (error) {
     console.error("Couldn't load the mod registry:", error);
     return null;
   }
 }
-export const getMods = cached("getMods", getModsUncached);
+const getIndex = cached("getIndex", getIndexUncached);
+export const getMods = async (): Promise<ModProject[] | null> => (await getIndex())?.projects ?? null;
+export const getCollections = async (): Promise<ModCollection[]> => (await getIndex())?.collections ?? [];
 
 async function getModRatingsUncached(): Promise<Ratings | null> {
   try {
