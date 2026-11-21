@@ -1,13 +1,12 @@
 import Link from "@/components/link";
 import { RoomScene } from "@/components/room-scene";
 import type { ReactNode } from "react";
-import { GAME_REF, GAME_REPO, GAME_URL } from "@/components/game-repo";
+import { GAME_REF, GAME_REPO, GAME_URL, ISSUES_URL } from "@/components/game-repo";
 import { getMessages, rich, type Locale } from "@/components/i18n";
 import { format, localePath } from "@/components/i18n-text";
 import { JsonLd } from "@/components/json-ld";
 import { UPSTREAM_URL } from "@/components/links";
 import { absolute } from "@/components/site";
-import { BOARD_URL } from "@/lib/api-gaps/links";
 
 const LINK = "sun-link text-[#fbe2c4]";
 
@@ -74,7 +73,7 @@ export function FaqPage({ locale }: { locale: Locale }) {
                   mods: inSite("/mods"),
                   apigaps: inSite("/development"),
                   issues: out(`${GAME_URL}/issues`),
-                  board: out(BOARD_URL),
+                  board: out(ISSUES_URL),
                   privacy: inSite("/privacy"),
                   licence: out("https://polyformproject.org/licenses/shield/1.0.0"),
                   docs: inSite("/docs/make-a-mod"),

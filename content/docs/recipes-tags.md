@@ -211,4 +211,4 @@ The loot hooks themselves: [Loot tables](/docs/recipes-loot#a-loot-condition-of-
 
 - **Listing every tag.** **Not yet:** there is no call for it. **Workaround:** ask about the tags you know by name.
 - **A mod's own `placed_feature` tags in a biome modifier.** **Not yet:** `#tag` in a modifier's `features` reads vanilla's tags only. **Workaround:** list the features by id.
-- More gaps by area: [Development](/development).
+- More gaps: [the mod API gaps doc](https://github.com/sunrise-org/sunrise/blob/main/docs/design/mod-api/host-helpers-and-remaining-gaps.md).

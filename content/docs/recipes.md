@@ -51,6 +51,6 @@ Every recipe starts with one of these:
 
 ## When something is missing
 
-- The [Development](/development) page lists what the mod API can't do yet, by area.
+- The [mod API gaps doc](https://github.com/sunrise-org/sunrise/blob/main/docs/design/mod-api/host-helpers-and-remaining-gaps.md) in the game repository lists what the mod API can't do yet.
 - The reference book's [How-to chapters](/docs/modding/how-to/content-mods) go deeper than these recipes.
 - The [mod API reference](/docs/modding/reference/api) explains how to read every hook and type.

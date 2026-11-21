@@ -114,7 +114,7 @@
     "roadmap": {
       "eyebrow": "Hacia dónde va",
       "title": "Publicado, en curso, después.",
-      "lead": "Sunrise publica lo que funciona y dice claramente lo que aún no. La página de Desarrollo tiene cada parte, y cada capacidad de la API de mods, con su estado.",
+      "lead": "Sunrise publica lo que funciona y dice claramente lo que aún no. La página de Desarrollo enlaza al tablero de incidencias donde vive el estado de cada parte.",
       "link": "Abrir Desarrollo",
       "shipped": "Publicado",
       "progress": "En curso",
@@ -250,6 +250,30 @@
           "body": "Todos los que han enviado código, un informe de fallo o una idea."
         }
       }
+    }
+  },
+  "development": {
+    "meta": {
+      "title": "Development · Sunrise",
+      "description": "Sunrise se desarrolla en abierto: sigue su progreso en el tablero de incidencias de GitHub, lee el repositorio fuente o mira qué le falta aún a la API nativa de mods."
+    },
+    "kicker": "Desarrollo",
+    "title": "Construido en abierto.",
+    "lead": "Sunrise se desarrolla en GitHub: su código, sus planes y su tablero de incidencias viven allí, y cada cambio llega a la vista de todos primero.",
+    "board": {
+      "title": "Tablero de incidencias",
+      "text": "Incidencias y pull requests abiertos en github.com/sunrise-org/sunrise — elige uno y envía un parche.",
+      "link": "Abrir las incidencias de Sunrise"
+    },
+    "repo": {
+      "title": "Repositorio fuente",
+      "text": "El juego y su launcher, en un solo repositorio.",
+      "link": "Ver el repositorio"
+    },
+    "gaps": {
+      "title": "Carencias de la API de mods",
+      "text": "Lo que a la API nativa de mods aún le falta, registrado en los documentos de diseño del repositorio del juego.",
+      "link": "Leer el documento de carencias de la API"
     }
   },
   "releases": {

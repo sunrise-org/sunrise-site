@@ -11,7 +11,7 @@
     "i18n:unreviewed": "node scripts/i18n-unreviewed.mjs",
     "perf:import": "node scripts/perf-assets.mjs import",
     "perf:check": "node scripts/perf-assets.mjs verify",
-    "test": "node --experimental-strip-types --test \"lib/perf/**/*.test.ts\" \"lib/api-gaps/**/*.test.ts\" lib/jiggle.test.ts lib/news.test.ts \"components/*.test.ts\" \"islands/*.test.mjs\" \"scripts/*.test.mjs\" \"art/*.test.ts\"",
+    "test": "node --experimental-strip-types --test \"lib/perf/**/*.test.ts\" lib/jiggle.test.ts lib/news.test.ts \"components/*.test.ts\" \"islands/*.test.mjs\" \"scripts/*.test.mjs\" \"art/*.test.ts\"",
     "screens": "node scripts/screens.mjs",
     "axe": "node scripts/axe.mjs"
   },

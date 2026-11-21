@@ -66,6 +66,7 @@ export const DOC_REDIRECTS = Object.entries(JSON.parse(readFileSync(new URL("./d
 // next.config.ts's redirects, each a 308 like Next.js's permanent ones.
 export const NEXT_REDIRECTS = [
   ["/docs/how-horizon-is-built", "/docs/how-sunrise-is-built"],
+  ["/api-gaps", "/development"],
   ["/docs/content-mods", "/docs/mod-data"],
   ["/server", "/docs/hosting"],
   ["/server.html", "/docs/hosting"],
@@ -113,7 +114,7 @@ export function checkModPage(dist) {
 }
 
 // Paths the site service answers (services/site); the rest are files.
-export const SERVICE_PATHS = ["/api/*", "/staff/api/*", "/data/*", "/api-gaps/evidence.json"];
+export const SERVICE_PATHS = ["/api/*", "/staff/api/*", "/data/*"];
 
 const quote = (v) => `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 const headerLines = (headers, indent) => Object.entries(headers).map(([k, v]) => `${indent}${k} ${quote(v)}`).join("\n");

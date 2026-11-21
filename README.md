@@ -171,7 +171,7 @@ reduced-motion and tab-visibility controls; the tiny cat layer is softened separ
   (`scripts/doc-redirects.json`), and the modding book's own (`content/docs/modding/redirects.json`); the build fails if
   one would hide a page or lands on none, or if two send one address to different places; its private headers for the staff pages and `/apply`, and its
   frame headers for the mod forms; no trailing slashes.
-- `/api/*`, `/staff/api/*`, `/data/*` and `/api-gaps/evidence.json` go to the site service (`SITE_SERVICE`), with
+- `/api/*`, `/staff/api/*` and `/data/*` go to the site service (`SITE_SERVICE`), with
   bodies over 80 MB refused first.
 - `/perf/c/<id>` serves `perf/c.html`, which reads the id from the address; `/opengraph-image`, `/og/docs/<slug>` and
   `/mods/<id>/opengraph-image` serve the prerendered PNGs.

@@ -114,7 +114,7 @@
     "roadmap": {
       "eyebrow": "Where it is going",
       "title": "Shipped, in progress, next.",
-      "lead": "Sunrise ships what works and says plainly what doesn't yet. The Development page has every part, and every mod API capability, with its status.",
+      "lead": "Sunrise ships what works and says plainly what doesn't yet. The Development page links to the issue board where every part's status lives.",
       "link": "Open Development",
       "shipped": "Shipped",
       "progress": "In progress",
@@ -245,6 +245,30 @@
           "body": "Everyone who has sent code, a bug report or an idea."
         }
       }
+    }
+  },
+  "development": {
+    "meta": {
+      "title": "Development · Sunrise",
+      "description": "Sunrise is built in the open: follow its progress on GitHub's issue board, read the source repository or see what the native mod API still lacks."
+    },
+    "kicker": "Development",
+    "title": "Built in the open.",
+    "lead": "Sunrise is developed on GitHub: its code, its plans and its issue board all live there, and every change lands in the open first.",
+    "board": {
+      "title": "Issue board",
+      "text": "Open issues and pull requests on github.com/sunrise-org/sunrise — pick one and send a patch.",
+      "link": "Open Sunrise's issues"
+    },
+    "repo": {
+      "title": "Source repository",
+      "text": "The game and its launcher, in one repository.",
+      "link": "View the repository"
+    },
+    "gaps": {
+      "title": "Mod API gaps",
+      "text": "What the native mod API still lacks, tracked in the game repository's design docs.",
+      "link": "Read the API gaps doc"
     }
   },
   "releases": {

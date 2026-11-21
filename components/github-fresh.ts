@@ -8,7 +8,6 @@ export const TAGS = {
   issues: `github:${GAME_REPO}:issues`, // the game's issues and pull requests (the hub, the journal)
   releases: `github:${GAME_REPO}:releases`, // the game's releases
   mods: "github:sunrise-org/sunrise-mods:main", // sunrise-mods' main (the mod policy, the registry index it publishes)
-  apiGaps: "github:arismoko-horizon:main", // arismoko/horizon's main (the api-gaps evidence)
 } as const;
 
 

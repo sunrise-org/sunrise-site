@@ -20,7 +20,7 @@ Sunrise is Minecraft: Java Edition 26.3, rewritten in Rust. It is a fork of Hori
 - **More than one game version** from the same launcher.
 - **A built-in profiler** whose captures you can share.
 
-Some of this is still in progress; [Development](/development) shows where each part stands.
+Some of this is still in progress; [Development](/development) links to the issue board, and the [mod API gaps doc](https://github.com/sunrise-org/sunrise/blob/main/docs/design/mod-api/host-helpers-and-remaining-gaps.md) shows what the mod API still lacks.
 
 Sunrise keeps Horizon's rule: wherever vanilla has a feature, vanilla is the specification.
 

@@ -2,7 +2,7 @@ import Link from "@/components/link";
 import { getMessages, type Locale } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
 
-// The home page's short "where it is going": the same states as the Development page's overview (lib/api-gaps/project.ts).
+// The home page's short "where it is going"; the Development page links to GitHub's board and repo for the rest.
 const COLUMNS = [
   { key: "shipped", pill: "text-[#4cb782] border-[#4cb782]/30 bg-[#4cb782]/10" },
   { key: "progress", pill: "text-[#f2c94c] border-[#f2c94c]/30 bg-[#f2c94c]/10" },

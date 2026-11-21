@@ -284,4 +284,4 @@ The `block_entity_submit` method of a `BlockEntityPart` draws each frame while t
 
 - Menu data, internal slots, retained handles: [Declaring a machine's menu data](/docs/modding/how-to/world/machine-menu-data).
 - Items, fluids and energy for pipes and machines: [Capabilities](/docs/modding/concepts/capabilities).
-- Gaps: [Development: blocks](/development#blocks) and [GUI](/development#gui).
+- Gaps: [the mod API gaps doc](https://github.com/sunrise-org/sunrise/blob/main/docs/design/mod-api/host-helpers-and-remaining-gaps.md).

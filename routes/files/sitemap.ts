@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...inEveryLanguage("/mods", { lastModified: modsUpdated, changeFrequency: "daily", priority: 0.8 }),
     { url: absolute("/download"), changeFrequency: "daily", priority: 0.9 },
     { url: absolute("/team"), changeFrequency: "weekly", priority: 0.6 },
-    { url: absolute("/development"), changeFrequency: "daily", priority: 0.7 },
+    { url: absolute("/development"), changeFrequency: "weekly", priority: 0.5 },
     { url: absolute("/news"), lastModified: news[0]?.date, changeFrequency: "weekly", priority: 0.7 },
     ...news.map((post) => ({ url: absolute(`/news/${post.slug}`), lastModified: post.date, changeFrequency: "monthly" as const, priority: 0.5 })),
     ...docs.map((doc) => ({
