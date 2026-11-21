@@ -5,7 +5,7 @@ import { cached } from "@/lib/cache";
 // What the site reads from GitHub, by cache tag; POST /api/revalidate takes these, but no Sunny service calls it yet (00-contracts §12).
 export const TAGS = {
   main: `github:${GAME_REPO}:${GAME_REF}`, // files on the game's branch (roadmap.json, docs/api, README), site-maker PR counts
-  issues: `github:${GAME_REPO}:issues`, // the game's issues and pull requests (the hub, the journal)
+  issues: `github:${GAME_REPO}:issues`, // the game's issues and pull requests (the hub)
   releases: `github:${GAME_REPO}:releases`, // the game's releases
   mods: "github:sunrise-org/sunrise-mods:main", // sunrise-mods' main (the mod policy, the registry index it publishes)
 } as const;

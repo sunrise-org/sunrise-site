@@ -114,7 +114,7 @@ export function checkModPage(dist) {
 }
 
 // Paths the site service answers (services/site); the rest are files.
-export const SERVICE_PATHS = ["/api/*", "/staff/api/*", "/data/*"];
+export const SERVICE_PATHS = ["/api/*", "/staff/api/*"];
 
 const quote = (v) => `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 const headerLines = (headers, indent) => Object.entries(headers).map(([k, v]) => `${indent}${k} ${quote(v)}`).join("\n");

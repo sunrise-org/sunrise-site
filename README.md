@@ -1,8 +1,9 @@
 # playsunrise.net
 
 Sunrise's public site: [Astro](https://astro.build) prerenders every page to static files, React islands refresh the
-live parts in the browser, and Caddy serves the files. Every route the old Next.js server answered (the journal feeds,
-`/api/revalidate`, perf captures, release views, the registry and staff passthroughs) is the Rust `site` service in
+live parts in the browser, and Caddy serves the files. Every route the old Next.js server answered (`/api/revalidate`,
+perf captures, release views, the registry and staff passthroughs; the journal and roadmap feeds dropped, sunny#162) is
+the Rust `site` service in
 [`services/site`](../../services/site/README.md). Sunrise's site is made by Xmilon and Umut, with an original
 morning window scene, pixel animals and a layout built around Sunrise's docs and development.
 
