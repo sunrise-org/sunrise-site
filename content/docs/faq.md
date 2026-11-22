@@ -16,7 +16,7 @@ No. It is not an official Minecraft product, and it is not approved by or associ
 
 ## Will my Forge, NeoForge or Fabric mods work?
 
-No. Java mod jars do not run in Sunrise. Sunrise has its own mod system, and the launcher can carry over the data-and-assets part of some Java mods. See [Modpacks](/docs/modpacks) and [Mods and data packs](/docs/mods).
+No. Java mod jars do not run in Sunrise. Sunrise has its own mod system. See [Modpacks](/docs/modpacks) and [Mods and data packs](/docs/mods).
 
 ## Can I join public servers?
 
@@ -36,7 +36,7 @@ Yes. Worlds from Minecraft 1.8 to 26.2 are upgraded the way vanilla upgrades the
 
 ## Where are my worlds and settings?
 
-In the game folder: `~/.local/share/horizon` on Linux, `~/Library/Application Support/horizon` on macOS and `%APPDATA%\horizon` on Windows. Updating the game never touches it.
+In your profile's game folder (see [First launch](/docs/install#first-launch) for the default paths). Updating the game never touches it.
 
 ## Does it change my normal Minecraft install?
 
@@ -56,7 +56,7 @@ Linux x86-64, macOS on Apple Silicon or Intel, and Windows x64 or ARM64. See [su
 
 ## Are shader packs supported?
 
-Yes. Sunrise's own `.sshader` packs and Iris/OptiFine packs both load from the `shaderpacks` folder; pick one in Options > Sunrise Settings > Shader Packs. See [Settings](/docs/settings#shader-packs).
+Yes. Sunrise's own `.sshader` packs and Iris/OptiFine packs both load from the `shaderpacks` folder; pick one in Options > Video Settings > Shaders > Shader Packs. See [Settings](/docs/settings#shader-packs).
 
 ## Does Sunrise collect data?
 
@@ -64,7 +64,7 @@ Only if you say yes, and each kind has its own switch. Everything is off by defa
 
 ## How often does it update?
 
-It depends on your channel. Stable gets a new numbered release now and then. The Nightly comes out several times a day, with every change players can see soon after it is merged. Each build is tested before it goes out: the game has to start and draw a world. When a newer build comes out on your profile's channel, the launcher offers it on Home. See [Stable and Nightly](/docs/install#stable-and-nightly).
+It depends on your channel. Stable gets a new numbered release now and then. The Nightly gets newer changes when the daily build passes its checks. Each build is tested before it goes out: the game has to start and draw a world. When a newer build comes out on your profile's channel, the launcher offers it on Home. See [Stable and Nightly](/docs/install#stable-and-nightly).
 
 ## What do the version numbers mean?
 

@@ -7,9 +7,9 @@ Sunrise is built to run Minecraft with less work: less memory, no pauses from a 
 - **Native code.** Sunrise is Rust, compiled for your system. There is no Java virtual machine, so no garbage-collection pauses and no warm-up while the code gets compiled as you play.
 - **It ticks what vanilla ticks, and no more.** Mobs, minecarts and dropped items outside the simulation distance only check whether to despawn, as in vanilla. Before this was fixed, Sunrise ticked seven times as many of them as vanilla at render distance 32.
 - **Work off the main thread.** Chunks are generated, lit and meshed on worker threads, and unloaded chunks are written to disk in the background.
-- **Fewer, bigger draw calls.** Terrain sections share one vertex arena and are drawn with one indirect multi-draw per pass. Mobs and block entities outside the view are skipped, and caves you cannot see into are culled.
+- **Fewer, bigger draw calls.** Where indirect multi-draw is available, terrain sections share an arena so the renderer can batch their draw calls. Mobs and block entities outside the view are skipped, and caves you cannot see into are culled.
 - **Distant terrain.** The optional [LOD distance](/docs/settings#distant-terrain-lod) draws terrain up to 1024 chunks away without simulating it.
-- **A server without Java.** `horizon-server` is one native program. See below.
+- **A server without Java.** `sunrise-server` is one native program. See below.
 
 ## The client
 
@@ -26,34 +26,33 @@ The full tables, with the method and the Linux software-rendering run, are in [d
 plug in a laptop, and run in a terminal:
 
 ```sh
-horizon-launcher play --arg=--benchmark --arg=standard
+sunrise-launcher play --arg=--benchmark --arg=standard
 ```
 
 Add `--arg=--render-distance --arg=16` to choose the render distance; your other settings are used as they are and
-stored in the report. The game creates its own world, `horizon-benchmark` (it never touches your saves), flies over a
+stored in the report. The game creates its own world, `sunrise-benchmark` (it never replaces a world it didn't create), flies over a
 village, a forest, the ocean and a mountain, and quits by itself. `--arg=village` (or `forest`, `ocean`, `mountain`)
 instead of `--arg=standard` flies one scene. For the run only, VSync is off and the frame rate unlimited; your options
 are not changed.
 
-The report is a `.json` file in the `benchmarks` folder of the game folder:
+The report is a `.json` file in the `benchmarks` folder of the [game folder](/docs/install#first-launch). For the default profile:
 
 | System | Folder |
 |---|---|
-| Windows | `%APPDATA%\horizon\benchmarks` |
-| macOS | `~/Library/Application Support/horizon/benchmarks` |
-| Linux | `~/.local/share/horizon/benchmarks` |
+| Windows | `%APPDATA%\sunrise\game\benchmarks` |
+| macOS | `~/Library/Application Support/sunrise/game/benchmarks` |
+| Linux | `~/.local/share/sunrise/game/benchmarks` |
 
 It holds startup times, each scene's chunk load time, the frame rate with its 1% and 0.1% lows, memory, and your
 machine (operating system, processor, memory, graphics card and driver). Its format is
 [docs/benchmark-report.md](https://github.com/sunrise-org/sunrise/blob/main/docs/benchmark-report.md).
 
-**Share it.** Upload it from the launcher: `horizon-launcher data benchmark <the report's path>` shows exactly what
-would be sent, without your file paths, and asks before sending. Or allow benchmark uploads once
-(`horizon-launcher data allow benchmarks`), and every later report is sent for you. See [Privacy](/privacy).
+**Share it.** Allow benchmark uploads with `sunrise-launcher data allow benchmarks`, then use
+`sunrise-launcher data benchmark <the report's path>`. It shows exactly what would be sent, without your file paths, and asks before sending. See [Privacy](/privacy).
 
 ## Servers
 
-The latest bot benchmark compares `horizon-server` with vanilla 26.3, Paper and vanilla on Fabric with Lithium. It ran on a 4-thread laptop CPU (an i7-7500U), with 1 to 50 bots walking, exploring and standing around spawn, on another machine. All four servers did the same work. In short:
+A recorded bot benchmark compares the dedicated server with vanilla 26.3, Paper and vanilla on Fabric with Lithium. It ran on a 4-thread laptop CPU (an i7-7500U), with 1 to 50 bots walking, exploring and standing around spawn, on another machine. All four servers did the same work. In short:
 
 - **Memory:** 0.7 GB with one player and 1.1 GB with 50, against 3.4 to 4.5 GB for the Java servers (each with a 4 GB heap). That is 3.8 to 4.8 times less.
 - **Start:** ready in 8 to 9 seconds, against 15 for vanilla, 17 for Fabric and 19 to 22 for Paper.
@@ -67,4 +66,4 @@ For more than 50 active players, give it more cores. The full report is [benchma
 ## Where else to look
 
 - [Benchmark report format](https://github.com/sunrise-org/sunrise/blob/main/docs/benchmark-report.md): what every benchmark writes.
-- `HORIZON_SPIKES=MS` prints what made every frame slower than that many milliseconds slow; it is described in [docs/graphics.md](https://github.com/sunrise-org/sunrise/blob/main/docs/graphics.md#benchmark).
+- `SUNRISE_SPIKES=MS` records timing for frames slower than that many milliseconds; see [docs/graphics.md](https://github.com/sunrise-org/sunrise/blob/main/docs/graphics.md#benchmark).
