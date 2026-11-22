@@ -259,7 +259,7 @@ impl Hooks for Mod {
 - The ingredient object reaches both hooks as `event.data`, an API NBT compound. Neither hook takes a `Host`: they use the owning load or matching loop context, on either side.
 - Give the same answer for the same input: `ingredient` runs once per occurrence per load, including `/reload`; `ingredient_test` can run many times during matching.
 
-**Try it:** build the code into a test instance (`horizon-launcher native-build . --instance Development --trust-native-code`), then try a new and a worn pickaxe in the grid.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder, then try a new and a worn pickaxe in the grid.
 
 **Common mistakes:**
 

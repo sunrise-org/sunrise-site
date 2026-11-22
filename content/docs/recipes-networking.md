@@ -14,7 +14,7 @@ Every recipe here needs the Rust part of a mod: start with `cargo sunrise-mod ne
 - Register namespaced payload IDs such as `my_mod:hello` in `Hooks::register`. Each receiving direction has one handler, not a broadcast to every mod.
 
 > [!TIP] Register typed payloads
-> Derive `PayloadCodec` for a message, register it, and keep the returned `ToClient<T>` or `ToServer<T>` token. The game encodes and decodes the value and negotiates its schema. Native and wasm mods use the same API. See [Client networking](/docs/modding/how-to/client/networking).
+> Derive `PayloadCodec` for a message, register it, and keep the returned `ToClient<T>` or `ToServer<T>` token. The game encodes and decodes the value and negotiates its schema. See [Client networking](/docs/modding/how-to/client/networking).
 
 ## Send a message to a player
 
@@ -66,7 +66,7 @@ impl Hooks for Mod {
 - The default handler executor is the receiving main thread. `cx.client_host()` gives the client host there.
 - `Ok(PayloadAccepted::Queued)` means accepted locally, not delivered. These short examples discard send errors; a real mod should handle them.
 
-**Try it:** build into your test instance, open a world: the welcome line should appear in chat.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder. The welcome line should appear in chat.
 
 ## Send a request from the client to the server
 
@@ -226,10 +226,6 @@ More on commands: [Commands](/docs/recipes-commands).
 - `Queued` is local acceptance only. Disconnect invalidates pending work; a handler's replies are staged in its transaction.
 - Payload handlers default to the logical receiving main thread. A network executor has no direct world access.
 - Required declarations must match at join. Use `optional()` only when the feature can work without that payload on the peer.
-
-## What `Wire` is for
-
-`#[derive(mod_api::Wire)]` is not the network payload codec: it describes the shared-memory boundary between the game and wasm mods, including mod-to-mod calls. Derive it for your own types that cross that boundary. For network message bodies, use `PayloadCodec`. More: [Wire types](/docs/modding/concepts/wire-types).
 
 ## What these recipes do not cover
 

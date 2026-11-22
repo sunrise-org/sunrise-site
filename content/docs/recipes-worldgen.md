@@ -210,7 +210,7 @@ impl Hooks for Mod {
 - `biome_source` picks how biomes are chosen: `Fixed` (one `biome`), `Checkerboard` (a list of `biomes`), `MultiNoise` (vanilla's Overworld or Nether layout, by `biome_preset`), `End`, or `Points` (your own climate points in `biome_points`).
 - A data pack can still replace the dimension, as it can a vanilla one.
 
-**Try it:** build the code into a test instance (`horizon-launcher native-build . --instance Development --trust-native-code`), open a world, then `/execute in my_mod:ruby_lands run tp @s 0 100 0`.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder, then run `/execute in my_mod:ruby_lands run tp @s 0 100 0`.
 
 **Common mistake:** a bad build height, a vanilla dimension's name or the same id twice stops the mods at startup, with the reason naming your mod.
 

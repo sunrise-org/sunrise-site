@@ -94,7 +94,7 @@ impl Hooks for Mod {
 }
 ```
 
-**Try it:** build into your test instance, place the block, right-click it a few times with an empty hand, leave the world and come back: the count goes on.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder, then place the block, right-click it a few times with an empty hand, leave the world and come back: the count goes on.
 
 **Common mistakes:**
 
@@ -209,6 +209,7 @@ impl Hooks for Mod {
             faces: std::array::from_fn(|_| (0..9).collect()),
             inputs: (0..9).collect(),  // slots hoppers may put into
             outputs: (0..9).collect(), // slots hoppers may take from
+            insert_rules: Vec::new(),
             menu: Some("minecraft:generic_3x3".into()),
         });
     }
@@ -247,14 +248,17 @@ More menu recipes: [Menus and screens](/docs/recipes-menus).
 Then:
 
 1. Register a `ModContainer` through `r.block_container`, as above, with `menu: Some("my_mod:press".into())` and `slots: 2`.
-2. On the same Part, answer `screen` with the size of your screen and where each slot is drawn:
+2. Attach a `MenuPart` with `r.menu_part("my_mod:press", part)`. In that part, answer `screen` with the size of your screen and where each slot is drawn:
 
 ```rust
 fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
     Some(Screen {
         width: 176.0,
         height: 166.0,
-        slots: vec![Some([44.0, 35.0]), Some([116.0, 35.0])], // x, y of each slot
+        slots: vec![
+            Some(ScreenSlot { position: [44.0, 35.0], ..Default::default() }),
+            Some(ScreenSlot { position: [116.0, 35.0], ..Default::default() }),
+        ],
         inventory_x: 8.0,
         inventory_y: 84.0,
         own_labels: false,
@@ -264,7 +268,7 @@ fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
 }
 ```
 
-3. Draw on it with `screen_draw`, and turn clicks into buttons with `screen_click` and `menu_button`.
+3. Draw on it with `screen_draw`. Return a button ID in `screen_click`; the server handles it in `BlockEntityPart::menu_button`.
 
 Rules for menu types: [Menu types](/docs/modding/how-to/content-mods#menu-types).
 

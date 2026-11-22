@@ -4,8 +4,8 @@ Put things on the player's screen: a container menu, a screen you draw yourself 
 
 Every recipe here needs the Rust part of a mod: start with `cargo sunrise-mod new my_mod --template native`, or add code to a mod you have ([Add code to your mod](/docs/mod-code)).
 
-> [!NOTE] Checked against `de8b4e2`
-> Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust examples below were compile-checked together in one mod crate against `sunrise-mod-api`; they were not tried in game.
+> [!NOTE] Checked against the published Nightly
+> The Rust examples were checked against the [published Nightly API source](https://github.com/sunrise-org/sunrise/tree/94256510f74e6843754e0a93fd9e4da7e45b1056). They were not tried in game.
 
 ## Where menus come from
 
@@ -83,12 +83,25 @@ impl BlockEntityPart for Press {
         event.entity.data = vec![progress];
     }
 
+    // Server: a player pressed a button. Check the id, then change the block entity.
+    fn menu_button(&self, _: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
+        if event.context.id == 0 {
+            event.entity.nbt.insert("progress".into(), Tag::Int(0));
+        }
+    }
+}
+
+#[mod_api::sunrise_part]
+impl MenuPart for Press {
     // Client and server: the screen's size and where each slot sits.
     fn screen(&self, _: &dyn Host, _: &mut ScreenEvent<'_>) -> Option<Screen> {
         Some(Screen {
             width: 176.0,
             height: 166.0,
-            slots: vec![Some([44.0, 35.0]), Some([116.0, 35.0])],
+            slots: vec![
+                Some(ScreenSlot { position: [44.0, 35.0], ..Default::default() }),
+                Some(ScreenSlot { position: [116.0, 35.0], ..Default::default() }),
+            ],
             inventory_x: 8.0,
             inventory_y: 84.0,
             ..Screen::default()
@@ -111,13 +124,6 @@ impl BlockEntityPart for Press {
         let on_button = (152.0..168.0).contains(&cx) && (6.0..22.0).contains(&cy);
         on_button.then_some(0) // button id 0
     }
-
-    // Server: a player pressed a button. Check the id, then change the block entity.
-    fn menu_button(&self, _: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
-        if event.context.id == 0 {
-            event.entity.nbt.insert("progress".into(), Tag::Int(0));
-        }
-    }
 }
 
 #[mod_api::sunrise_mod]
@@ -128,11 +134,13 @@ impl Hooks for Mod {
             slots: 2,
             faces: std::array::from_fn(|_| vec![0, 1]),
             inputs: vec![0],
+            insert_rules: Vec::new(),
             outputs: vec![1],
             menu: Some("my_mod:press".into()),
         });
         let kind = r.block_entity_type("press").blocks(&[PRESS]).build();
         r.block_entity_part(&kind, Press).expect("native block entity type");
+        r.menu_part(PRESS, Press);
     }
 }
 ```
@@ -140,10 +148,10 @@ impl Hooks for Mod {
 What runs where:
 
 - `block_entity_tick` and `menu_button` run on the **server**. They own the data.
-- `screen_draw` and `screen_click` run on the **client**. They only draw and ask.
-- `screen` runs on **both**: the server uses it to know which slots exist.
+- The `MenuPart` handles `screen_draw` and `screen_click` on the **client**. They only draw and ask.
+- Its `screen` runs on **both**: the server uses it to know which slots exist.
 
-**Try it:** build into your test instance, place the press, right-click it. The bar fills to 100 as the block ticks. Click the red square: it empties.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder, then place the press and right-click it. The bar fills to 100 as the block ticks. Click the red square: it empties.
 
 **Common mistakes:**
 
@@ -154,7 +162,7 @@ What runs where:
 - Trusting the button id: any client can send any id. Check it in `menu_button`.
 
 > [!TIP] Draw a texture instead of boxes
-> `event.draw.sprite("my_mod:gui/press", src, dst, None)` draws part of a GUI sprite. Set `own_background: true` in `Screen` to draw the whole background yourself. The complete working example is the machine in [horizon-machine-sample](https://github.com/arismoko/horizon-machine-sample).
+> `event.draw.sprite("my_mod:gui/press", src, dst, None)` draws part of a GUI sprite. Set `own_background: true` in `Screen` to draw the whole background yourself. See the book's [machine menu data guide](/docs/modding/how-to/world/machine-menu-data) for the machine's data slots.
 
 More: [Menu types](/docs/modding/how-to/content-mods#menu-types), [A menu's slots](/docs/modding/concepts/capabilities/menu-slots), [Declaring a machine's menu data](/docs/modding/how-to/world/machine-menu-data).
 

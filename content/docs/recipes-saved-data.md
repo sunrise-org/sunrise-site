@@ -75,7 +75,7 @@ The methods, on `LOGINS`:
 
 Each returns a `Result`: an `AttachmentError` says why, such as `MissingHolder` for a player who isn't there.
 
-**Try it:** build into your test instance, join, leave, join again: the number goes up. Restart the game: it keeps counting.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder, then join, leave, and join again: the number goes up. Restart the game: it keeps counting.
 
 **Common mistakes:**
 

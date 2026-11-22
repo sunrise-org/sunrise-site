@@ -235,7 +235,7 @@ impl Hooks for Mod {
 }
 ```
 
-**Try it:** build into your test instance, `/give @s my_mod:wand`, right-click the ground.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder, then run `/give @s my_mod:wand` and right-click the ground.
 
 Other `ItemPart` methods:
 

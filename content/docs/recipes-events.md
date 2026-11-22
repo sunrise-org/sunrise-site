@@ -2,7 +2,7 @@
 
 React to what happens in the game: a player joins, a block breaks, a mob dies, a second passes. Each recipe is a method you add to your mod's `impl Hooks`.
 
-Every recipe here needs the Rust part of a mod: start with `cargo sunrise-mod new my_mod --template native`, or add code to a mod you have ([Add code to your mod](/docs/mod-code)). The snippets use Sunrise's mod API; Sunrise's launcher compiles a native mod against the pinned prebuilt game.
+Every recipe here needs the Rust part of a mod: start with `cargo sunrise-mod new my_mod --template native`, or add code to a mod you have ([Add code to your mod](/docs/mod-code)). The snippets use Sunrise's mod API; the mod tool compiles a native mod against the pinned prebuilt game.
 
 > [!NOTE] Checked against the mod API at [sunrise-org/sunrise `de8b4e2`](https://github.com/sunrise-org/sunrise/tree/de8b4e2526df9d7f611515b78123a26a3914176f), which Sunrise merges. The Rust recipes below were compile-checked together against `sunrise-mod-api`; they were not tested in game.
 
@@ -56,7 +56,7 @@ fn player_logged_out(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedO
 - `event.player` is the player's UUID. `host.player(...)` turns it into a handle, or `None` if they are gone.
 - `player.tell` writes to one player. `host.messages().broadcast` writes to everyone and the server log.
 
-**Try it:** build into your test instance and open a world: the welcome is in the chat.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder. The welcome appears in chat.
 
 **To remember things about the player** between joins, such as "first join", store it on them: see [Saving data](/docs/recipes-saved-data).
 
@@ -67,6 +67,7 @@ fn player_logged_out(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedO
 **You get:** players cannot break your block `my_mod:ward_stone` unless they are in creative mode.
 
 ```rust
+use mod_api::*;
 use std::sync::OnceLock;
 
 #[derive(Default)]
@@ -109,6 +110,7 @@ impl Hooks for Mod {
 **You get:** every 20 server ticks, a message in the server log and every player's chat. At the default tick rate, that is once a second.
 
 ```rust
+use mod_api::*;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 #[derive(Default)]
@@ -199,4 +201,4 @@ There are hundreds of hooks and Part methods. To find one:
 - **Search by the NeoForge or Fabric event you know:** hooks with counterparts name them in their documentation. See [Writing hooks](/docs/modding/start/writing-hooks) for listener rules.
 - **Read every hook with its fields:** in a checkout of [Sunrise's repository](https://github.com/sunrise-org/sunrise), `cargo doc -p sunrise-mod-api --open`, then open the `Hooks` trait.
 - **Read how hooks fit together:** [Hooks and the Host](/docs/modding/concepts/hooks-and-the-host).
-- **Nothing fits?** [the mod API gaps doc](https://github.com/sunrise-org/sunrise/blob/main/docs/design/mod-api/host-helpers-and-remaining-gaps.md) lists what is missing. [Injections](/docs/modding/concepts/injections) use `[[inject]]` listeners at published API points; they do not compile game code.
+- **Nothing fits?** [The mod API gaps doc](https://github.com/sunrise-org/sunrise/blob/main/docs/design/mod-api/host-helpers-and-remaining-gaps.md) lists what is missing.

@@ -43,7 +43,7 @@ impl Hooks for Mod {
 - `host.commands().feedback(...)` answers whoever ran it: a player, the console or a command block. It follows vanilla's rules for silent command blocks.
 - Return `Flow::Cancel` when you handled it, `Flow::Continue` when it isn't yours.
 
-**Try it:** build into your test instance, open a world, type `/hello`. The game suggests it as you type.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder, then type `/hello`. The game suggests it as you type.
 
 **Common mistakes:**
 

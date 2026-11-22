@@ -84,7 +84,7 @@ impl BlockPart for Chime {
         let [x, y, z] = event.click.pos;
         let centre = [x as f64 + 0.5, y as f64 + 0.5, z as f64 + 0.5];
         // Heard within 16 blocks (more if volume is above 1), on the Blocks slider.
-        level.play_sound(host, "my_mod:block.chime.ring", centre, SoundSource::Blocks, 1.0, 1.0);
+        level.play_sound(host, "my_mod:block.chime.ring", centre, SoundSource::Blocks, 1.0, 1.0, None);
         Some(InteractionResult::Success)
     }
 }
@@ -275,7 +275,7 @@ let _ = SPARK.set(r.particle_key("my_mod:spark"));
   - `size` (0 to 16) and `alpha` (0 to 1): from the first number to the second over its life.
   - `animation`: `age` (first to last sprite over its life), `loop` (with `frame_ticks` from 1 to 200, default 2; only valid with `loop`), `random` or `first`.
 - A value out of range or an unknown key: the whole `sunrise:behaviour` is ignored, with a warning in the log.
-- For code-defined movement, register a `ParticleProvider` with `Hooks::register_particle_providers`. Its `tick(&self, particle: &mut ModParticle)` edits the particle without a `Host`; the engine keeps the sprite rendering. Native and wasm mods use the same interface.
+- For code-defined movement, register a `ParticleProvider` with `Hooks::register_particle_providers`. Its `tick(&self, particle: &mut ModParticle)` edits the particle without a `Host`; the engine keeps the sprite rendering.
 
 **Try it:** spawn it with the burner above, using `SPARK` in place of `FLAME`.
 

@@ -262,7 +262,7 @@ impl Hooks for Mod {
 }
 ```
 
-**Try it:** build the code into a test instance (`horizon-launcher native-build . --instance Development --trust-native-code`), place the block and right-click it.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder, then place the block and right-click it.
 
 **Common mistakes:**
 

@@ -159,7 +159,7 @@ A mob `my_mod:ghoul` drops from `data/my_mod/loot_table/entities/ghoul.json`. Th
 
 ## Add to a vanilla table
 
-**Status:** Works today, with Rust code. Global loot modifier files are **not yet** applied (see below).
+**Status:** Works today, with Rust code. A global loot modifier is another way to add to the output (see below).
 
 **You get:** dungeon chests sometimes hold a ruby.
 
@@ -193,10 +193,10 @@ impl Hooks for Mod {
 - It runs on the server, after the data packs, before anything rolls the table.
 - Adding a pool is safer than replacing the table. If you replace a mob's table, keep its `random_sequence`: without one, the mob drops nothing.
 
-**Try it:** build the code into a test instance (`horizon-launcher native-build . --instance Development --trust-native-code`), then `/loot give @s loot minecraft:chests/simple_dungeon` a few times.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder, then run `/loot give @s loot minecraft:chests/simple_dungeon` a few times.
 
 > [!NOTE] NeoForge's global loot modifiers
-> Files in `data/<ns>/loot_modifiers/` are **not yet** applied. **Workaround:** the `loot_table_load` hook above, or `loot_drops` to change the items as they drop. Details: [Custom loot functions and conditions](/docs/modding/how-to/items/loot-functions-and-conditions).
+> A [global loot modifier](https://github.com/sunrise-org/sunrise/blob/94256510f74e6843754e0a93fd9e4da7e45b1056/docs/modding/src/how-to/global-loot-modifiers.md) in `data/<ns>/loot_modifiers/` can add to the output without editing the original table. The built-in `neoforge:add_table` appends another table's drops.
 
 ## A loot function of your own
 
@@ -219,28 +219,44 @@ impl Hooks for Mod {
 ```rust
 use mod_api::*;
 
+struct Multiply;
+
+impl ModLootFunction for Multiply {
+    fn validate(&self, data: &LootEntryData) -> Result<(), String> {
+        let factor = &data.value()["factor"];
+        if factor.is_null() || factor.as_i64().is_some_and(|n| i32::try_from(n).is_ok()) {
+            Ok(())
+        } else {
+            Err("factor must be a signed 32-bit integer".into())
+        }
+    }
+
+    fn apply(
+        &self,
+        data: &LootEntryData,
+        mut stack: LootStack,
+        _: &mut dyn LootTypeContext,
+    ) -> Result<LootStack, String> {
+        let factor = data.value()["factor"].as_i64().unwrap_or(1) as i32;
+        stack.count = stack.count.saturating_mul(factor);
+        Ok(stack)
+    }
+}
+
 #[derive(Default)]
 struct Mod;
 
 #[mod_api::sunrise_mod]
 impl Hooks for Mod {
-    // Every function `type` outside `minecraft:` comes here: check the kind.
-    fn loot_function(&self, event: &mut LootFunctionEvent<'_>) {
-        if event.kind != "my_mod:multiply" {
-            return;
-        }
-        // `event.data` is the function's JSON object.
-        let factor = event.data["factor"]
-            .as_i64()
-            .and_then(|factor| i32::try_from(factor).ok())
-            .unwrap_or(1);
-        event.stack.count = event.stack.count.saturating_mul(factor);
+    fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        r.register_loot_function_type(&Identifier::parse("my_mod:multiply").unwrap(), Multiply);
     }
 }
 ```
 
-- `event.stack` is the item about to drop: its `item`, `count`, `damage`, `enchantments`, `components` and more.
-- `event.ctx` says what rolled it: the `tool`, the `block`, the `entity`, the `player`, `luck` and a `seed`.
+- `validate` checks the entry when the table loads, before it can roll.
+- `stack` is the item about to drop: its `item`, `count`, `damage`, `enchantments`, components and more.
+- `context.snapshot()` gives optional facts about the roll, such as the tool, block, entity and player.
 - A count of 0 or less drops nothing.
 
 ## A loot condition of your own
@@ -264,38 +280,41 @@ impl Hooks for Mod {
 ```rust
 use mod_api::*;
 
+struct Raining;
+
+impl ModLootCondition for Raining {
+    fn validate(&self, _: &LootEntryData) -> Result<(), String> {
+        Ok(())
+    }
+
+    fn test(&self, _: &LootEntryData, context: &mut dyn LootTypeContext) -> Result<bool, String> {
+        Ok(context.snapshot().place.as_ref()
+            .and_then(|place| place.level.as_ref())
+            .is_some_and(|level| level.raining))
+    }
+}
+
 #[derive(Default)]
 struct Mod;
 
 #[mod_api::sunrise_mod]
 impl Hooks for Mod {
-    // `holds` starts false: set it for your own kind.
-    fn loot_condition(&self, event: &mut LootConditionEvent<'_>) {
-        if event.kind != "my_mod:raining" {
-            return;
-        }
-        // `place` is set for a block a player or an explosion breaks, and for a mob's death.
-        event.holds = event
-            .ctx
-            .place
-            .as_ref()
-            .and_then(|place| place.level.as_ref())
-            .is_some_and(|level| level.raining);
+    fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+        r.register_loot_condition_type(&Identifier::parse("my_mod:raining").unwrap(), Raining);
     }
 }
 ```
 
 **Common mistakes:**
 
-- A function or condition type no mod answers: the function leaves the item as it is, and the condition fails.
+- Forgetting to register a function or condition: an unknown type refuses the table during load.
 - A type without a namespace (`"type": "raining"`) means `minecraft:raining`, not yours.
-- Expecting every field of `event.ctx`: which ones are set depends on which part of the game rolls the table. Block drops supply `block` and an optional `tool`, but no `player` or `biome`. Always handle `None`.
+- Expecting every field of `context.snapshot()`: which ones are set depends on which part of the game rolls the table. Always handle `None`.
 
-These two server-side hooks get snapshots and `event.tags`, not a full Host, to check an item against a tag: see [Tags](/docs/recipes-tags#inside-a-loot-function). Details: [A mod's own loot functions and conditions](/docs/modding/how-to/items/loot-functions-and-conditions).
+The function and condition get a loot context, not a full Host. Use `context.tags()` to check an item against a tag: see [Tags](/docs/recipes-tags#inside-a-loot-function). Details: [A mod's own loot functions and conditions](/docs/modding/how-to/items/loot-functions-and-conditions).
 
 ## What isn't here yet
 
-- **Global loot modifier files** (`loot_modifiers`). **Not yet** applied. **Workaround:** `loot_table_load` or `loot_drops`, as above.
 - **Every context field populated for every kind of roll.** **Partly:** the typed fields above are there, some only for some rolls; always handle absent optional fields.
 - **Exploration maps from a custom function.** A function that asks for a map's structure search changes nothing in block and mob drops.
 - More gaps: [the mod API gaps doc](https://github.com/sunrise-org/sunrise/blob/main/docs/design/mod-api/host-helpers-and-remaining-gaps.md).

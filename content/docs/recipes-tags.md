@@ -169,7 +169,7 @@ For blocks and fluids there are shorter calls on `host`:
 
 Both answer `None` when the world's tags or the required mappings are unavailable. On a client they read the tags the server sent.
 
-**Try it:** build the code into a test instance (`horizon-launcher native-build . --instance Development --trust-native-code`), then right-click the block holding a ruby and holding dirt.
+**Try it:** Run `cargo sunrise-mod run --resources <folder> -- --world Test --creative` from the mod folder, then right-click the block holding a ruby, then holding dirt.
 
 **Common mistakes:**
 
@@ -186,26 +186,30 @@ Both answer `None` when the world's tags or the required mappings are unavailabl
 
 **Status:** Works today, with Rust code.
 
-The server-side `loot_function` and `loot_condition` hooks get the tags as `event.tags`, the same read-only service as `host.tags()`, but no Host. Add this method to your `#[mod_api::sunrise_mod] impl Hooks`:
+A registered loot codec can read tags from `context.tags()`, the same read-only service as `host.tags()`, but without a Host. Register `GemTool` as `my_mod:gem_tool` in `Hooks::register`, like the rain condition in [Loot tables](/docs/recipes-loot#a-loot-condition-of-your-own):
 
 ```rust
-fn loot_condition(&self, event: &mut LootConditionEvent<'_>) {
-    if event.kind != "my_mod:gem_tool" {
-        return;
+struct GemTool;
+
+impl ModLootCondition for GemTool {
+    fn validate(&self, _: &LootEntryData) -> Result<(), String> {
+        Ok(())
     }
-    let Some(gems) = Identifier::parse("c:gems").ok().and_then(|id| event.tags.key(&id)) else {
-        return;
-    };
-    // Holds when the tool that broke the block is in `c:gems`.
-    event.holds = event
-        .ctx
-        .tool
-        .as_ref()
-        .is_some_and(|tool| event.tags.is_in_tag(tool.item, gems) == Some(true));
+
+    fn test(&self, _: &LootEntryData, context: &mut dyn LootTypeContext) -> Result<bool, String> {
+        let tags = context.tags();
+        let id = Identifier::parse("c:gems").unwrap();
+        let Some(gems) = tags.key(&id) else {
+            return Ok(false);
+        };
+        // Holds when the tool that broke the block is in `c:gems`.
+        Ok(context.snapshot().tool.as_ref()
+            .is_some_and(|tool| tags.is_in_tag(tool.item, gems) == Some(true)))
+    }
 }
 ```
 
-The loot hooks themselves: [Loot tables](/docs/recipes-loot#a-loot-condition-of-your-own). Details: [Reading tags in custom loot](/docs/modding/how-to/items/loot-tags).
+Details: [Reading tags in custom loot](/docs/modding/how-to/items/loot-tags).
 
 ## What isn't here yet
 

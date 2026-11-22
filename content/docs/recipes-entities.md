@@ -162,7 +162,7 @@ A snowball-like projectile with its own item: [A throwable item](/docs/recipes-i
 
 ## Its own AI
 
-**Status:** Partly. Native mods only: entity Parts don't reach the sandbox (`mod.wasm`) yet.
+**Status:** Works with native code.
 
 An `EntityPart` adds goals to a mob type, yours or vanilla's, beside the template's own:
 
@@ -189,7 +189,7 @@ You write each goal as a type that implements `Goal`. How goals run, what they m
 
 **Status:** Works in code. A content declaration alone still draws as its template.
 
-- A client mod registers an `EntityRenderer` for the type through `register_entity_renderers`. Its `submit` replaces the mob's model and vanilla layers with the geometry it draws. Native and wasm mods use the same API: [Entity renderers](/docs/modding/how-to/client/entity-renderers).
+- A client mod registers an `EntityRenderer` for the type through `register_entity_renderers`. Its `submit` replaces the mob's model and vanilla layers with the geometry it draws. See [Entity renderers](/docs/modding/how-to/client/entity-renderers).
 - [Model drawing](/docs/modding/how-to/client/model-drawing) shows how to draw a model. Keyframe animations: [Entity keyframe animations](/docs/modding/how-to/content-mods/entity-keyframe-animations).
 
 ## What isn't here yet
