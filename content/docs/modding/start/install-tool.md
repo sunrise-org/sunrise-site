@@ -57,6 +57,7 @@ The `export` lasts for this shell. Add `export PATH="$HOME/.local/bin:$PATH"` to
 
 ### macOS (Apple silicon)
 
+<!-- quickstart-test: skip, another computer's block -->
 ```sh
 (
   set -eu
@@ -145,10 +146,14 @@ The `Path` change is saved for your user, so new terminals find the tool.
 cargo sunrise-mod --help
 ```
 
-It prints the tool's usage, which shows it is installed:
+It prints a short list of the everyday commands, which shows it is installed (`cargo sunrise-mod help all`
+lists every command's usage, and `cargo sunrise-mod <command> --help` says one command's):
 
 ```text
-usage: cargo sunrise-mod new <path> [--name "Name"] [--template content|native|wasm [--sunrise <build>]] | update [--sunrise <build>] | …
+usage: cargo sunrise-mod <command> [options]
+
+  new     Makes a mod project in <path>
+  build   …
 ```
 
 A tool built before `--help` existed prints the same usage after `error:` and exits with 1; that also means it is installed. `error: no such command: sunrise-mod` means the folder with `cargo-sunrise-mod` is not on your `PATH`.
@@ -185,6 +190,7 @@ usage instead. The newest tool's commit is `commit` in
 
 If no prebuilt tool fits your computer, build it from source:
 
+<!-- quickstart-test: skip, the prebuilt tool is the one under test -->
 ```sh
 cargo install --locked --git https://github.com/sunrise-org/sunrise cargo-sunrise-mod
 ```
