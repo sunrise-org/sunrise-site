@@ -30,7 +30,7 @@ Native code is not sandboxed: it can do anything you can on your computer. The l
 5. In the game, **Options > Mods** lists each mod and offers **Config** when it registers settings. Turn mods off in the launcher; rebuild native mods to leave them out.
 
 > [!WARNING] Install native code only from people you trust
-> A native mod runs with your rights. Registry listings include its source link.
+> A native mod runs with your rights. Registry listings include its source link and a notice that the source was reviewed before listing. Review is not a sandbox.
 ### Make your own
 
 [Make a mod](/docs/make-a-mod) takes you from a project to a `.smod`. The [modding book](/docs/modding) covers content and native mods.

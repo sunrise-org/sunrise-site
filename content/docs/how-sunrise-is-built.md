@@ -6,10 +6,16 @@ Who writes Sunrise, how each change is checked, and why it is safe to run. You c
 
 - **Horizon**, the project Sunrise is forked from, was founded by Ludovic Marie.
 - **Sunrise** is made by its team: Umut, Xmilon, Ari and Isloka, with outside contributors.
+- **Much of the code is written with AI agents.** Some contributors write their code by hand.
+
+Agents always say what they are:
+
+- A pull request opened by an agent starts with "🤖 Opened by <login>'s AI agent". Issues say "Filed by" and reviews "Review by".
+- Its comments start with "🤖 Agent:".
 
 ## How a change is checked
 
-Sunrise uses automated checks, including comparisons against vanilla Minecraft 26.3.
+Not every line is read by a person. Instead, changes are checked against the real game, automatically.
 
 ### Harnesses
 

@@ -1,6 +1,6 @@
 # Publish a mod
 
-Take your `.smod` from your computer to the mod registry, where players find it at [playsunrise.net/mods](/mods) and on the launcher's Mods page.
+Take your `.smod` from your computer to the mod registry, where players find it at [playsunrise.net/mods](/mods) and on the launcher's Mods page. A person reviews every project before it is published.
 
 ## Step 1: Get the file ready
 
@@ -22,7 +22,7 @@ Take your `.smod` from your computer to the mod registry, where players find it 
 
    It must pass. See [Test a mod](/docs/test-a-mod#check-1-the-file).
 
-5. **Publish the source.** Put it in a public repository, under a licence players may use: MIT, Apache-2.0, GPL and so on, as an [SPDX](https://spdx.org/licenses/) name. The file must be built from that source.
+5. **Publish the source.** Put it in a public repository, under a licence players may use: MIT, Apache-2.0, GPL and so on, as an [SPDX](https://spdx.org/licenses/) name. Reviewers read it, and the file must be built from it.
 
 > [!TIP] Shader packs
 > A shader pack in Sunrise's own format is packed with `sunrise-shader pack <folder>`, which writes `<id>-<version>.sshader` ([the format](/docs/api/shaders)). The rest of this page is the same.
@@ -31,7 +31,7 @@ Take your `.smod` from your computer to the mod registry, where players find it 
 
 Sunrise's own formats only, all through the form below:
 
-- **Mods** (`.smod`): a content mod with data only, or a [native mod](/docs/modding/how-to/native-mods) whose `sunrise-mod.toml` has a `[native]` table.
+- **Mods** (`.smod`): a content mod with data only, or a [native mod](/docs/modding/how-to/native-mods) whose `sunrise-mod.toml` has a `[native]` table. A reviewer reads a native mod's source before it is listed.
 - **Modpacks** (`.spack`) of mods the registry lists.
 - **Shader packs** in Sunrise's own format (`.sshader`).
 
@@ -76,15 +76,17 @@ Press **Submit for review**. It checks the file again and opens a pull request i
 
 ## Step 4: Review
 
+- A reviewer reads the pull request, your source and the report.
 - Questions come as comments on the pull request. Answer them there.
 - If the file must change, submit a new version from the form.
+- Code is read line by line, since it runs with the player's rights. Say in the description what the mod does and what it doesn't.
 
-When the pull request is merged, the registry publishes the file. Your project gets a page at `playsunrise.net/mods/<id>` with its source, licence and SHA-256, and shows in the launcher.
+When the pull request is merged, the file becomes a release of sunrise-mods within minutes. Your project gets a page at `playsunrise.net/mods/<id>` with its source, licence and SHA-256, and shows in the launcher.
 
 ## Updates
 
 - Use the same form with a new version.
-- Follow the new pull request until it is merged.
+- An update that changes only the version file merges once its checks pass. A change to the project's page waits for review.
 - If the project has a key, the new file must be signed with it.
 
 Without the form, you can open the pull request by hand: the [sunrise-mods README](https://github.com/sunrise-org/sunrise-mods) says how. The registry's file formats are in [the mod index reference](/docs/api/mod-index).
