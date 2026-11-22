@@ -161,7 +161,7 @@ cargo sunrise-mod check target/sunrise-mod/sunrise_hello.smod
 ```
 
 - The `.smod` holds the manifest, `Cargo.toml`, `src/`, and `assets/`, `data/`, `Cargo.lock` and `icon.png` when they hold something.
-- It holds source, not a native binary. The launcher can compile that source against the same prebuilt game, after a trust notice. Signed native binaries, when published, are separate downloads.
+- It holds source, not a native binary. The launcher compiles that source against the same prebuilt game, after a trust notice. No prebuilt mod binaries are published.
 - `check` reports a mod with code and prints its pins and other checks. Its header includes:
 
 ```text
