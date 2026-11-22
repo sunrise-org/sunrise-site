@@ -52,20 +52,17 @@ name = "sunrise hello"
 version = "0.1.0"
 description = ""
 authors = []
-api = "0.2"
 side = "both"
-capabilities = ["registries"]
 
 [native]
 game = "26.3"
 sunrise = "<40-character game commit>"
-mixins = "<40-character horizon-mixins commit>"
 ```
 
 - The top is the same as for a mod with only data.
 - `[native]` selects native code and pins its build.
-- `sunrise` pins the game build; `mixins` pins the horizon-mixins tool. Your code is compiled against the prebuilt game of that build, never rebuilding the game for a mod.
-- The tool pins the current Nightly by default. `--sunrise <build>` pins another build: `nightly`, `nightly-<YYYY-MM-DD>` or a commit. To make the mod for Stable 0.1.0, the build new profiles play, use the commit of the release: `--sunrise <commit>`, where `<commit>` is in the name of its Mod SDK release, `sdk-<commit>`. Keep the pins it writes.
+- `sunrise` pins the game build; optional `mixins` pins the mixin tool. Your code is compiled against the prebuilt game of that build, never rebuilding the game for a mod.
+- The tool pins the current Nightly by default. `--sunrise <build>` pins another build: `nightly`, `nightly-<YYYY-MM-DD>` or a commit. To make the mod for Stable 0.1.0, use the commit of the release: `--sunrise <commit>`, where `<commit>` is in the name of its Mod SDK release, `sdk-<commit>`. Keep the pins it writes.
 
 The mod's id and version come from this file only, never from `Cargo.toml`.
 
@@ -84,7 +81,7 @@ sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }
 ```
 
 - It is an ordinary Rust project.
-- Its starter dependency is the mod API from the pinned SDK in `.sunrise/sdk/`. Any `cargo sunrise-mod` command fetches it again after a fresh clone.
+- Its starter dependency is the mod API from the pinned SDK in `.sunrise/sdk/`. Run `cargo sunrise-mod check` to fetch it after a fresh clone.
 - You rarely edit it. To add a crate from crates.io, see [Use other crates](#use-other-crates) below.
 
 ## Step 4: Read the code
@@ -122,10 +119,9 @@ Line by line:
 
 ## Step 5: Check and build it
 
-`check` compiles for wasm32 as well as for your computer, so add that target once:
+Check the code against the pinned SDK:
 
 ```sh
-rustup target add wasm32-unknown-unknown
 cargo sunrise-mod check
 ```
 
@@ -165,7 +161,7 @@ cargo sunrise-mod check target/sunrise-mod/sunrise_hello.smod
 ```
 
 - The `.smod` holds the manifest, `Cargo.toml`, `src/`, and `assets/`, `data/`, `Cargo.lock` and `icon.png` when they hold something.
-- It holds source, not a native binary. Each player's launcher compiles that source against the same prebuilt game, after a trust notice.
+- It holds source, not a native binary. The launcher can compile that source against the same prebuilt game, after a trust notice. Signed native binaries, when published, are separate downloads.
 - `check` reports a mod with code and prints its pins and other checks. Its header includes:
 
 ```text
@@ -212,14 +208,6 @@ A mod may depend on crates from crates.io. Each registry package needs an exact 
 - Other Git dependencies and paths outside the mod are refused; local crates inside the mod are allowed.
 - The book's [The mod's crate](/docs/modding/how-to/native-mods/the-mods-crate) has the rules.
 
-## Build it for the sandbox instead
-
-```sh
-cargo sunrise-mod build --wasm
-```
-
-builds the same crate to `mod.wasm`, records `[wasm]` in the manifest and packs it with its source. A package carries native or wasm code, not both; the wasm package has no `[native]` table. The game checks API layouts and the wasm toolchain before running it in its sandbox. Supported hooks and Parts use the same typed API; APIs marked `Not on wasm` are unavailable. See [Building a mod to mod.wasm](/docs/modding/how-to/wasm-mods).
-
 ## Keep it building
 
 Your native binary targets one exact game build. API-only source can fit another build when the surface items it uses are unchanged. To move its SDK pin:
@@ -239,4 +227,4 @@ cargo sunrise-mod update
 - Test it properly: [Test a mod](/docs/test-a-mod).
 - Every manifest field: [The manifest](/docs/mod-manifest).
 - Commands, config files, sounds and more: the [Native mods](/docs/modding/how-to/native-mods) chapters of the book.
-- Listen at published points with API-typed `[[inject]]`: [Injections](/docs/modding/concepts/injections), on native and wasm. Game-code changes are native-only, through `[[native.mixin]]`, `[[native.bridge]]`, `[[native.module]]` and `[[native.loop]]`: [The native route](/docs/modding/concepts/native-route).
+- Make changes to game code with `[[native.mixin]]`, `[[native.bridge]]`, `[[native.module]]` or `[[native.loop]]`: [The native route](/docs/modding/concepts/native-route).

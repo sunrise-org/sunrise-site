@@ -13,11 +13,10 @@ my_mod/
 ├── assets/my_mod/       how things look: models, textures, names
 ├── data/my_mod/         what things are: blocks, items, recipes, loot
 ├── Cargo.toml           only if the mod has Rust code
-├── src/lib.rs           only if the mod has Rust code
-└── mod.wasm             for a wasm mod, produced by the wasm build
+└── src/lib.rs           only if the mod has Rust code
 ```
 
-`cargo sunrise-mod build` packs it into `target/sunrise-mod/my_mod.smod`. The packaged files keep their paths relative to the mod folder. Use `cargo sunrise-mod build --wasm` to compile and package the wasm module; plain `build` does not compile Rust.
+`cargo sunrise-mod build` packs it into `target/sunrise-mod/my_mod.smod`. The packaged files keep their paths relative to the mod folder. For a native mod, the tool also compiles its Rust code against the pinned prebuilt game.
 
 ## Data and code live in the same file
 
@@ -26,9 +25,6 @@ There is no separate package format to choose. A mod holds the parts it needs:
 - **Data and assets** (`data/`, `assets/`) add blocks, items, recipes and the rest. The game reads them when it starts. Nothing compiles.
 - **Rust code** (`Cargo.toml`, `src/`) reacts to things that happen in the game: a player joins, a block breaks, a key is pressed.
 - **Both together** is normal. A machine mod has its block in `data/` and its behaviour in `src/lib.rs`, in one folder, one manifest and one `.smod`.
-
-> [!NOTE] Have an old mod?
-> Older mod systems do not apply to this API. See [What changed](/docs/what-changed).
 
 ## Ids and namespaces
 
@@ -74,7 +70,7 @@ and the file says what the block copies from vanilla:
 capabilities = ["registries"]
 ```
 
-Every mod's manifest has exactly this list.
+`cargo sunrise-mod build` writes `api` and `capabilities` into the package if you leave them out of the project manifest.
 
 > [!TIP] "Registry" has a second meaning
 > The **mod registry** is something else: the list of published mods at [playsunrise.net/mods](/mods), which the launcher installs from. When these pages say "the registry checks your file", they mean that one.
@@ -105,8 +101,7 @@ These recipes, loot tables, tags and assets use vanilla's data pack and resource
 ## When each part runs
 
 - **Data and assets** load when the game starts. After you change a file, rebuild the package and start the game again.
-- **Native Rust code** is compiled against the pinned prebuilt game: by `cargo sunrise-mod build` while you work on it, and by each player's launcher, after a trust notice, when they install it. The game itself is not rebuilt. Native code can do anything you can on your computer.
-- **Rust written against the mod API and built to `mod.wasm`** runs in the game's sandbox instead, with no rebuild of the game. Game-code changes through `[[native.mixin]]`, `[[native.bridge]]`, `[[native.module]]` and `[[native.loop]]` are native only.
+- **Native Rust code** is compiled against the pinned prebuilt game by `cargo sunrise-mod build` while you work on the mod. The game itself is not rebuilt. Native code can do anything you can on your computer. Game-code changes use `[[native.mixin]]`, `[[native.bridge]]`, `[[native.module]]` or `[[native.loop]]`.
 
 ## Next
 

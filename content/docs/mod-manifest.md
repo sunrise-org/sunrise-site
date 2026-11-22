@@ -20,15 +20,13 @@ my_mod.smod
 ├── data/my_mod/     when the mod has data
 ├── Cargo.toml       when the mod has Rust source
 ├── Cargo.lock       optional source lockfile
-├── src/lib.rs       when the mod has Rust source
-└── mod.wasm         when the code is built for the sandbox
+└── src/lib.rs       when the mod has Rust source
 ```
 
 The file holds what the mod has, and its manifest must agree with it:
 
 - Native code needs root `Cargo.toml`, `src/` and a `[native]` section. Sunrise's launcher compiles it against the pinned prebuilt game, without rebuilding the game.
-- Wasm code needs root `mod.wasm` and a `[wasm]` section that records its hash. It also carries `Cargo.toml` and `src/`, unless a converter is recorded in `built_with` instead.
-- A mod is `[native]` or `[wasm]`, not both. Other executable payloads are refused.
+- Executable payloads are refused.
 
 There is no folder named after the mod inside the file, and no second manifest.
 
@@ -74,31 +72,16 @@ capabilities = ["registries"]
 [native]
 game = "26.3"
 sunrise = "<40-character game commit>"
-mixins = "<40-character horizon-mixins commit>"
 ```
 
 | Field | Rule |
 | --- | --- |
 | `game` | A nonempty Minecraft version, currently `"26.3"`. |
 | `sunrise` | The exact game commit the mod builds against: 40 lowercase hex characters. |
-| `mixins` | The exact horizon-mixins commit: 40 lowercase hex characters. |
+| `mixins` | Optional pin for the mixin tool: 40 lowercase hex characters. If omitted, `build` writes the pinned SDK's revision into the package. |
 
 - `[[native.module]]` adds optional support modules: an `id`, the game `file` that receives it, a module `name`, and a `source` file under `src/`.
-- Top-level `[[inject]]` tables register API listeners at published slots; they never compile game code: [Injections](/docs/modding/concepts/injections).
 - Game-code changes use native-only `[[native.mixin]]`, `[[native.bridge]]`, `[[native.module]]` or `[[native.loop]]`: [The native route](/docs/modding/concepts/native-route).
-
-## Sandboxed code: [wasm]
-
-`cargo sunrise-mod build --wasm` writes this section. Don't write it by hand.
-
-| Field | Rule |
-| --- | --- |
-| `sha512` | The SHA-512 of `mod.wasm`: 128 lowercase hex characters. The game refuses a file that doesn't match. |
-| `toolchain` | The nonempty Rust toolchain it was built with. |
-| `linked` | Optional: each dependency's id and the SHA-512 of the `mod.wasm` it was linked against. |
-| `built_with` | Optional nonempty converter name, for a package with no source. |
-
-`mod.wasm` is at most 64 MiB. Wasm mods cannot declare `[native]` tables.
 
 ## Dependencies on other mods
 
@@ -110,9 +93,9 @@ extra = { version = "^2", optional = true }
 
 - Each key is another mod's id.
 - Each version is a semver requirement on that mod's `version`.
-- By default, a missing required mod, a wrong version or a dispatch cycle refuses loading and says why. Instance dependency overrides can change logical rules, but never remove physical code-library requirements.
+- By default, a missing required mod, a wrong version or a dispatch cycle refuses loading and says why. Instance dependency overrides can change logical rules.
 - A missing optional mod is ignored.
-- By default, dependencies' content and listeners load or run before this mod's. The optional `order` field changes dispatch ordering, not physical linking: [Dependencies between mods](/docs/modding/concepts/dependencies).
+- By default, dependencies' content and listeners load or run before this mod's. The optional `order` field changes dispatch ordering: [Dependencies between mods](/docs/modding/concepts/dependencies).
 
 ## The icon
 

@@ -202,10 +202,6 @@ Your size and SHA-256 will differ once you edit the files.
 
 ## Step 9: Try it in the game
 
-Pick one of two ways.
-
-**With the mod tool:**
-
 ```sh
 cargo sunrise-mod run --game <path to sunrise-client> -- --resources <folder> \
   --game-dir target/sunrise-mod/game --home target/sunrise-mod/home
@@ -215,17 +211,6 @@ cargo sunrise-mod run --game <path to sunrise-client> -- --resources <folder> \
 - `sunrise-client` is in the download for your computer in the release your mod is made for: the [Nightly release](https://github.com/sunrise-org/sunrise/releases/tag/nightly), or the [Stable release](https://github.com/sunrise-org/sunrise/releases/tag/26.3-0.1.0) for a mod made for 0.1.0.
 - `--resources` names [resources prepared from your own Minecraft](/docs/modding/start/first-mod#prepared-resources), by its full path.
 - `--game-dir` and `--home` keep the test game's saves, settings and logs under `target/`.
-
-**If you already play with the Sunrise launcher:**
-
-1. Open the launcher's **Settings**.
-2. In **Game arguments**, put `--dev-mod` and the full path of your `.smod`, in quotes. For example, on Windows:
-
-   ```text
-   --dev-mod "C:\Users\you\Documents\sunrise_example\target\sunrise-mod\sunrise_example.smod"
-   ```
-
-3. Press **Play**. The mod is on while that argument is there. Remove it when you are done.
 
 **Then, in the game:**
 

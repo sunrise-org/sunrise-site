@@ -43,7 +43,7 @@ The mod tool runs through `cargo`, Rust's build tool, and builds code mods with 
 
 ## Step 3: Install the mod tool
 
-`cargo sunrise-mod` makes, checks, builds and runs mods. It is all you install: you don't need Sunrise's launcher to make or test a mod. Sunrise publishes it ready-built for Linux (x86_64), macOS (Apple silicon) and Windows (x64), signed with Sunrise's release key.
+`cargo sunrise-mod` makes, checks, builds and runs mods. It is the only mod tool you need. Sunrise publishes it ready-built for Linux (x86_64), macOS (Apple silicon) and Windows (x64), signed with Sunrise's release key.
 
 1. Open [Install the mod tool](/docs/modding/start/install-tool) and paste the block for your computer into this terminal. It takes the tool from the release the current Nightly names, checks Sunrise's signature and the tool's checksum, and only then puts `cargo-sunrise-mod` on your `PATH`.
 2. Check it worked:
@@ -112,7 +112,6 @@ That `.smod` is your whole mod. You can now [test it](/docs/test-a-mod), or send
 - **[Build your first block](/docs/build-your-first-block).** Walks through every file the tool just made, then adds your own.
 - **[Add code to your mod](/docs/mod-code).** One Rust file that greets players when they join.
 - **[How a mod works](/docs/how-mods-work).** Registries, ids and where each file goes, explained in plain words.
-- **[Using an AI agent](/docs/modding/for-agents).** The same steps on one page, written for a coding agent to follow.
 
 ## The tool's commands
 

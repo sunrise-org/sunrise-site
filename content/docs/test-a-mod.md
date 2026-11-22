@@ -78,10 +78,6 @@ cargo sunrise-mod run --resources <folder> -- --world Test --creative
 > [!WARNING] Native code is not sandboxed
 > Native code runs with the player's rights. Don't use panics for expected failures; handle `Option` and `Result` values explicitly.
 
-### The same code in the sandbox
-
-For API-only code, build with `cargo sunrise-mod build --wasm` and test the resulting `target/sunrise-mod/<id>.smod` on its own. It is the same source, but it crosses a sandbox boundary the native build doesn't have. A wasm mod has no `[native]` table: engine-code changes through `[[native.mixin]]`, `[[native.bridge]]`, `[[native.module]]` or `[[native.loop]]` are native only. See [WebAssembly mods](/docs/modding/how-to/wasm-mods).
-
 ## On a dedicated server
 
 A dedicated server runs native code from a standalone engine export, not from an instance.
@@ -90,6 +86,6 @@ A dedicated server runs native code from a standalone engine export, not from an
 
 ## Against a game you built yourself
 
-To test against game source you changed, install your checkout as a local unsigned developer base and pin an instance to it: [A local unsigned developer base](/docs/modding/how-to/native-mods/local-developer-builds).
+To test against game source you changed, [build a local mod SDK and mod tool from your checkout](https://github.com/sunrise-org/sunrise/blob/main/docs/modding/src/how-to/native-mods/07-local-developer-builds.md). Use that tool to check and run your mod against the local SDK.
 
 Next: [publish it](/docs/publish-a-mod).
