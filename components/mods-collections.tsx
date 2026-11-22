@@ -15,10 +15,13 @@ export function CollectionCard({ collection, members, t }: { collection: ModColl
   const [open, setOpen] = useState(false);
   const panel = useId();
   const anchor = collectionAnchor(collection.id);
-  // A member's "Part of" tag links here (/mods#collection-<id>): the card it names opens.
+  // A member's "Part of" tag links here (/mods#collection-<id>): the card it names opens, and is scrolled to in case
+  // it came with the live index, after the browser looked for the anchor.
   useEffect(() => {
     const openIfNamed = () => {
-      if (window.location.hash === `#${anchor}`) setOpen(true);
+      if (window.location.hash !== `#${anchor}`) return;
+      setOpen(true);
+      document.getElementById(anchor)?.scrollIntoView();
     };
     openIfNamed();
     window.addEventListener("hashchange", openIfNamed);

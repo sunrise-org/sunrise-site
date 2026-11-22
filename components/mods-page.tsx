@@ -14,7 +14,7 @@ export async function ModsPage({ locale }: { locale: Locale }) {
         <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
           <h1 className="sr-only">{t.srTitle}</h1>
           {mods ? (
-            <ModsList projects={mods.map(summarize)} ratings={ratings} collections={collections} t={t.list} numberLocale={NUMBER_LOCALE[locale]} />
+            <ModsList projects={mods.map(summarize)} ratings={ratings} collections={collections} t={t.list} locale={locale} numberLocale={NUMBER_LOCALE[locale]} />
           ) : (
             <div className="rounded-2xl bg-surface px-6 py-10">
               <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">{t.unreachable.title}</h2>

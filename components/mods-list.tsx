@@ -3,8 +3,8 @@
 import Image from "@/components/image";
 import Link from "@/components/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Messages } from "@/components/i18n";
-import { format } from "@/components/i18n-text";
+import type { Locale, Messages } from "@/components/i18n";
+import { format, localePath } from "@/components/i18n-text";
 import { ChevronDownIcon, GitHubIcon, SearchIcon } from "@/components/icons";
 import { ThemedSelect } from "@/components/themed-select";
 import {
@@ -120,12 +120,14 @@ export function ModsList({
   ratings: rated,
   collections: listedCollections,
   t,
+  locale,
   numberLocale,
 }: {
   projects: ModSummary[];
   ratings: Ratings | null;
   collections: ModCollection[];
   t: T;
+  locale: Locale;
   numberLocale: string;
 }) {
   const projects = useLive(listed, liveMods);
@@ -281,7 +283,7 @@ export function ModsList({
     const rating = ratingOf(ratings, p.id);
     return (
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-        {rating && <Stars rating={rating} className="text-muted" t={t.stars} comma={comma} />}
+        {rating && <Stars rating={rating} className="relative z-10 text-muted" t={t.stars} comma={comma} />}
         {p.downloads > 0 && <span className="tabular-nums">{downloads(p.downloads)}</span>}
         {p.updated && <span>{date(p.updated)}</span>}
       </span>
@@ -302,7 +304,7 @@ export function ModsList({
         partOf.get(p.id)?.map((c) => (
           <Link
             key={c.id}
-            href={`/mods#${collectionAnchor(c.id)}`}
+            href={localePath(locale, `/mods#${collectionAnchor(c.id)}`)}
             className="relative z-10 inline-flex h-6 items-center rounded-md border border-line px-2 text-[12px] font-medium text-muted transition-colors outline-none hover:border-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
           >
             {format(t.collections.partOf, { name: c.name })}
