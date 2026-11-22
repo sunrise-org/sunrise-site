@@ -283,7 +283,12 @@ export function ModsList({
     const rating = ratingOf(ratings, p.id);
     return (
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-        {rating && <Stars rating={rating} className="relative z-10 text-muted" t={t.stars} comma={comma} />}
+        {rating && (
+          // Raised above the card's link overlay so its tooltip shows, and a link itself so a click on it still opens the mod.
+          <Link href={`/mods/${p.id}`} tabIndex={-1} className="relative z-10">
+            <Stars rating={rating} className="text-muted" t={t.stars} comma={comma} />
+          </Link>
+        )}
         {p.downloads > 0 && <span className="tabular-nums">{downloads(p.downloads)}</span>}
         {p.updated && <span>{date(p.updated)}</span>}
       </span>
