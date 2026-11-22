@@ -355,7 +355,8 @@
       "collections": {
         "heading": "Collections",
         "one": "1 mod",
-        "many": "{n} mods"
+        "many": "{n} mods",
+        "partOf": "Part of {name}"
       },
       "sorts": {
         "updated": "Recently updated",

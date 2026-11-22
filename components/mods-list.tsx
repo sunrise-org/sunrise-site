@@ -14,6 +14,8 @@ import {
   sortsFor,
   SUBMIT_URL,
   categoryLabel,
+  collectionAnchor,
+  collectionsByMember,
   count,
   matches,
   ratingOf,
@@ -32,8 +34,10 @@ const segment = (on: boolean) => `${SEGMENT} ${on ? "bg-sky-surface text-foregro
 const RAIL_ITEM =
   "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[14px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const railItem = (on: boolean) => `${RAIL_ITEM} ${on ? "bg-lavender text-accent-ink" : "text-muted hover:bg-sky-surface hover:text-foreground"}`;
+// A card is one link stretched over it (the name's ::after), so a "Part of" tag inside can be a link of its own.
 const CARD =
-  "group rounded-2xl border border-line/60 bg-surface transition duration-150 outline-none hover:-translate-y-0.5 hover:border-accent/50 focus-visible:ring-2 focus-visible:ring-accent";
+  "group relative rounded-2xl border border-line/60 bg-surface transition duration-150 hover:-translate-y-0.5 hover:border-accent/50 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent";
+const STRETCHED = "outline-none after:absolute after:inset-0 after:rounded-2xl";
 
 const VIEWS = ["list", "grid", "gallery"] as const;
 type View = (typeof VIEWS)[number];
@@ -159,7 +163,7 @@ export function ModsList({
     setKind(k);
     if (k !== "all" && !CATEGORIES[k]?.includes(category)) setCategory("");
   };
-  const shown = useMemo(
+  const matching = useMemo(
     () =>
       sorted(
         projects.filter((p) => matches(p, kind, text, category)),
@@ -168,6 +172,11 @@ export function ModsList({
       ),
     [projects, kind, text, category, order, ratings],
   );
+  // On the unfiltered "All" view a collection's card stands for its mods (its library mod included), so they aren't
+  // listed again; with a search or filter they are, each tagged with the collections it is part of.
+  const unfiltered = kind === "all" && !category && !text.trim();
+  const partOf = useMemo(() => collectionsByMember(collections), [collections]);
+  const shown = useMemo(() => (unfiltered ? matching.filter((p) => !partOf.has(p.id)) : matching), [unfiltered, matching, partOf]);
   // Collections show on the unfiltered "All" view, or when the search matches the collection or one of its mods.
   const byId = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
   const shownCollections = useMemo(() => {
@@ -289,6 +298,16 @@ export function ModsList({
           {label(c)}
         </span>
       ))}
+      {!unfiltered &&
+        partOf.get(p.id)?.map((c) => (
+          <Link
+            key={c.id}
+            href={`/mods#${collectionAnchor(c.id)}`}
+            className="relative z-10 inline-flex h-6 items-center rounded-md border border-line px-2 text-[12px] font-medium text-muted transition-colors outline-none hover:border-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {format(t.collections.partOf, { name: c.name })}
+          </Link>
+        ))}
     </span>
   );
   const by = (p: ModSummary) => (p.authors.length ? `${p.authors[0]}${p.authors.length > 1 ? ` +${p.authors.length - 1}` : ""}` : "");
@@ -345,10 +364,10 @@ export function ModsList({
         <section className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-muted" aria-live="polite">
-              {shown.length === projects.length
+              {matching.length === projects.length
                 ? format(t.count, { n: projects.length })
                 : format(t.countOf, {
-                    shown: shown.length,
+                    shown: matching.length,
                     n: projects.length,
                   })}
             </p>
@@ -389,7 +408,7 @@ export function ModsList({
             </section>
           )}
 
-          {shown.length === 0 ? (
+          {shown.length === 0 && shownCollections.length > 0 ? null : shown.length === 0 ? (
             <div className="mt-3 rounded-2xl bg-surface px-5 py-10 text-center">
               <p className="text-[15px] text-muted">
                 {text.trim()
@@ -422,11 +441,13 @@ export function ModsList({
             <ul className="mt-3 grid gap-3">
               {shown.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/mods/${p.id}`} className={`${CARD} grid grid-cols-[4rem_minmax(0,1fr)] gap-x-4 gap-y-2 p-4 sm:p-5`}>
+                  <div className={`${CARD} grid grid-cols-[4rem_minmax(0,1fr)] gap-x-4 gap-y-2 p-4 sm:p-5`}>
                     <ModIcon id={p.id} icon={p.icon} size={64} className="rounded-2xl" />
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="text-[17px] font-semibold text-foreground">{p.name}</span>
+                        <Link href={`/mods/${p.id}`} className={`${STRETCHED} text-[17px] font-semibold text-foreground`}>
+                          {p.name}
+                        </Link>
                         {by(p) && <span className="text-[13px] text-muted">{format(t.by, { name: by(p) })}</span>}
                         <span className="ml-auto hidden text-[13px] text-muted tabular-nums sm:inline">{p.version}</span>
                       </span>
@@ -436,7 +457,7 @@ export function ModsList({
                         {meta(p)}
                       </span>
                     </span>
-                  </Link>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -444,7 +465,7 @@ export function ModsList({
             <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((p) => (
                 <li key={p.id} className="min-w-0">
-                  <Link href={`/mods/${p.id}`} className={`${CARD} flex h-full flex-col overflow-hidden`}>
+                  <div className={`${CARD} flex h-full flex-col overflow-hidden`}>
                     {view === "gallery" &&
                       (p.cover ? (
                         <Image src={p.cover} alt="" width={640} height={360} unoptimized className="aspect-video w-full bg-lavender object-cover" />
@@ -458,7 +479,9 @@ export function ModsList({
                       <span className={`flex items-center gap-3 ${view === "gallery" ? "-mt-10" : ""}`}>
                         <ModIcon id={p.id} icon={p.icon} size={view === "gallery" ? 56 : 48} className={view === "gallery" ? "rounded-2xl" : ""} />
                         <span className={`min-w-0 ${view === "gallery" ? "pt-7" : ""}`}>
-                          <span className="block truncate text-[16px] font-semibold text-foreground">{p.name}</span>
+                          <Link href={`/mods/${p.id}`} className={`${STRETCHED} block truncate text-[16px] font-semibold text-foreground`}>
+                            {p.name}
+                          </Link>
                           {by(p) && <span className="block truncate text-[13px] text-muted">{format(t.by, { name: by(p) })}</span>}
                         </span>
                       </span>
@@ -468,7 +491,7 @@ export function ModsList({
                         {meta(p)}
                       </span>
                     </span>
-                  </Link>
+                  </div>
                 </li>
               ))}
             </ul>

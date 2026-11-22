@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calendarDate, ratingsOpen, readCollections, revocationOf, sortsFor, withoutRevoked, type ModProject } from "./mods-logic.ts";
+import { calendarDate, collectionsByMember, ratingsOpen, readCollections, revocationOf, sortsFor, withoutRevoked, type ModProject } from "./mods-logic.ts";
 
 const version = (v: string, sha256: string) => ({ version: v, game: "26.3", file: { name: `x-${v}.smod`, url: "", size: 1, sha256 } });
 const project = (id: string, ...versions: ReturnType<typeof version>[]): ModProject => ({ id, kind: "mod", name: id, license: "MIT", versions });
@@ -48,4 +48,17 @@ test("collections keep their listed members, and one with none is left out", () 
     { id: "pack", name: "Pack", summary: "S", description: "", icon: "https://x.test/i.png", members: ["a", "b"] },
   ]);
   assert.deepEqual(readCollections(undefined, [{ id: "a" }]), []);
+});
+
+test("each mod maps to every collection it is in, in the index's order", () => {
+  const c = (id: string, members: string[]) => ({ id, name: id, summary: "", description: "", icon: "", members });
+  const byMember = collectionsByMember([c("one", ["a", "b"]), c("two", ["b"])]);
+  assert.deepEqual(
+    [...byMember].map(([id, cs]) => [id, cs.map((x) => x.id)]),
+    [
+      ["a", ["one"]],
+      ["b", ["one", "two"]],
+    ],
+  );
+  assert.equal(byMember.has("z"), false);
 });

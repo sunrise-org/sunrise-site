@@ -228,6 +228,16 @@ export function readCollections(raw: unknown, projects: readonly { id: string }[
   return out;
 }
 
+/** The collections each mod is a member of, by mod id, in the index's order. */
+export function collectionsByMember(collections: readonly ModCollection[]): Map<string, ModCollection[]> {
+  const out = new Map<string, ModCollection[]>();
+  for (const c of collections) for (const id of c.members) out.set(id, [...(out.get(id) ?? []), c]);
+  return out;
+}
+
+/** The page anchor of a collection's card on the mods page. */
+export const collectionAnchor = (id: string) => `collection-${id}`;
+
 export function sorted(projects: ModSummary[], by: Sort, ratings: Ratings | null) {
   const avg = (p: ModSummary) => ratingOf(ratings, p.id)?.average ?? 0;
   const votes = (p: ModSummary) => ratingOf(ratings, p.id)?.count ?? 0;

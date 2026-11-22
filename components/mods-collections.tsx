@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "@/components/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Messages } from "@/components/i18n";
 import { format } from "@/components/i18n-text";
 import { ChevronDownIcon } from "@/components/icons";
-import type { ModCollection, ModSummary } from "@/components/mods-logic";
+import { collectionAnchor, type ModCollection, type ModSummary } from "@/components/mods-logic";
 import { ModIcon } from "@/components/mods-ui";
 
 type T = Messages["mods"]["list"]["collections"];
@@ -14,8 +14,18 @@ type T = Messages["mods"]["list"]["collections"];
 export function CollectionCard({ collection, members, t }: { collection: ModCollection; members: ModSummary[]; t: T }) {
   const [open, setOpen] = useState(false);
   const panel = useId();
+  const anchor = collectionAnchor(collection.id);
+  // A member's "Part of" tag links here (/mods#collection-<id>): the card it names opens.
+  useEffect(() => {
+    const openIfNamed = () => {
+      if (window.location.hash === `#${anchor}`) setOpen(true);
+    };
+    openIfNamed();
+    window.addEventListener("hashchange", openIfNamed);
+    return () => window.removeEventListener("hashchange", openIfNamed);
+  }, [anchor]);
   return (
-    <div className="rounded-2xl border border-line/60 bg-surface transition-colors hover:border-accent/50">
+    <div id={anchor} className="scroll-mt-28 rounded-2xl border border-line/60 bg-surface transition-colors hover:border-accent/50">
       <button
         type="button"
         aria-expanded={open}
