@@ -135,7 +135,6 @@ export function ModAccount() {
             When you create a project, your login and account number go into its registry entry as its owner. Each submission opens a public pull request on
             GitHub; the registry opens it and credits you as the submitter.
           </Kept>
-          <Kept k="Ratings">Each rating is stored with your account number, so you can change it later.</Kept>
           <Kept k="Your avatar">Loaded from GitHub through playsunrise.net, which keeps a cached copy of the image.</Kept>
         </dl>
         <p className="mt-3 text-[13px] text-muted">
