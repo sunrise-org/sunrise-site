@@ -127,7 +127,11 @@ arriving and leaving; `client_block_changed(dimension, pos, old, new, predicted)
 held column that changes state, after the write, so `host.level(dimension)` already reads `new` there:
 
 ```rust
-fn client_block_changed(&self, _host: &dyn ClientHost, event: &mut ClientBlockChangedEvent<'_>) {
+fn client_block_changed(
+    &self,
+    _host: &dyn ClientHost,
+    event: &mut ClientBlockChangedEvent<'_>,
+) {
     // The chunk to redraw: [x, z], in chunks.
     self.stale(event.dimension, [event.pos.x >> 4, event.pos.z >> 4]);
 }

@@ -8,7 +8,11 @@ the same recipe view the game's own panel uses, so a mod never draws a second re
 ```rust
 use mod_api::{RecipeLayout, RecipePage, RecipeResult, RecipeView};
 
-fn show_planks(host: &mut dyn mod_api::ClientHost, log: mod_api::Stack, planks: mod_api::Stack) {
+pub fn show_planks(
+    host: &mut dyn mod_api::ClientHost,
+    log: mod_api::Stack,
+    planks: mod_api::Stack,
+) {
     let craft = RecipeView::grid(1, 1)
         .with_slots(vec![vec![log.clone()]])
         .with_results(vec![RecipeResult::new(vec![planks])]);

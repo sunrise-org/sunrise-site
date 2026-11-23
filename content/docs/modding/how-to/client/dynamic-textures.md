@@ -7,24 +7,29 @@ each one under a name and draws it as a GUI sprite. This is vanilla's `DynamicTe
 the GUI atlas, so it draws as any other GUI sprite.
 
 ```rust
-use mod_api::prelude::*;
-use mod_api::{DynamicTextureError, Identifier};
+use mod_api::{ClientHost, DynamicTextureError, GuiRenderPostEvent, Hooks, Identifier};
 
 const PANEL: &str = "mymod:dynamic/panel";
 
 /// Bake the panel once: 64 by 32 pixels, row by row from the top left, four bytes (RGBA) each.
-fn bake_panel(host: &mut dyn ClientHost) -> Result<(), DynamicTextureError> {
+pub fn bake_panel(host: &mut dyn ClientHost) -> Result<(), DynamicTextureError> {
     let (width, height) = (64, 32);
     let rgba = [24, 24, 48, 230].repeat(width * height);
     let id = Identifier::parse(PANEL).unwrap();
     host.create_dynamic_texture(&id, width as u32, height as u32, &rgba)
 }
 
-fn gui_render_post(&self, _: &dyn ClientHost, event: &mut GuiRenderPostEvent<'_>) {
-    // The whole image (`src` in its own pixels), stretched over 128 by 64 GUI pixels.
-    event
-        .batch
-        .sprite(PANEL, [0.0, 0.0, 64.0, 32.0], [8.0, 8.0, 128.0, 64.0], None);
+#[derive(Default)]
+struct PanelHud;
+
+#[mod_api::sunrise_mod]
+impl Hooks for PanelHud {
+    fn gui_render_post(&self, _: &dyn ClientHost, event: &mut GuiRenderPostEvent<'_>) {
+        // The whole image (`src` in its own pixels), stretched over 128 by 64 GUI pixels.
+        event
+            .batch
+            .sprite(PANEL, [0.0, 0.0, 64.0, 32.0], [8.0, 8.0, 128.0, 64.0], None);
+    }
 }
 ```
 
@@ -107,16 +112,33 @@ both sign faces. Each call sees one translated, styled `event.run` with legacy f
 runs before wrapping, width measurement and bidi reordering, not for each glyph as it is painted.
 
 ```rust
-use mod_api::prelude::*;
-use mod_api::{Identifier, InlineImageReplacement, SubstituteInlineImagesEvent};
+use mod_api::{
+    ClientHost, Hooks, Identifier, InlineImageReplacement, SubstituteInlineImagesEvent,
+};
 
-fn substitute_inline_images(&self, _: &dyn ClientHost, event: &mut SubstituteInlineImagesEvent<'_>) {
-    let sprite = Identifier::parse("mymod:dynamic/star").unwrap();
-    for (start, matched) in event.run.match_indices(":star:") {
-        let (Ok(start), Ok(end)) = (u32::try_from(start), u32::try_from(start + matched.len())) else {
-            continue;
-        };
-        event.images.push(InlineImageReplacement { start, end, sprite: sprite.clone() });
+#[derive(Default)]
+struct StarImages;
+
+#[mod_api::sunrise_mod]
+impl Hooks for StarImages {
+    fn substitute_inline_images(
+        &self,
+        _: &dyn ClientHost,
+        event: &mut SubstituteInlineImagesEvent<'_>,
+    ) {
+        let sprite = Identifier::parse("mymod:dynamic/star").unwrap();
+        for (start, matched) in event.run.match_indices(":star:") {
+            let (Ok(start), Ok(end)) =
+                (u32::try_from(start), u32::try_from(start + matched.len()))
+            else {
+                continue;
+            };
+            event.images.push(InlineImageReplacement {
+                start,
+                end,
+                sprite: sprite.clone(),
+            });
+        }
     }
 }
 ```
