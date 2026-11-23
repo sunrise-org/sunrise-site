@@ -11,15 +11,15 @@ import NotFound from "@/routes/not-found";
 
 type Shown = { state: "loading" } | { state: "unreachable" } | { state: "missing" } | { state: "found"; p: ModProject; rating: Rating | null };
 
-// The page for a mod listed since the last build: Caddy serves this file for a /mods/<id> with no page of its own
-// (scripts/caddyfile.mjs), and it reads the registry now. An id the registry doesn't have either gets the 404 page's text.
+// The page for a mod listed since the last build: Caddy serves this file for a /mods/<slug> with no page of its own
+// (scripts/caddyfile.mjs), and it reads the registry now. An address the registry doesn't have either gets the 404 page's text.
 export function ModLive({ t, lostTitle }: { t: Messages["mods"]["live"]; lostTitle: string }) {
   const [shown, setShown] = useState<Shown>({ state: "loading" });
   useEffect(() => {
-    const id = decodeURIComponent(window.location.pathname.split("/")[2] ?? "");
+    const slug = window.location.pathname.split("/")[2] ?? "";
     void Promise.all([getMods(), getModRatings()]).then(([mods, ratings]) => {
       if (!mods) return setShown({ state: "unreachable" });
-      const p = mods.find((m) => m.id === id);
+      const p = mods.find((m) => m.slug === slug);
       if (!p) {
         document.title = lostTitle;
         return setShown({ state: "missing" });

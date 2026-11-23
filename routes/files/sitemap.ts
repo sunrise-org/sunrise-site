@@ -45,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: KEY_DOCS.has(doc.slug) ? 0.8 : 0.6,
     })),
     ...(mods ?? []).map((p) => ({
-      url: absolute(`/mods/${p.id}`),
+      url: absolute(`/mods/${p.slug}`),
       lastModified: p.versions[0]?.published,
       changeFrequency: "weekly" as const,
       priority: 0.5,

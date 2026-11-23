@@ -3,6 +3,8 @@ import {
   KINDS,
   PAGES,
   REGISTRY_ID,
+  REGISTRY_SLUG,
+  withDependencyPages,
   pageImage,
   readCollections,
   readRevoked,
@@ -47,7 +49,7 @@ function readRelease(raw: unknown): ModVersion | null {
     dependencies: (Array.isArray(r.dependencies) ? r.dependencies : []).flatMap((d): ModDependency[] => {
       const dep = row(d);
       if (!dep || typeof dep.mod !== "string" || typeof dep.version !== "string") return [];
-      return [{ mod: dep.mod, version: dep.version, project: text(dep.project), required: dep.required === true }];
+      return [{ mod: dep.mod, version: dep.version, project: typeof dep.project === "string" && REGISTRY_ID.test(dep.project) ? dep.project : undefined, required: dep.required === true }];
     }),
     // The file's name is the last part of its address; a link the site service blanked (a takedown) has none.
     file: { name: file.url.split("/").pop() ?? "", url: file.url, size: file.size, sha256: file.sha256, attestation: text(file.attestation) ?? "" },
@@ -57,13 +59,14 @@ function readRelease(raw: unknown): ModVersion | null {
 // The one place the index's shape is read: a project that isn't the shape the registry writes is left out.
 function readProject(raw: unknown): ModProject | null {
   const p = row(raw);
-  if (!p || typeof p.id !== "string" || !REGISTRY_ID.test(p.id) || typeof p.kind !== "string" || !KNOWN.has(p.kind)) return null;
+  if (!p || typeof p.id !== "string" || !REGISTRY_ID.test(p.id) || typeof p.slug !== "string" || !REGISTRY_SLUG.test(p.slug) || typeof p.kind !== "string" || !KNOWN.has(p.kind)) return null;
   if (typeof p.name !== "string" || typeof p.mod !== "string" || typeof p.license !== "string" || !Array.isArray(p.releases)) return null;
   // The index lists a project's releases oldest first.
   const versions = p.releases.flatMap((r) => readRelease(r) ?? []).reverse();
   if (!versions.length) return null;
   return {
     id: p.id,
+    slug: p.slug,
     mod: p.mod,
     kind: p.kind,
     name: p.name,
@@ -87,9 +90,11 @@ function readIndex(index: unknown): { projects: ModProject[]; collections: ModCo
   const i = row(index);
   if (!i || i.schema !== SCHEMA || !Array.isArray(i.projects)) return null;
   // A taken-down file is never offered: its release goes, and so does a project with none left.
-  const kept = withoutRevoked(
-    i.projects.flatMap((p) => readProject(p) ?? []),
-    readRevoked(i.revoked),
+  const kept = withDependencyPages(
+    withoutRevoked(
+      i.projects.flatMap((p) => readProject(p) ?? []),
+      readRevoked(i.revoked),
+    ),
   );
   return { projects: kept, collections: readCollections(i.collections, kept) };
 }
@@ -125,9 +130,9 @@ async function getModRatingsUncached(): Promise<Ratings | null> {
 }
 export const getModRatings = cached("getModRatings", getModRatingsUncached);
 
-export async function getMod(id: string) {
+export async function getMod(slug: string) {
   const mods = await getMods();
-  return mods?.find((p) => p.id === id) ?? null;
+  return mods?.find((p) => p.slug === slug) ?? null;
 }
 
 async function getModPolicyUncached(): Promise<string | null> {

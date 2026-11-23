@@ -354,12 +354,12 @@ export function ModView({ p, rating, head }: { p: ModProject; rating: Rating | n
                 </div>
               )}
               {v.dependencies.length > 0 && (
-                <Part title="Its mods">
+                <Part title="Dependencies">
                   <ul className="space-y-2 text-[16px]">
                     {v.dependencies.map((d) => (
                       <li key={d.mod}>
-                        {d.project ? (
-                          <Link href={`/mods/${d.project}`} className={LINK}>
+                        {d.page ? (
+                          <Link href={`/mods/${d.page}`} className={LINK}>
                             {d.mod}
                           </Link>
                         ) : (

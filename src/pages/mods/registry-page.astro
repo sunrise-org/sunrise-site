@@ -5,8 +5,8 @@ import { getMessages } from "@/components/i18n";
 import { ModLive } from "@/components/mod-live";
 import { renderPage } from "@/lib/render";
 
-// Caddy serves this file for a /mods/<id> that has no built page: a mod listed since the build (scripts/caddyfile.mjs).
-// Its name has a hyphen, which no mod id has, so it never stands for a mod.
+// Caddy serves this file for a /mods/<slug> that has no built page: a mod listed since the build (scripts/caddyfile.mjs).
+// A built page is tried first, so this file's own address never stands for a mod.
 const { mods, notFound } = getMessages("en");
 const body = await renderPage(createElement(ModLive, { t: mods.live, lostTitle: `${notFound.title} | Sunrise` }), "/mods");
 ---

@@ -1,5 +1,6 @@
 export type ModFile = { name: string; url: string; size: number; sha256: string; attestation: string };
-export type ModDependency = { mod: string; version: string; project?: string; required: boolean };
+/** A mod a release needs. `project` is the ID of the registry project that provides it; `page` is that project's page address, set only when the index lists it. */
+export type ModDependency = { mod: string; version: string; project?: string; page?: string; required: boolean };
 /** A release of a project, as the registry's index lists it (sunrise-mods `v2/index.signed`, `releases`). */
 export type ModVersion = {
   version: string;
@@ -15,6 +16,8 @@ export type ModVersion = {
 export type ModProject = {
   /** The registry's project ID: eight base62 characters. */
   id: string;
+  /** Its page address, `/mods/<slug>` (sunrise-mods docs/registry-v2.md, reader rule 6). */
+  slug: string;
   /** The mod's own id, from its manifest. */
   mod: string;
   kind: string;
@@ -36,6 +39,7 @@ export type ModProject = {
 };
 export type ModSummary = {
   id: string;
+  slug: string;
   kind: string;
   name: string;
   summary: string;
@@ -151,6 +155,8 @@ export const https = (url?: string) => (typeof url === "string" && url.startsWit
 const strings = (list: unknown) => (Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : []);
 /** A registry ID (a project's or a collection's): eight base62 characters. */
 export const REGISTRY_ID = /^[A-Za-z0-9]{8}$/;
+/** A project's page address, as the registry's check accepts it (sunrise-mods bot `schema.rs`, `Slug`). */
+export const REGISTRY_SLUG = /^[a-z0-9_-]+$/;
 /** Where the registry publishes the index and every page image it names by path. */
 export const PAGES = "https://sunrise-org.github.io/sunrise-mods/v2/";
 const PAGE_IMAGE = /^pages\/[A-Za-z0-9]{8}\/[0-9a-f]{64}\.(png|jpg)$/;
@@ -171,6 +177,7 @@ export function ratingOf(ratings: Ratings | null, id: string): Rating | null {
 export function summarize(p: ModProject): ModSummary {
   return {
     id: p.id,
+    slug: p.slug,
     kind: p.kind,
     name: p.name,
     summary: p.summary ?? "",
@@ -275,6 +282,13 @@ export function revocationOf(revoked: readonly Revocation[], id: string, sha256:
 export function withoutRevoked(projects: ModProject[], revoked: readonly Revocation[]): ModProject[] {
   if (!revoked.length) return projects;
   return projects.map((p) => ({ ...p, versions: p.versions.filter((v) => !revocationOf(revoked, p.id, v.file.sha256)) })).filter((p) => p.versions.length > 0);
+}
+
+/** Sets each dependency's `page` to the page address of the listed project that provides it; one whose project isn't listed has none. */
+export function withDependencyPages(projects: ModProject[]): ModProject[] {
+  const pages = new Map(projects.map((p) => [p.id, p.slug]));
+  const paged = (d: ModDependency) => ({ ...d, page: d.project === undefined ? undefined : pages.get(d.project) });
+  return projects.map((p) => ({ ...p, versions: p.versions.map((v) => ({ ...v, dependencies: v.dependencies.map(paged) })) }));
 }
 
 /** The index's takedowns that have the shape the launcher reads; anything else is left out. */

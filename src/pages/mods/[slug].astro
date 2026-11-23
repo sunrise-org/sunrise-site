@@ -5,9 +5,9 @@ import { routeElement, routeMetadata, routeParams } from "@/lib/route";
 import { renderPage } from "@/lib/render";
 
 export async function getStaticPaths() {
-  return (await routeParams(route)).filter((p) => p.id !== "__none__").map((p) => ({ params: { id: p.id } }));
+  return (await routeParams(route)).filter((p) => p.slug !== "__none__").map((p) => ({ params: { slug: p.slug } }));
 }
-const params = { id: Astro.params.id! };
+const params = { slug: Astro.params.slug! };
 const metadata = await routeMetadata(route, params);
 const body = await renderPage(routeElement(route, params), Astro.url.pathname, "en");
 ---

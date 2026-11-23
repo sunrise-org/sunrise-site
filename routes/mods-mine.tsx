@@ -17,6 +17,7 @@ export const metadata = {
 function owned(p: ModProject): OwnedProject {
   return {
     id: p.id,
+    slug: p.slug,
     name: p.name,
     kind: p.kind,
     icon: https(p.icon),

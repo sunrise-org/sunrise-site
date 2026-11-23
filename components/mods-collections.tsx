@@ -51,7 +51,7 @@ export function CollectionCard({ collection, members, t }: { collection: ModColl
           {members.map((m) => (
             <li key={m.id} className="min-w-0">
               <Link
-                href={`/mods/${m.id}`}
+                href={`/mods/${m.slug}`}
                 className="flex items-center gap-3 rounded-xl p-2 outline-none transition-colors hover:bg-lavender focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <ModIcon id={m.id} icon={m.icon} size={40} />

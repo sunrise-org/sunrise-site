@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calendarDate, collectionsByMember, ratingsOpen, readCollections, revocationOf, sortsFor, withoutRevoked, type ModProject } from "./mods-logic.ts";
+import { calendarDate, collectionsByMember, ratingsOpen, readCollections, revocationOf, sortsFor, withDependencyPages, withoutRevoked, type ModDependency, type ModProject } from "./mods-logic.ts";
 
 const version = (v: string, sha256: string) => ({
   version: v,
   sunrise: "nightly-2026-11-20-9425651",
   fits: [],
-  dependencies: [],
+  dependencies: [] as ModDependency[],
   file: { name: `x-${v}.smod`, url: "", size: 1, sha256, attestation: "" },
 });
-const project = (id: string, ...versions: ReturnType<typeof version>[]): ModProject => ({ id, mod: id, kind: "mod", name: id, license: "MIT", repository: "a/b", versions });
+const project = (id: string, ...versions: ReturnType<typeof version>[]): ModProject => ({ id, slug: `${id}-page`, mod: id, kind: "mod", name: id, license: "MIT", repository: "a/b", versions });
 
 test("a taken-down file leaves its version out, and a project with nothing left goes", () => {
   const projects = [project("a", version("2.0.0", "AA"), version("1.0.0", "bb")), project("b", version("1.0.0", "cc")), project("c", version("1.0.0", "dd"))];
@@ -22,6 +22,17 @@ test("a taken-down file leaves its version out, and a project with nothing left 
     ],
   );
   assert.equal(revocationOf([{ project: "c", sha256: "DD", reason: "malware" }], "c", "dd")?.reason, "malware");
+});
+
+test("a dependency links to its project's page only when that project is listed", () => {
+  const needs = { ...version("1.0.0", "aa"), dependencies: [
+    { mod: "lib", version: "^1", project: "b", required: true },
+    { mod: "gone", version: "^1", project: "x", required: true },
+    { mod: "outside", version: "*", required: false },
+  ] };
+  const [a, b] = withDependencyPages([project("a", needs), project("b", version("1.0.0", "bb"))]);
+  assert.deepEqual(a.versions[0].dependencies.map((d) => [d.mod, d.page]), [["lib", "b-page"], ["gone", undefined], ["outside", undefined]]);
+  assert.deepEqual(b.versions[0].dependencies, []);
 });
 
 test("only a real calendar day counts as a date", () => {

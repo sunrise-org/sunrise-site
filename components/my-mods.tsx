@@ -15,6 +15,7 @@ export type OwnedVersion = {
 /** A listed project, with the owners the index names, for "Your mods". */
 export type OwnedProject = {
   id: string;
+  slug: string;
   name: string;
   kind: string;
   icon: string;
@@ -37,7 +38,7 @@ function Project({ p }: { p: OwnedProject }) {
         <ModIcon id={p.id} icon={p.icon} size={56} className="shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-xl font-semibold tracking-[-0.01em] text-foreground">
-            <Link href={`/mods/${encodeURIComponent(p.id)}`} className="hover:underline">
+            <Link href={`/mods/${p.slug}`} className="hover:underline">
               {p.name}
             </Link>
           </h3>
