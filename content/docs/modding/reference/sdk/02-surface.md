@@ -13,16 +13,16 @@ Schema 3. The counts are of the commit this book was built from.
 
 | Record | Id | Count |
 |---|---|---|
-| Hook: a moment the game tells mods about | `hook:<name>` | 764 |
+| Hook: a moment the game tells mods about | `hook:<name>` | 765 |
 | An argument or the output of a hook | `hook:<name>.<argument>` | 2639 |
-| Trait of the API | `trait:<path>` | 281 |
-| Method of a trait | `method:<trait path>::<name>` | 1862 |
+| Trait of the API | `trait:<path>` | 282 |
+| Method of a trait | `method:<trait path>::<name>` | 1865 |
 | Associated type or const of a trait | `assoc:<trait path>::<name>` | 11 |
-| Inherent method or const of an API type, or of a trait object | `handle:<type or trait path>::<name>` | 2381 |
+| Inherent method or const of an API type, or of a trait object | `handle:<type or trait path>::<name>` | 2383 |
 | Free function | `fn:<path>` | 74 |
 | Macro | `macro:<path>` | 4 |
-| Type | `type:<path>` | 1913 |
-| Public field or variant of a type | `type:<path>.<field or variant>` | 7222 |
+| Type | `type:<path>` | 1916 |
+| Public field or variant of a type | `type:<path>.<field or variant>` | 7230 |
 | Part kind | `part:<kind>` | 6 |
 | Capability | `capability:<key>` | 12 |
 | Behaviour: a promise that is no type or signature | `behaviour:<name>` | 16 |
