@@ -5,7 +5,7 @@ Register a public GitHub repository once, then publish each version from that re
 ## 1. Prepare the repository
 
 1. Put your mod in a public GitHub repository where you have admin access. Commit its `sunrise-mod.toml` and, for a native mod, its source and lockfile.
-2. Add `page.toml` beside the manifest. It needs a summary of at least 25 characters, a Markdown description of at least 125 characters and at least one PNG or JPEG screenshot under `page/`. You can use up to eight categories from the [registry's categories](https://github.com/sunrise-org/sunrise-mods/blob/main/registry/categories.toml) for your mod kind. For example:
+2. Add `page.toml` beside the manifest. It needs a summary of at least 25 characters, a Markdown description of at least 125 characters and at least one PNG or JPEG screenshot under `page/`, each at most 5 MiB. You can use up to eight categories from the [registry's categories](https://github.com/sunrise-org/sunrise-mods/blob/main/registry/categories.toml) for your mod kind. For example:
 
    ```toml
    summary = "Shows recipes and uses for every item."
