@@ -1,16 +1,17 @@
 // Copies the modding book (docs/modding/src) of a game checkout into content/docs/modding, at one commit.
-//   node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo] [--accept-svg <name>]...
+//   node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo] [--generated <dir>] [--accept-svg <name>]...
 // The site has no mdBook, so the copy differs from the source in these ways:
 // - {{#include file:anchor}} lines are replaced by the code they name;
-// - the tables mdBook's sdk-tables preprocessor generates ({{#sdk-…}}) become a note that the book build makes them;
+// - --generated supplies SDK table Markdown (sdk-tables.json) and the two generated reference chapters at that commit;
+//   without a generated table, its marker becomes a note that the book build makes it;
 // - the book's images are copied to public/media/docs/modding: raster images byte for byte, and only if their bytes
 //   match their type (scripts/docs-sync-scope.mjs). SVG is never copied: an SVG whose renamed text equals the copy
 //   already in the site (reviewed into main) stays, and a new or changed one fails unless a person names it (--accept-svg);
 // - prose says Sunrise where the book says Horizon, and playsunrise.net where it says playhorizon.dev (sunriseNaming
 //   below). Code, file, crate and binary names stay;
 // - docs/modding/redirects.json is checked against the pages and copied as redirects.json ({} when the book has none).
-// Everything it reads is a regular blob (100644 or 100755) of the pinned commit, pages, images and includes alike: a
-// symlink, gitlink or tree where a file should be fails the sync, as does any name docs-sync-scope.mjs's safeRelative
+// Book sources, images and includes are regular blobs (100644 or 100755) of the pinned commit: a symlink, gitlink
+// or tree where a file should be fails the sync, as does any name docs-sync-scope.mjs's safeRelative
 // refuses, two images with the same name in different folders, or a destination folder reached through a symlink.
 // components/modding-docs.ts turns the copies into pages.
 import { execFileSync } from "node:child_process";
@@ -20,11 +21,16 @@ import { bookRedirectProblems, canonical, parseBookRedirects } from "./book-redi
 import { inertMedia, safeRelative } from "./docs-sync-scope.mjs";
 
 const args = process.argv.slice(2);
+const generatedIndex = args.indexOf("--generated");
+const generated = generatedIndex < 0 ? undefined : args.splice(generatedIndex, 2)[1];
 const acceptSvg = new Set();
 for (let i = args.indexOf("--accept-svg"); i >= 0; i = args.indexOf("--accept-svg")) acceptSvg.add(args.splice(i, 2)[1]);
 const [checkout, rev, repo = "sunrise-org/sunrise"] = args;
-if (!checkout || !rev || [...acceptSvg].some((n) => !n?.endsWith(".svg"))) {
-  console.error("usage: node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo] [--accept-svg <name>.svg]...");
+if (
+  !checkout || !rev || [...acceptSvg].some((n) => !n?.endsWith(".svg")) ||
+  (generatedIndex >= 0 && (!generated || generated.startsWith("--") || args.includes("--generated")))
+) {
+  console.error("usage: node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo] [--generated <dir>] [--accept-svg <name>.svg]...");
   process.exit(2);
 }
 
@@ -121,6 +127,35 @@ function sunriseNaming(text) {
     .join("\n");
 }
 
+function generatedFile(name) {
+  if (!generated) return;
+  const path = join(generated, name);
+  const parent = lstatSync(dirname(path), { throwIfNoEntry: false });
+  if (!parent) return;
+  if (!parent.isDirectory()) throw new Error(`${dirname(path)} is not a real directory`);
+  const file = lstatSync(path, { throwIfNoEntry: false });
+  if (!file) return;
+  if (!file.isFile()) throw new Error(`${path} is not a regular file`);
+  return readFileSync(path, "utf8").replace(/\r\n?/g, "\n");
+}
+
+const sdkTables = new Map();
+const sdkJson = generatedFile("sdk-tables.json");
+if (sdkJson !== undefined) {
+  const tables = JSON.parse(sdkJson);
+  if (!tables || typeof tables !== "object" || Array.isArray(tables)) throw new Error("sdk-tables.json must be an object of Markdown tables");
+  for (const name of ["assets", "routes", "hosts", "surface"]) {
+    const key = `sdk-${name}`;
+    const marker = `{{#${key}}}`;
+    const supplied = [marker, key, name].find((k) => Object.hasOwn(tables, k));
+    if (!supplied) continue;
+    const table = tables[supplied];
+    if (typeof table !== "string" || !table.trim()) throw new Error(`sdk-tables.json: ${supplied} must be nonempty Markdown`);
+    sdkTables.set(marker, table.replace(/\r\n?/g, "\n").trimEnd());
+  }
+}
+const sdkPlaceholder = `This table is generated when the book is built with mdBook from [\`docs/modding\`](${GAME}/tree/main/docs/modding), so this copy doesn't show it.`;
+
 // Checked before deleting, so a symlinked folder never sends the delete elsewhere.
 for (const root of [OUT, MEDIA]) destination(root, "x");
 const tree = [...entries.keys()].filter((f) => f.startsWith(`${SRC}/`));
@@ -130,19 +165,33 @@ for (const path of tree) {
   const { mode, type } = entries.get(path);
   if (type !== "blob" || (mode !== "100644" && mode !== "100755")) throw new Error(`${path} is mode ${mode} ${type}, not a regular file`);
 }
-const files = tree.filter((f) => f.endsWith(".md"));
 const pages = new Map();
-for (const path of files) {
+for (const path of tree.filter((f) => f.endsWith(".md"))) {
   // Keep the indentation of the include line on every line it brings in: a block inside a list item stays in it.
   const text = show(path)
     .replace(/^([ \t]*)\{\{#(?:rustdoc_)?include ([^ }]+)\s*\}\}$/gm, (_, pad, target) =>
       include(path, target).split("\n").map((l) => (l ? pad + l : l)).join("\n"),
     )
-    .replace(/^\{\{#(sdk-[a-z]+)\}\}$/gm, `This table is generated when the book is built with mdBook from [\`docs/modding\`](${GAME}/tree/main/docs/modding), so this copy doesn't show it.`);
-  pages.set(destination(OUT, path.slice(SRC.length + 1)), sunriseNaming(text));
+    .replace(/^\{\{#sdk-[a-z]+\}\}$/gm, (marker) => sdkTables.get(marker) ?? sdkPlaceholder);
+  pages.set(path.slice(SRC.length + 1), sunriseNaming(text));
 }
+const generatedLinks = new Map();
+for (const [title, name] of [
+  ["Hook notes", "reference/hook-notes.md"],
+  ["NeoForge counterparts", "reference/neoforge-counterparts.md"],
+]) {
+  const chapter = generatedFile(name);
+  if (chapter === undefined) continue;
+  pages.set(name, sunriseNaming(chapter));
+  generatedLinks.set(`- [${title}]()`, `- [${title}](${name})`);
+}
+const summary = pages.get("SUMMARY.md");
+if (summary !== undefined && generatedLinks.size) {
+  pages.set("SUMMARY.md", summary.replace(/^- \[[^\]\n]+\]\(\)$/gm, (draft) => generatedLinks.get(draft) ?? draft));
+}
+const pageWrites = [...pages].map(([name, text]) => [destination(OUT, name), text]);
 const redirects = entries.has(REDIRECTS) ? parseBookRedirects(show(REDIRECTS), REDIRECTS) : {};
-const wrong = bookRedirectProblems(redirects, files.map((f) => f.slice(SRC.length + 1)));
+const wrong = bookRedirectProblems(redirects, [...pages.keys()]);
 if (wrong.length) throw new Error(`${REDIRECTS} at ${commit.slice(0, 7)}:\n${wrong.join("\n")}`);
 // The SVGs already in the site: the only SVG bytes a sync may write, unless a person names one with --accept-svg.
 const reviewed = new Map();
@@ -174,7 +223,7 @@ if (acceptSvg.size) throw new Error(`--accept-svg names ${[...acceptSvg].join(",
 // Nothing is deleted until everything above is read and checked, so a failed sync leaves the copy as it was.
 rmSync(OUT, { recursive: true, force: true });
 rmSync(MEDIA, { recursive: true, force: true });
-for (const [out, text] of pages) {
+for (const [out, text] of pageWrites) {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, text);
 }
@@ -185,4 +234,4 @@ for (const [out, bytes] of media) {
 mkdirSync(OUT, { recursive: true });
 writeFileSync(destination(OUT, "redirects.json"), canonical(redirects));
 writeFileSync(destination(OUT, "source.json"), `${JSON.stringify({ repo, commit, path: SRC }, null, 2)}\n`);
-console.log(`${files.length} pages, ${images.length} images and ${Object.keys(redirects).length} redirects from ${repo}@${commit.slice(0, 7)}`);
+console.log(`${pages.size} pages, ${images.length} images and ${Object.keys(redirects).length} redirects from ${repo}@${commit.slice(0, 7)}`);
