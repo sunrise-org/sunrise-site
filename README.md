@@ -104,7 +104,7 @@ rules and the `sunrise-sunny` App stay as they are:
 src/pages/          Astro routes: one small file per page, which renders a module from routes/
 src/layouts/        Document.astro (<html>, <head> from the page's metadata), Page.astro and PerfPage.astro (their client script)
 src/content.config.ts   the docs collection: content/docs/**/*.md as written
-routes/             the Next.js pages as they were (metadata, generateStaticParams, the page component), and routes/files/ (sitemap, robots, manifest, llms.txt)
+routes/             the Next.js pages as they were (metadata, generateStaticParams, the page component), and routes/files/ (sitemap, robots, manifest)
 components/         every section, page part and data loader, as on the Next.js site
 perf/               the perf viewer (/perf and /perf/c/<id>)
 lib/                helpers: head.ts (metadata to <head> tags in Next.js's order), render.ts, live.ts, cache.ts, navigation.ts
