@@ -22,8 +22,8 @@ export function ModSubmitForm({ t }: { t: Text }) {
     const options = { credentials: "same-origin", cache: "no-store", signal: abort.signal } as const;
     const query = new URLSearchParams(window.location.search);
     const report = query.get("problem");
-    if (report) setProblem(report);
     fetch(`${API}/me`, options).then(async (r) => {
+      if (report) setProblem(report);
       if (r.status === 401) return setMe(null);
       if (!r.ok) throw new Error("session");
       const account = (await r.json()) as Me;
