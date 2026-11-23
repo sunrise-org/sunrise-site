@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,7 +16,20 @@ const here = new URL("../public/", import.meta.url).pathname;
 const SH = join(here, "install.sh");
 const PS1 = join(here, "install.ps1");
 const FILES = ["sunrise-launcher-linux-x86_64.AppImage", "sunrise-launcher-macos-arm64.dmg", "sunrise-launcher-setup.exe"];
-const body = (version, name) => `fake ${name} ${version}\n`;
+// The fake AppImage is a script: --appimage-extract 'usr/share/icons/*' writes the icons the real one ships (some
+// sizes and the SVG), plus a badly named folder and a symlink the installer must skip; with FAKE_NO_ICONS it fails.
+const APPIMAGE = [
+  "#!/bin/sh",
+  '[ "$1" = --appimage-extract ] || exit 0',
+  '[ -z "${FAKE_NO_ICONS:-}" ] || exit 1',
+  "d=squashfs-root/usr/share/icons/hicolor",
+  'for s in 24x24 48x48 256x256; do mkdir -p "$d/$s/apps"; printf "png %s\\n" "$s" >"$d/$s/apps/sunrise.png"; done',
+  'mkdir -p "$d/scalable/apps" "$d/a..b/apps" "$d/32x32/apps"',
+  'printf "<svg/>\\n" >"$d/scalable/apps/sunrise.svg"',
+  'printf "x\\n" >"$d/a..b/apps/sunrise.png"',
+  'ln -s /etc/hostname "$d/32x32/apps/sunrise.png"',
+].join("\n");
+const body = (version, name) => (name.endsWith(".AppImage") ? `${APPIMAGE}\n# fake ${name} ${version}\n` : `fake ${name} ${version}\n`);
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
 // The test release key the scripts trust (SUNRISE_RELEASE_KEYS), and another key nobody trusts.
@@ -94,8 +107,41 @@ test("install.sh installs the newest launcher@ release's AppImage for this user,
   assert.equal(statSync(bin).mode & 0o777, 0o755);
   const desktop = readFileSync(join(h, ".local/share/applications/sunrise-launcher.desktop"), "utf8");
   assert.match(desktop, new RegExp(`Exec="${bin}"`));
+  assert.match(desktop, /^Name=Sunrise$/m);
+  assert.match(desktop, /^Icon=net\.playsunrise\.launcher$/m, "its own icon name, not a bare 'sunrise' another app may own");
+  assert.match(desktop, /^StartupWMClass=net\.playsunrise\.launcher$/m, "the window groups under the entry");
+  const icons = join(h, ".local/share/icons/hicolor");
+  for (const size of ["24x24", "48x48", "256x256"]) assert.equal(readFileSync(join(icons, size, "apps/net.playsunrise.launcher.png"), "utf8"), `png ${size}\n`);
+  assert.equal(readFileSync(join(icons, "scalable/apps/net.playsunrise.launcher.svg"), "utf8"), "<svg/>\n");
+  assert.ok(!existsSync(join(icons, "a..b")), "a folder not named like a size is skipped");
+  assert.ok(!existsSync(join(icons, "32x32/apps/net.playsunrise.launcher.png")), "a symlink in the AppImage is skipped");
   assert.match(r.stdout, /Checked: SHA256 [0-9a-f]{64}/);
   assert.match(r.stdout, new RegExp(`Installed Sunrise launcher 1\\.10\\.0 to ${bin}`), "it says where it went");
+  assert.doesNotMatch(r.stdout, /no icon/);
+});
+
+test("install.sh run again replaces the old icons, and without icons it still installs and says so in one line", async () => {
+  wrongSums = false;
+  sigMode = "good";
+  const h = home();
+  const env = { HOME: h, SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" };
+  assert.equal((await runAsync("sh", [SH], env)).status, 0);
+  const icons = join(h, ".local/share/icons/hicolor");
+  // A size an older release had and this one doesn't.
+  mkdirSync(join(icons, "16x16/apps"), { recursive: true });
+  writeFileSync(join(icons, "16x16/apps/net.playsunrise.launcher.png"), "old\n");
+  writeFileSync(join(icons, "16x16/apps/someone-else.png"), "theirs\n");
+  assert.equal((await runAsync("sh", [SH], env)).status, 0);
+  assert.ok(!existsSync(join(icons, "16x16/apps/net.playsunrise.launcher.png")), "the old size is gone");
+  assert.ok(existsSync(join(icons, "16x16/apps/someone-else.png")), "other apps' icons stay");
+  assert.ok(existsSync(join(icons, "48x48/apps/net.playsunrise.launcher.png")));
+  const r = await runAsync("sh", [SH], { ...env, FAKE_NO_ICONS: "1" });
+  assert.equal(r.status, 0, r.stderr);
+  const desktop = readFileSync(join(h, ".local/share/applications/sunrise-launcher.desktop"), "utf8");
+  assert.doesNotMatch(desktop, /^Icon=/m, "no icon line pointing at nothing");
+  assert.match(desktop, /^StartupWMClass=net\.playsunrise\.launcher$/m);
+  assert.ok(!existsSync(join(icons, "48x48/apps/net.playsunrise.launcher.png")), "the old icons went with the old install");
+  assert.equal(r.stdout.split("\n").filter((l) => /no icon/.test(l)).length, 1, r.stdout);
 });
 
 test("install.sh refuses a file that doesn't match the release's SHA256SUMS and installs nothing", async () => {
