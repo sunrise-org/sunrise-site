@@ -197,6 +197,9 @@ ${headerLines(PRIVATE_HEADERS, "\t\t")}
 \t\t\theader @manifest Content-Type "application/manifest+json"
 \t\t\t@sitemap path /sitemap.xml
 \t\t\theader @sitemap Content-Type "application/xml"
+\t\t\t@installers path /install.sh /install.ps1 /release-keys.txt
+\t\t\theader @installers Content-Type "text/plain; charset=utf-8"
+\t\t\theader @installers Cache-Control "public, max-age=300"
 \t\t\tfile_server {
 \t\t\t\thide .*
 \t\t\t}
