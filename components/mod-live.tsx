@@ -29,7 +29,7 @@ export function ModLive({ t, lostTitle }: { t: Messages["mods"]["live"]; lostTit
     });
   }, [t, lostTitle]);
 
-  if (shown.state === "found") return <ModView p={shown.p} rating={shown.rating} editable={false} />;
+  if (shown.state === "found") return <ModView p={shown.p} rating={shown.rating} />;
   if (shown.state === "missing") return <NotFound />;
   if (shown.state === "unreachable")
     return (

@@ -1,38 +1,97 @@
 import { rawMainUrl } from "@/components/github-fresh";
-import { KINDS, readCollections, readRevoked, withoutRevoked, type ModCollection, type ModProject, type Ratings } from "@/components/mods-logic";
+import {
+  KINDS,
+  PAGES,
+  REGISTRY_ID,
+  readCollections,
+  readRevoked,
+  withoutRevoked,
+  type ModCollection,
+  type ModDependency,
+  type ModProject,
+  type ModVersion,
+  type Ratings,
+} from "@/components/mods-logic";
 import { cached } from "@/lib/cache";
 
 // In the browser both come through the site service, which caches them; MODS_INDEX_URL points a build at another index.
 const browser = typeof window !== "undefined";
-const INDEX_URL = browser ? "/api/registry/index.json" : process.env.MODS_INDEX_URL?.trim() || "https://sunrise-org.github.io/sunrise-mods/index.json";
+const INDEX_URL = browser ? "/api/registry/index.json" : process.env.MODS_INDEX_URL?.trim() || `${PAGES}index.json`;
 function ratingsUrl() {
   if (browser) return "/api/mods/ratings";
   const upstream = process.env.REGISTRY_UPSTREAM;
   if (!upstream) return "https://playsunrise.net/api/mods/ratings";
   return new URL("/api/mods/ratings", /^https?:\/\//.test(upstream) ? upstream : `http://${upstream}`).toString();
 }
-const SCHEMA = 1;
+const SCHEMA = 2;
 const KNOWN = new Set<string>(KINDS.map(([k]) => k));
 
+const text = (x: unknown) => (typeof x === "string" && x ? x : undefined);
+const texts = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === "string") : []);
+type Row = Record<string, unknown>;
+const row = (x: unknown): Row | null => (x && typeof x === "object" ? (x as Row) : null);
+
+function readRelease(raw: unknown): ModVersion | null {
+  const r = row(raw);
+  const file = row(r?.file);
+  if (!r || !file || typeof r.version !== "string" || typeof r.sunrise !== "string") return null;
+  if (typeof file.url !== "string" || typeof file.sha256 !== "string" || typeof file.size !== "number") return null;
+  return {
+    version: r.version,
+    published: text(r.published),
+    sunrise: r.sunrise,
+    fits: texts(r.fits),
+    dependencies: (Array.isArray(r.dependencies) ? r.dependencies : []).flatMap((d): ModDependency[] => {
+      const dep = row(d);
+      if (!dep || typeof dep.mod !== "string" || typeof dep.version !== "string") return [];
+      return [{ mod: dep.mod, version: dep.version, project: text(dep.project), required: dep.required === true }];
+    }),
+    // The file's name is the last part of its address; a link the site service blanked (a takedown) has none.
+    file: { name: file.url.split("/").pop() ?? "", url: file.url, size: file.size, sha256: file.sha256, attestation: text(file.attestation) ?? "" },
+  };
+}
+
+// The one place the index's shape is read: a project that isn't the shape the registry writes is left out.
+function readProject(raw: unknown): ModProject | null {
+  const p = row(raw);
+  if (!p || typeof p.id !== "string" || !REGISTRY_ID.test(p.id) || typeof p.kind !== "string" || !KNOWN.has(p.kind)) return null;
+  if (typeof p.name !== "string" || typeof p.mod !== "string" || typeof p.license !== "string" || !Array.isArray(p.releases)) return null;
+  // The index lists a project's releases oldest first.
+  const versions = p.releases.flatMap((r) => readRelease(r) ?? []).reverse();
+  if (!versions.length) return null;
+  return {
+    id: p.id,
+    mod: p.mod,
+    kind: p.kind,
+    name: p.name,
+    summary: text(p.summary),
+    description: text(p.description),
+    authors: texts(p.authors),
+    owners: texts(p.owners),
+    license: p.license,
+    homepage: text(p.homepage),
+    issues: text(p.issues),
+    source: text(p.source),
+    repository: text(row(p.repository)?.name) ?? "",
+    icon: text(p.icon) && PAGES + p.icon,
+    categories: texts(p.categories),
+    screenshots: (Array.isArray(p.screenshots) ? p.screenshots : []).flatMap((s) => {
+      const path = text(row(s)?.path);
+      return path ? [PAGES + path] : [];
+    }),
+    versions,
+  };
+}
+
 function readIndex(index: unknown): { projects: ModProject[]; collections: ModCollection[] } | null {
-  if (!index || typeof index !== "object") return null;
-  const { schema, projects, revoked } = index as { schema?: number; projects?: unknown; revoked?: unknown };
-  if (typeof schema !== "number" || schema > SCHEMA || !Array.isArray(projects)) return null;
-  // A taken-down file is never offered: its version goes, and so does a project with none left (index.md, `revoked`).
-  const listed = projects.filter(
-    (p): p is ModProject =>
-      p &&
-      typeof p === "object" &&
-      KNOWN.has(p.kind) &&
-      typeof p.name === "string" &&
-      /^[a-z0-9_]{1,64}$/.test(p.id) &&
-      Array.isArray(p.versions) &&
-      p.versions.length > 0 &&
-      typeof p.versions[0]?.file?.name === "string",
+  const i = row(index);
+  if (!i || i.schema !== SCHEMA || !Array.isArray(i.projects)) return null;
+  // A taken-down file is never offered: its release goes, and so does a project with none left.
+  const kept = withoutRevoked(
+    i.projects.flatMap((p) => readProject(p) ?? []),
+    readRevoked(i.revoked),
   );
-  const kept = withoutRevoked(listed, readRevoked(revoked));
-  // Collections come from the same index (`collections`, from sunrise-mods `collections/<id>.toml`); an older index has none.
-  return { projects: kept, collections: readCollections((index as { collections?: unknown }).collections, kept) };
+  return { projects: kept, collections: readCollections(i.collections, kept) };
 }
 
 async function getIndexUncached(): Promise<{ projects: ModProject[]; collections: ModCollection[] } | null> {

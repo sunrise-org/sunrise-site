@@ -16,7 +16,6 @@ import {
   categoryLabel,
   collectionAnchor,
   collectionsByMember,
-  count,
   matches,
   ratingOf,
   sorted,
@@ -136,7 +135,6 @@ export function ModsList({
   const comma = numberLocale !== "en-US";
   const kindName = (kind: string) => t.kindNames[kind as keyof T["kindNames"]] as string | undefined;
   const label = (slug: string) => t.categories[slug as keyof T["categories"]] ?? categoryLabel(slug);
-  const downloads = (n: number) => format(n === 1 ? t.download : t.downloads, { n: count(n, comma) });
   const [kind, setKind] = useState("all");
   const [category, setCategory] = useState("");
   const [text, setText] = useState("");
@@ -289,7 +287,6 @@ export function ModsList({
             <Stars rating={rating} className="text-muted" t={t.stars} comma={comma} />
           </Link>
         )}
-        {p.downloads > 0 && <span className="tabular-nums">{downloads(p.downloads)}</span>}
         {p.updated && <span>{date(p.updated)}</span>}
       </span>
     );

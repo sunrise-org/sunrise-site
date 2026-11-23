@@ -110,8 +110,8 @@ test("a mod id with no built page gets the page that reads the registry, before 
   // After the rewrite, in the route, so the header matches the page the address was sent to.
   assert.match(route, /rewrite @unbuiltMod \S+\s*@modPage path \/mods\/registry-page\.html \/mods\/registry-page\s*header @modPage X-Robots-Tag "noindex"/);
   const id = new RegExp(MOD_ID_PATH);
-  for (const path of ["/mods/jei", "/mods/a", "/mods/sodium_2", `/mods/${"a".repeat(64)}`]) assert.ok(id.test(path), path);
-  for (const path of ["/mods", "/mods/", "/mods/registry-page", "/mods/JEI", "/mods/jei/edit", "/mods/jei/opengraph-image", "/mods/../404", `/mods/${"a".repeat(65)}`])
+  for (const path of ["/mods/4Vdx2NAo", "/mods/abcdefgh", "/mods/12345678"]) assert.ok(id.test(path), path);
+  for (const path of ["/mods", "/mods/", "/mods/registry-page", "/mods/jei", "/mods/sodium_2", "/mods/4Vdx2NAo/edit", "/mods/4Vdx2NAo/opengraph-image", "/mods/../404", "/mods/4Vdx2NAo9"])
     assert.ok(!id.test(path), path);
 });
 

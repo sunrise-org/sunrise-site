@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { ModSkeleton, ModView } from "@/components/mod-view";
 import { getMod, getModRatings, getMods } from "@/components/mods-data";
-import { KIND_NAMES, calendarDate, https, ratingOf, safeDownloads, type ModProject } from "@/components/mods-logic";
+import { KIND_NAMES, calendarDate, https, ratingOf, type ModProject } from "@/components/mods-logic";
 import { absolute, breadcrumbs, OPERATING_SYSTEMS, pageMetadata } from "@/components/site";
 
 export async function generateStaticParams() {
@@ -50,11 +50,6 @@ function ModJsonLd({ p, rating }: { p: ModProject; rating: ReturnType<typeof rat
             author: (p.authors ?? []).map((name) => ({ "@type": "Person", name })),
             offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
             isAccessibleForFree: true,
-            interactionStatistic: {
-              "@type": "InteractionCounter",
-              interactionType: "https://schema.org/DownloadAction",
-              userInteractionCount: safeDownloads(p.downloads),
-            },
             ...(rating
               ? {
                   aggregateRating: {

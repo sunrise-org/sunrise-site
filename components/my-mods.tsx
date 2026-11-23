@@ -19,15 +19,12 @@ export type OwnedProject = {
   kind: string;
   icon: string;
   owners: string[];
-  downloads: number;
   versions: OwnedVersion[];
 };
 
 /** A pull request the submission form opened for the signed-in account (`submitted-by` in its body). */
 type Submission = { number: number; title: string; state: string; url: string };
 
-const BUTTON =
-  "inline-flex h-9 items-center rounded-lg bg-lavender px-3.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent";
 const PRIMARY =
   "inline-flex h-11 items-center rounded-lg bg-sky-surface px-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-accent/25 focus-visible:ring-2 focus-visible:ring-accent";
 const CARD = "rounded-2xl bg-surface px-5 py-5 sm:px-6";
@@ -45,13 +42,8 @@ function Project({ p }: { p: OwnedProject }) {
             </Link>
           </h3>
           <p className="mt-1 text-sm text-muted">
-            {KIND_NAMES[p.kind] ?? p.kind} · {p.downloads.toLocaleString("en-US")} downloads · <span className="font-mono">{p.id}</span>
+            {KIND_NAMES[p.kind] ?? p.kind} · <span className="font-mono">{p.id}</span>
           </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href={`/mods/${encodeURIComponent(p.id)}/edit`} className={BUTTON}>
-            Edit page
-          </Link>
         </div>
       </div>
       <table className="mt-5 w-full text-left text-[14px]">
