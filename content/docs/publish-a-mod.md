@@ -29,6 +29,26 @@ Open [Submit a mod](/mods/submit), sign in with GitHub and enter the repository 
 
 Select **Register repository** and authorize the same GitHub account. The form checks admin access and validates the release workflow, manifest and page files on the default branch. If they pass, it gives you a link to the registration pull request. Once a reviewer merges it, you can release your mod.
 
+You can also register by opening a [Register a repository](https://github.com/sunrise-org/sunrise-mods/issues/new?template=register.yml) issue on sunrise-org/sunrise-mods, from a GitHub account that administers the repository. Without a browser, for example from an agent, open it with the [GitHub CLI](https://cli.github.com/). `gh issue create --template` cannot fill an issue form's fields, so write the body with the form's headings:
+
+```sh
+gh issue create -R sunrise-org/sunrise-mods \
+  --title "Register <owner>/<repository>" \
+  --body "### Repository
+
+https://github.com/<owner>/<repository>
+
+### Package folders
+
+_No response_
+
+### Branch
+
+_No response_"
+```
+
+Leave `_No response_` under **Package folders** for a mod at the repository's root; otherwise list one folder per line, each holding a `sunrise-mod.toml`. Leave it under **Branch** unless the mod is not on the default branch. An agent then checks the repository, opens the registration pull request and answers on the issue. Registering lists nothing: your project appears on Discover once its first release is reviewed and merged.
+
 ## 3. Release
 
 Run `cargo sunrise-mod release <version>` in the package folder. It pushes a version tag (`v<version>` at the root, or `<id>/v<version>` for a subfolder). The shared GitHub Actions workflow builds and signs the package and its page using a GitHub artifact attestation. You do not need a signing key or a binary upload. A native mod ships as signed source; the launcher builds it for the player's game.
