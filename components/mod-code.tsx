@@ -3,13 +3,13 @@ import Link from "@/components/link";
 import { getMessages, type Locale } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
 
-// The hook from the "Add code to your mod" guide (content/docs/mod-code.md), as it is there.
+// The greeting hook from the modding book’s first native mod.
 const CODE = `use mod_api::{self, Hooks, PlayerLoggedInEvent, ServerHost, Text};
 
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Mod {
     /// A player joined the server: greet them.
     fn player_logged_in(
@@ -69,7 +69,7 @@ export function ModCode({ locale }: { locale: Locale }) {
             ))}
           </ul>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href={localePath(locale, "/docs/make-a-mod")} className="sun-button soft-press inline-flex h-11 items-center rounded-[10px] px-5 text-[15px] font-medium text-white">
+            <Link href={localePath(locale, "/docs/modding/start/first-mod")} className="sun-button soft-press inline-flex h-11 items-center rounded-[10px] px-5 text-[15px] font-medium text-white">
               {t.start}
             </Link>
             <Link href={localePath(locale, "/mods")} className="glass-panel soft-press inline-flex h-11 items-center rounded-[10px] border border-line px-5 text-[15px] font-medium text-foreground">

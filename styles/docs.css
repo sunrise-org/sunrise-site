@@ -168,21 +168,6 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 35%, transparent);
 }
 
-/* The modding book: a labelled divider, so it reads as Modding's reference and not as a second set of docs. */
-.docs-book-divider {
-  margin: 1.1rem 0.6rem 0.35rem;
-  padding-top: 0.9rem;
-  border-top: 1px dashed color-mix(in srgb, var(--line) 90%, transparent);
-}
-
-.docs-book-title {
-  color: var(--foreground);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 /* Four parts fit the tab bar only in short words. */
 .docs-tab {
   font-size: 12px;

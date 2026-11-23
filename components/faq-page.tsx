@@ -76,7 +76,7 @@ export function FaqPage({ locale }: { locale: Locale }) {
                   board: out(ISSUES_URL),
                   privacy: inSite("/privacy"),
                   licence: out("https://polyformproject.org/licenses/shield/1.0.0"),
-                  docs: inSite("/docs/make-a-mod"),
+                  docs: inSite("/docs/modding"),
                 })}
               </p>
             </section>

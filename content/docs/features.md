@@ -36,7 +36,7 @@ This is the biggest change Sunrise brings. It is Sunrise's mod API.
 
 `cargo sunrise-mod` packages the mod. Typed hooks let the compiler check what your code may call.
 
-[How a mod works](/docs/how-mods-work) explains the new system.
+The [modding book](/docs/modding) explains how to make content and native mods.
 
 ## What Sunrise is not
 

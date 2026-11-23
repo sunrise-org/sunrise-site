@@ -229,7 +229,7 @@ export function ModsList({
     <div className="mt-5 border-t border-line pt-4">
       <RailHeading>{t.creators}</RailHeading>
       {[
-        ["/docs/make-a-mod", t.make],
+        ["/docs/modding", t.make],
         ["/mods/mine", t.mine],
         ["/account", t.account],
         ["/mods/policy", t.policy],

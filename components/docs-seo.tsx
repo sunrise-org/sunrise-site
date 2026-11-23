@@ -12,7 +12,7 @@ const DOC_TITLES: Record<string, string> = {
   "how-sunrise-is-built": "How Sunrise is built and checked against vanilla",
   mods: "Sunrise mods and data packs: what works today",
   modpacks: "Modpacks in Sunrise: what carries over from Java packs",
-  "make-a-mod": "Make a Sunrise mod: from first file to the registry",
+  modding: "Make a Sunrise mod: from first file to the registry",
   troubleshooting: "Sunrise logs, crashes and bug reports",
   settings: "Sunrise settings: graphics, distant terrain, controllers",
 };
