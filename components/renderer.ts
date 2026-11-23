@@ -6,6 +6,8 @@ import { MOTION_KEY } from "./motion.ts";
 
 export const RENDERER_KEY = "sunrise:renderer";
 export const SLOW_CLASS = "slow-renderer";
+// Set only by public/renderer.js, before the first paint, from an earlier "fast" verdict: the entrance animations need it.
+export const FAST_CLASS = "fast-renderer";
 
 export type Verdict = "slow" | "fast";
 
@@ -44,6 +46,7 @@ export function markSlowRenderer(keep: "browser" | "session") {
     if (keep === "browser") localStorage.setItem(RENDERER_KEY, "slow");
   } catch {}
   if (slowRenderer()) return;
+  document.documentElement.classList.remove(FAST_CLASS);
   document.documentElement.classList.add(SLOW_CLASS);
   // The canvas clocks, the cat visitors and the pointer light listen for motion changes.
   window.dispatchEvent(new Event(MOTION_KEY));
