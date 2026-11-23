@@ -2,7 +2,7 @@
 //   node scripts/sync-modding-docs.mjs <checkout> <commit> [owner/repo] [--generated <dir>] [--accept-svg <name>]...
 // The site has no mdBook, so the copy differs from the source in these ways:
 // - {{#include file:anchor}} lines are replaced by the code they name;
-// - --generated supplies SDK table Markdown (sdk-tables.json) and the two generated reference chapters at that commit;
+// - --generated supplies SDK table Markdown (sdk-tables.json) and the generated reference chapters at that commit;
 //   without a generated table, its marker becomes a note that the book build makes it;
 // - the book's images are copied to public/media/docs/modding: raster images byte for byte, and only if their bytes
 //   match their type (scripts/docs-sync-scope.mjs). SVG is never copied: an SVG whose renamed text equals the copy
@@ -189,6 +189,7 @@ for (const path of tree.filter((f) => f.endsWith(".md"))) {
 }
 const generatedLinks = new Map();
 for (const [title, name] of [
+  ["API reference", "reference/api-reference.md"],
   ["Hook notes", "reference/hook-notes.md"],
   ["NeoForge counterparts", "reference/neoforge-counterparts.md"],
 ]) {

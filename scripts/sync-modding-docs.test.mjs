@@ -8,7 +8,7 @@ import { markdown } from "../components/docs-markdown.ts";
 import { book } from "../components/modding-docs.ts";
 
 const TABLES = ["assets", "routes", "hosts", "surface"];
-const SUMMARY = "# Summary\n\n[Intro](introduction.md)\n\n# Reference\n\n- [SDK](reference/sdk.md)\n- [Hook notes]()\n- [NeoForge counterparts]()\n";
+const SUMMARY = "# Summary\n\n[Intro](introduction.md)\n\n# Reference\n\n- [API reference]()\n- [SDK](reference/sdk.md)\n- [Hook notes]()\n- [NeoForge counterparts]()\n";
 const PLACEHOLDER = "This table is generated when the book is built with mdBook";
 
 function fixture(t) {
@@ -44,22 +44,37 @@ function fixture(t) {
   };
 }
 
-test("sync imports SDK tables and lists both generated reference chapters in the rendered book", (t) => {
+test("sync imports SDK tables and lists all generated reference chapters in the rendered book", (t) => {
   const f = fixture(t);
   f.writeGenerated("sdk-tables.json", JSON.stringify(Object.fromEntries(TABLES.map((name) => [
     `{{#sdk-${name}}}`,
     `| Kind | Value |\n| --- | --- |\n| ${name} | $& |\n`,
   ]))));
+  f.writeGenerated("reference/api-reference.md", "# Mod API reference\n\nGenerated from Horizon.\n");
   f.writeGenerated("reference/hook-notes.md", "# Hook notes\r\n\r\n## Entity callbacks\r\n\r\nHorizon keeps `Horizon` in code.\r\n");
   f.writeGenerated("reference/neoforge-counterparts.md", "# NeoForge counterparts\n\nFrom Horizon.\n");
   f.sync("--generated", f.generated);
 
-  const names = ["SUMMARY.md", "introduction.md", "reference/sdk.md", "reference/hook-notes.md", "reference/neoforge-counterparts.md"];
+  const names = [
+    "SUMMARY.md",
+    "introduction.md",
+    "reference/api-reference.md",
+    "reference/sdk.md",
+    "reference/hook-notes.md",
+    "reference/neoforge-counterparts.md",
+  ];
   const files = Object.fromEntries(names.map((name) => [name, f.read(name)]));
   const { groups, pages, problems } = book(files, JSON.parse(f.read("source.json")));
-  assert.deepEqual(groups.flatMap((g) => g.pages), ["modding", "modding/reference/sdk", "modding/reference/hook-notes", "modding/reference/neoforge-counterparts"]);
+  assert.deepEqual(groups.flatMap((g) => g.pages), [
+    "modding",
+    "modding/reference/api-reference",
+    "modding/reference/sdk",
+    "modding/reference/hook-notes",
+    "modding/reference/neoforge-counterparts",
+  ]);
   assert.deepEqual(problems, []);
   assert.match(pages.get("modding").text, /\]\(\/docs\/modding\/reference\/hook-notes#entity-callbacks\)/);
+  assert.equal(files["reference/api-reference.md"], "# Mod API reference\n\nGenerated from Sunrise.\n");
   assert.equal(files["reference/hook-notes.md"], "# Hook notes\n\n## Entity callbacks\n\nSunrise keeps `Horizon` in code.\n");
   assert.equal(files["reference/neoforge-counterparts.md"], "# NeoForge counterparts\n\nFrom Sunrise.\n");
   const sdk = files["reference/sdk.md"];
