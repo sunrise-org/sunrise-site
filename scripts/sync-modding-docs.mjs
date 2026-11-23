@@ -101,6 +101,12 @@ function include(from, target) {
   return body.map((l) => l.slice(indent)).join("\n");
 }
 
+// Keep the indentation of the include line on every line it brings in: a block inside a list item stays in it.
+const expandIncludes = (from, text) =>
+  text.replace(/^([ \t]*)\{\{#(?:rustdoc_)?include ([^ }]+)\s*\}\}$/gm, (_, pad, target) =>
+    include(from, target).split("\n").map((l) => (l ? pad + l : l)).join("\n"),
+  );
+
 // Prose "Horizon" becomes Sunrise; fenced code, inline code and link targets keep their real names.
 function sunriseNaming(text) {
   let fence = "";
@@ -179,11 +185,7 @@ for (const path of tree) {
 }
 const pages = new Map();
 for (const path of tree.filter((f) => f.endsWith(".md"))) {
-  // Keep the indentation of the include line on every line it brings in: a block inside a list item stays in it.
-  const text = show(path)
-    .replace(/^([ \t]*)\{\{#(?:rustdoc_)?include ([^ }]+)\s*\}\}$/gm, (_, pad, target) =>
-      include(path, target).split("\n").map((l) => (l ? pad + l : l)).join("\n"),
-    )
+  const text = expandIncludes(path, show(path))
     .replace(/^\{\{#sdk-[a-z]+\}\}$/gm, (marker) => sdkTables.get(marker) ?? sdkPlaceholder);
   pages.set(path.slice(SRC.length + 1), sunriseNaming(text));
 }
@@ -195,7 +197,8 @@ for (const [title, name] of [
 ]) {
   const chapter = generatedFile(name);
   if (chapter === undefined) continue;
-  pages.set(name, sunriseNaming(chapter));
+  // A generated chapter's includes name files of the pinned commit, relative to the chapter's place in the book.
+  pages.set(name, sunriseNaming(expandIncludes(`${SRC}/${name}`, chapter)));
   generatedLinks.set(`- [${title}]()`, `- [${title}](${name})`);
 }
 const summary = pages.get("SUMMARY.md");

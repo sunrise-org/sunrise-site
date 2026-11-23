@@ -31,8 +31,9 @@ function fixture(t) {
   put(join(src, "SUMMARY.md"), SUMMARY);
   put(join(src, "introduction.md"), "# Intro\n\nSee [the notes](reference/hook-notes.md#entity-callbacks).\n");
   put(join(src, "reference", "sdk.md"), `# SDK\n\n${TABLES.map((name) => `{{#sdk-${name}}}`).join("\n\n")}\n`);
+  put(join(checkout, "crates", "api", "tests", "hooks.rs"), "// ANCHOR: listener\n    fn listener() {}\n// ANCHOR_END: listener\n");
   git("init", "-q", "-b", "main");
-  git("add", "--", "docs/modding/src/SUMMARY.md", "docs/modding/src/introduction.md", "docs/modding/src/reference/sdk.md");
+  git("add", "--", "docs/modding/src/SUMMARY.md", "docs/modding/src/introduction.md", "docs/modding/src/reference/sdk.md", "crates/api/tests/hooks.rs");
   git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "Fixture book");
   const rev = git("rev-parse", "HEAD");
   return {
@@ -51,7 +52,10 @@ test("sync imports SDK tables and lists all generated reference chapters in the 
     `| Kind | Value |\n| --- | --- |\n| ${name} | $& |\n`,
   ]))));
   f.writeGenerated("reference/api-reference.md", "# Mod API reference\n\nGenerated from Horizon.\n");
-  f.writeGenerated("reference/hook-notes.md", "# Hook notes\r\n\r\n## Entity callbacks\r\n\r\nHorizon keeps `Horizon` in code.\r\n");
+  f.writeGenerated(
+    "reference/hook-notes.md",
+    "# Hook notes\r\n\r\n## Entity callbacks\r\n\r\nHorizon keeps `Horizon` in code.\r\n\r\n```rust,ignore\r\n{{#include ../../../../crates/api/tests/hooks.rs:listener}}\r\n```\r\n",
+  );
   f.writeGenerated("reference/neoforge-counterparts.md", "# NeoForge counterparts\n\nFrom Horizon.\n");
   f.sync("--generated", f.generated);
 
@@ -75,7 +79,10 @@ test("sync imports SDK tables and lists all generated reference chapters in the 
   assert.deepEqual(problems, []);
   assert.match(pages.get("modding").text, /\]\(\/docs\/modding\/reference\/hook-notes#entity-callbacks\)/);
   assert.equal(files["reference/api-reference.md"], "# Mod API reference\n\nGenerated from Sunrise.\n");
-  assert.equal(files["reference/hook-notes.md"], "# Hook notes\n\n## Entity callbacks\n\nSunrise keeps `Horizon` in code.\n");
+  assert.equal(
+    files["reference/hook-notes.md"],
+    "# Hook notes\n\n## Entity callbacks\n\nSunrise keeps `Horizon` in code.\n\n```rust,ignore\nfn listener() {}\n```\n",
+  );
   assert.equal(files["reference/neoforge-counterparts.md"], "# NeoForge counterparts\n\nFrom Sunrise.\n");
   const sdk = files["reference/sdk.md"];
   assert.ok(!sdk.includes(PLACEHOLDER));
