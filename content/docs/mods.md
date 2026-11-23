@@ -33,7 +33,7 @@ Native code is not sandboxed: it can do anything you can on your computer. The l
 > A native mod runs with your rights. Registry listings include its source link and a notice that the source was reviewed before listing. Review is not a sandbox.
 ### Make your own
 
-[Make a mod](/docs/make-a-mod) takes you from a project to a `.smod`. The [modding book](/docs/modding) covers content and native mods.
+The [modding book](/docs/modding) walks you through making a content or native mod and packaging it as a `.smod`.
 
 ### Why Java mods don't run
 

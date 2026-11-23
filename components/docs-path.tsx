@@ -18,19 +18,17 @@ const TRACKS = [
     title: "Make a mod",
     lead: "From an empty folder to a mod other people can install.",
     steps: [
-      { href: "/docs/make-a-mod", title: "Make a mod: quickstart", note: "Install the mod tool and pack your first .smod." },
-      { href: "/docs/how-mods-work", title: "How a mod works", note: "One file, ids, registries and when each part runs." },
-      { href: "/docs/build-your-first-block", title: "Build your first block", note: "A glowing block, crafted and mined, with no code." },
-      { href: "/docs/mod-code", title: "Add code to your mod", note: "A Rust hook that greets each player who joins." },
-      { href: "/docs/recipes", title: "Modding recipes", note: "Short answers for blocks, items, entities and more." },
-      { href: "/docs/test-a-mod", title: "Test a mod", note: "The file checker, your unit tests, then the game." },
+      { href: "/docs/modding", title: "Modding Sunrise", note: "See how content and native mods fit into one package." },
+      { href: "/docs/modding/start/install-tool", title: "Install the mod tool", note: "Get the tool that creates, checks and builds your mod." },
+      { href: "/docs/modding/start/first-content-mod", title: "Your first content mod", note: "Make a glowing block with data files alone." },
+      { href: "/docs/modding/start/first-mod", title: "Your first native mod", note: "Write a Rust hook that greets each player who joins." },
+      { href: "/docs/modding/concepts/testing", title: "Testing a mod", note: "Exercise your mod's hooks in tests." },
       { href: "/docs/publish-a-mod", title: "Publish a mod", note: "Send it to the mod registry for review." },
     ],
   },
 ] as const;
 
 const MORE = [
-  { href: "/docs/modding", title: "The modding book" },
   { href: "/docs/hosting", title: "Host a server" },
   { href: "/docs/apis", title: "APIs at a glance" },
   { href: "/docs/troubleshooting", title: "Logs, crashes and bug reports" },

@@ -15,7 +15,7 @@ Sunrise is Minecraft: Java Edition 26.3, rewritten in Rust. It is a fork of Hori
 
 **Sunrise** is a fork of Horizon under new management. Its own team runs it now, on top of Horizon's game, and it has no monetary goal: no ads, nothing to pay for, and no telemetry unless you allow it. On top of Horizon, Sunrise adds:
 
-- **The typed mod API**, led by Ari, with these modding guides.
+- **The typed mod API**, led by Ari, with a [modding book](/docs/modding).
 - **More than one game version** from the same launcher.
 - **A built-in profiler** whose captures you can share.
 
@@ -27,7 +27,7 @@ Sunrise keeps Horizon's rule: wherever vanilla has a feature, vanilla is the spe
 
 Sunrise is made by its team: **Umut, Xmilon, Ari and Isloka**, with every contributor who sends a pull request.
 
-- **Ari** leads the mod API, which came to Sunrise from [arismoko/horizon](https://github.com/arismoko/horizon). The modding guides here follow it.
+- **Ari** leads the mod API, which came to Sunrise from [arismoko/horizon](https://github.com/arismoko/horizon).
 - **This website** is made by **Xmilon and Umut**.
 
 The whole team is listed at the bottom of this page.

@@ -102,12 +102,11 @@ function NavGroup({ group, pathname }: { group: DocsNavGroup; pathname: string }
   const [toggled, setToggled] = useState<boolean | null>(null);
   const open = toggled ?? (inside || !group.book);
   const id = `docs-nav-group-${group.section}-${group.group}`.replace(/\W+/g, "-");
-  const label = group.book ? group.group.replace(/^Book: /, "") : group.group;
   return (
     <div className="docs-group" data-inside={inside || undefined}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setToggled(!open)} className="docs-group-head">
         <Chevron open={open} />
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span className="min-w-0 flex-1 truncate">{group.group}</span>
         <span className="docs-group-count">{group.items.length}</span>
       </button>
       <Fold open={open} id={id}>
@@ -193,16 +192,8 @@ function DocsNavView({ groups, index, pathname }: DocsNavProps & { pathname: str
               <p className="docs-part-title">{section}</p>
               {PARTS[section] && <p className="docs-part-blurb">{PARTS[section]}</p>}
             </div>
-            {shown.map((group, i) => (
-              <div key={group.group}>
-                {group.book && !shown[i - 1]?.book && (
-                  <div className="docs-book-divider">
-                    <p className="docs-book-title">Reference book</p>
-                    <p className="docs-part-blurb">Ari&rsquo;s complete mod API book.</p>
-                  </div>
-                )}
-                <NavGroup group={group} pathname={pathname} />
-              </div>
+            {shown.map((group) => (
+              <NavGroup key={group.group} group={group} pathname={pathname} />
             ))}
           </div>
         </nav>

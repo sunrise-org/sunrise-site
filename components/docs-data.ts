@@ -119,22 +119,18 @@ async function getBookUncached(): Promise<{ book: Book; source: BookSource }> {
 const getBook = cached("getBook", getBookUncached);
 
 async function getDocsNavUncached(): Promise<DocGroup[]> {
-  // A book entry with `parts` lifts those parts of the book into an ordinary group named `group` (the how-to guides,
-  // high in Modding); a book entry without them lists the rest of the book as Modding's reference.
-  type BookEntry = { book: string; section: string; parts?: string[]; group?: string };
+  type BookEntry = { book: string; section: string };
   const nav: (Omit<DocGroup, "book"> | BookEntry)[] = JSON.parse(await readFile(join(CONTENT, "nav.json"), "utf8"));
   const { book } = await getBook();
-  const lifted = new Set(nav.flatMap((g) => ("book" in g ? (g.parts ?? []) : [])));
   return nav.flatMap((g) => {
     if (!("book" in g)) return [g];
-    if (g.parts) {
-      const pages = book.groups.filter((b) => g.parts!.includes(b.group)).flatMap((b) => b.pages);
-      return [{ group: g.group ?? g.parts.join(", "), section: g.section, pages, parents: book.parents }];
-    }
-    // The book's parts are named in the book's own words; the prefix keeps them apart from the guides' groups.
-    return book.groups
-      .filter((b) => !lifted.has(b.group))
-      .map((b) => ({ ...b, group: `Book: ${b.group === "Modding book" ? "Introduction" : b.group}`, section: g.section, parents: book.parents, book: true }));
+    return book.groups.map((b) => ({
+      ...b,
+      group: b.group === "Modding book" ? "Introduction" : b.group,
+      section: g.section,
+      parents: book.parents,
+      book: true,
+    }));
   });
 }
 export const getDocsNav = cached("getDocsNav", getDocsNavUncached);

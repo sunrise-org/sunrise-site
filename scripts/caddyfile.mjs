@@ -67,7 +67,7 @@ export const DOC_REDIRECTS = Object.entries(JSON.parse(readFileSync(new URL("./d
 export const NEXT_REDIRECTS = [
   ["/docs/how-horizon-is-built", "/docs/how-sunrise-is-built"],
   ["/api-gaps", "/development"],
-  ["/docs/content-mods", "/docs/mod-data"],
+  ["/docs/content-mods", "/docs/modding/how-to/content-mods"],
   ["/server", "/docs/hosting"],
   ["/server.html", "/docs/hosting"],
   ["/benchmarks", "/"],
