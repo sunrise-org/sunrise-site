@@ -127,12 +127,22 @@ function sunriseNaming(text) {
     .join("\n");
 }
 
+if (generated !== undefined) {
+  const root = lstatSync(generated, { throwIfNoEntry: false });
+  if (!root || !root.isDirectory()) throw new Error(`${generated} is not a real directory`);
+}
+
 function generatedFile(name) {
   if (!generated) return;
-  const path = join(generated, name);
-  const parent = lstatSync(dirname(path), { throwIfNoEntry: false });
-  if (!parent) return;
-  if (!parent.isDirectory()) throw new Error(`${dirname(path)} is not a real directory`);
+  let at = generated;
+  const parts = name.split("/");
+  for (const part of parts.slice(0, -1)) {
+    at = join(at, part);
+    const stat = lstatSync(at, { throwIfNoEntry: false });
+    if (!stat) return;
+    if (!stat.isDirectory()) throw new Error(`${at} is not a real directory`);
+  }
+  const path = join(at, parts[parts.length - 1]);
   const file = lstatSync(path, { throwIfNoEntry: false });
   if (!file) return;
   if (!file.isFile()) throw new Error(`${path} is not a regular file`);

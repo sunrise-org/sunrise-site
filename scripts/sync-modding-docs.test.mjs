@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -82,4 +82,13 @@ test("sync keeps the source-only copy by default and wires only supplied chapter
   assert.equal(f.read("reference/hook-notes.md"), "# Hook notes\n");
   assert.equal(f.has("reference/neoforge-counterparts.md"), false);
   assert.equal(f.read("reference/sdk.md"), sdk);
+});
+
+test("sync refuses a missing or symlinked --generated directory", (t) => {
+  const f = fixture(t);
+  assert.throws(() => f.sync("--generated", f.generated), /is not a real directory/);
+  f.writeGenerated("reference/hook-notes.md", "# Hook notes\n");
+  const link = `${f.generated}-link`;
+  symlinkSync(f.generated, link);
+  assert.throws(() => f.sync("--generated", link), /is not a real directory/);
 });
