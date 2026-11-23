@@ -43,7 +43,9 @@ node scripts/compare-heads.mjs http://127.0.0.1:8080 https://playsunrise.net   #
 ## How the modding book stays current
 
 `content/docs/modding` is a copy of Sunrise's own book, `docs/modding/src` in sunrise-org/sunrise, rewritten by
-`scripts/sync-modding-docs.mjs` (its header says what the copy changes). The daily `.github/workflows/docs-sync.yml`
+`scripts/sync-modding-docs.mjs` (its header says what the copy changes). Passing `--generated <dir>` imports the
+generated reference chapters (`API reference`, `Hook notes`, `NeoForge counterparts`) and `sdk-tables.json` exported
+by `tools/modding_export_generated.py --out <dir>` in Sunrise. The daily `.github/workflows/docs-sync.yml`
 keeps it current through one reviewed PR on the fixed branch `docs/sync-modding-book`; it never merges.
 
 - **Which commit.** `scripts/docs-sync-plan.mjs` takes the newest published `sdk-<sha>` release whose tag points at
