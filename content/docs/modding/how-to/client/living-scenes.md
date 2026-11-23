@@ -25,7 +25,8 @@ draw.draw_scene(rect, &Scene::new(blocks.clone()), view)?;
 let mut scene = Scene::new(blocks)
     .with_clock(SceneClock::new(1, 0, 0.0))
     .with_entities(vec![
-        SceneEntity::new(GuiEntity::kind("minecraft:cow"), [1.5, 0.0, 0.5]).turned(135.0, 150.0, 0.0),
+        SceneEntity::new(GuiEntity::kind("minecraft:cow"), [1.5, 0.0, 0.5])
+            .turned(135.0, 150.0, 0.0),
     ]);
 
 // In the draw callback: update the clock from the page's own ticks (20 per second)

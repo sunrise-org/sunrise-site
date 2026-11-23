@@ -80,9 +80,11 @@ This example traces the input for an existing `mymod:tool` without doing anythin
 use std::sync::Arc;
 
 use mod_api::{
-    ClientHost, ClientItemUseBehavior, Hooks, ItemStack, JavaString, Registrar, RegistrationContext,
+    ClientHost, ClientItemUseBehavior, Hooks, ItemStack, JavaString, Registrar,
+    RegistrationContext,
 };
 
+#[derive(Default)]
 struct ToolMod;
 struct Behavior;
 

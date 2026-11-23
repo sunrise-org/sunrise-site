@@ -6,10 +6,9 @@ in Java). It goes through the game's own narrator, so the Narrator option, the v
 the narrator's log of recent lines apply as to the game's own narration. Nothing reaches the server.
 
 ```rust
-use mod_api::prelude::*;
-use mod_api::{NarrateError, Narration, Text};
+use mod_api::{ClientHost, NarrateError, Narration, Text};
 
-fn target_changed(host: &mut dyn ClientHost, name: &Text) {
+pub fn target_changed(host: &mut dyn ClientHost, name: &Text) {
     match host.narrate(name, Narration::Now) {
         Ok(()) => {}
         // The player turned narration off, or chose Chat only: nothing to do.

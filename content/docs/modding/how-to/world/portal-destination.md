@@ -17,9 +17,10 @@ match level.find_or_create_portal_exit(host, portal_pos, size) {
     Ok(exit) => {
         // `exit.level` is the destination level, `exit.pos` the bottom centre of the box there and
         // `exit.rotation` what happens to the entity's yaw and pitch (see below).
+        let _ = (exit.level, exit.pos, exit.rotation);
     }
     Err(PortalError::ChunksNotLoaded) => { /* retry on a later tick */ }
-    Err(error) => { /* the other refusals are final for this call */ }
+    Err(_error) => { /* the other refusals are final for this call */ }
 }
 ```
 

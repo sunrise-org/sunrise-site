@@ -81,8 +81,15 @@ fluid beside it make?) without running the interaction on a level that records i
 
 ```rust
 // Does lava here, over `below`, become something beside any of these neighbours?
-fn makes_stone(host: &dyn ServerHost, lava: FluidState, around: [BlockState; 5], below: BlockState) -> Option<BlockState> {
-    around.into_iter().find_map(|neighbour| host.fluid_interaction_result(lava, neighbour, below))
+pub fn makes_stone(
+    host: &dyn ServerHost,
+    lava: FluidState,
+    around: [BlockState; 5],
+    below: BlockState,
+) -> Option<BlockState> {
+    around
+        .into_iter()
+        .find_map(|neighbour| host.fluid_interaction_result(lava, neighbour, below))
 }
 ```
 

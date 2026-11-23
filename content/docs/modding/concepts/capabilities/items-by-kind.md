@@ -29,7 +29,7 @@ To find the first entry with at least `minimum` items, stop as soon as it matche
 use mod_api::{ItemResource, ItemStorage, ServerHost, StorageError};
 use std::ops::ControlFlow;
 
-fn first_at_least(
+pub fn first_at_least(
     storage: &dyn ItemStorage,
     host: &mut dyn ServerHost,
     minimum: u64,

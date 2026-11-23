@@ -34,9 +34,11 @@ for menu prediction.
 use mod_api::{Compound, ConsumeEffectType, Identifier, Registrar, Tag, Wire};
 
 #[derive(Wire)]
-struct Charge { points: u16 }
+struct Charge {
+    points: u16,
+}
 
-fn register(r: &mut dyn Registrar) -> Result<(), String> {
+pub fn register(r: &mut dyn Registrar) -> Result<(), String> {
     r.register_consume_effect_type(
         Identifier::parse("example:charge").map_err(|e| e.to_string())?,
         ConsumeEffectType::new::<Charge>(
@@ -46,7 +48,12 @@ fn register(r: &mut dyn Registrar) -> Result<(), String> {
                     .map_err(|e| e.to_string()),
                 _ => Err("expected integer points".into()),
             },
-            |effect| Ok(Compound::from([("points".into(), Tag::Int(effect.points.into()))])),
+            |effect| {
+                Ok(Compound::from([(
+                    "points".into(),
+                    Tag::Int(effect.points.into()),
+                )]))
+            },
         ),
     )
 }
