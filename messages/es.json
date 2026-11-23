@@ -222,34 +222,6 @@
           "detail": "Las actualizaciones de bloques, los ticks aleatorios, la redstone, los dispensadores (6000 casos), los crafters (4000 crafteos), la eliminación de entidades de bloque (los contenedores sueltan su contenido, 4000 casos), la clasificación de cofres de los gólems de cobre y la familia del sculk (435 escenarios, incluidos los avisos del chillador y la invocación del warden) coinciden con vanilla."
         }
       }
-    },
-    "thanks": {
-      "eyebrow": "Gracias",
-      "title": "Hecho con ayuda.",
-      "lead": "Sunrise es obra de muchas manos. Pasa el ratón por una tarjeta para dar las gracias.",
-      "team": "El equipo",
-      "cards": {
-        "horizon": {
-          "title": "El equipo de Horizon",
-          "body": "Gracias a todos los que construyeron Horizon antes que nosotros."
-        },
-        "neoforge": {
-          "title": "NeoForge",
-          "body": "La API de mods nativa sigue su diseño y su documentación."
-        },
-        "modders": {
-          "title": "El equipo de mods",
-          "body": "Ari, Xmilon y levzzz construyen la API de mods y sus guías."
-        },
-        "profiler": {
-          "title": "gigger",
-          "body": "Ayudó a construir el perfilador."
-        },
-        "everyone": {
-          "title": "Cada colaborador",
-          "body": "Todos los que han enviado código, un informe de fallo o una idea."
-        }
-      }
     }
   },
   "development": {
