@@ -13,5 +13,8 @@
   {"group": "Reference", "section": "Modding", "pages": ["mod-manifest", "mod-data", "what-changed"]},
   {"book": "modding", "section": "Modding"},
   {"group": "Overview", "section": "API", "pages": ["apis", "api", "api/stability"]},
-  {"group": "Reference", "section": "API", "pages": ["api/mod-index", "api/server", "api/server-reference", "api/agent-control", "api/launcher", "api/data-formats", "api/shaders"]}
+  {"group": "Servers and automation", "section": "API", "pages": ["api/server", "api/server-reference", "api/engine-command", "api/agent-control"]},
+  {"group": "Launch and installation", "section": "API", "pages": ["api/launcher", "api/launch", "api/launch-guide", "api/launch-reference", "api/content", "api/prepare-extras", "api/release-file"]},
+  {"group": "Packs and data", "section": "API", "pages": ["api/mod-index", "api/port-pack", "api/data-formats"]},
+  {"group": "Shaders", "section": "API", "pages": ["api/shaders", "api/shaders-reference", "api/shaders-reference-0.2"]}
 ]
