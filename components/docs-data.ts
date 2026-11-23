@@ -53,6 +53,12 @@ const API_TITLES: Record<string, string> = {
   "api/shaders-reference-0.2": "Shader API reference (0.2)",
 };
 
+const GENERATED_BOOK_SOURCES: Record<string, string> = {
+  "reference/api-reference.md": "crates/sunrise-mod-api-gen/src/api_reference.rs",
+  "reference/hook-notes.md": "crates/sunrise-mod-api-gen/src/notes.rs",
+  "reference/neoforge-counterparts.md": "crates/sunrise-mod-api-gen/src/counterparts.rs",
+};
+
 const isApi = (slug: string) => slug === "api" || slug.startsWith("api/");
 const apiSource = (slug: string) => `docs/api/${slug === "api" ? "README" : slug.slice(4)}.md`;
 const docPath = (slug: string) => (slug === "index" ? "/docs" : `/docs/${slug}`);
@@ -145,7 +151,12 @@ async function getDocsUncached(): Promise<Doc[]> {
       pages.map(async (slug): Promise<Doc> => {
         const api = isApi(slug);
         const page = book.pages.get(slug);
-        const source = api ? apiSource(slug) : page ? `${bookSource.path}/${page.file}` : `docs/${slug}.md`;
+        const generatedSource = page ? GENERATED_BOOK_SOURCES[page.file] : undefined;
+        const source = api
+          ? apiSource(slug)
+          : page
+            ? (generatedSource ?? `${bookSource.path}/${page.file}`)
+            : `docs/${slug}.md`;
         const sourceUrl = api ? gameBlob(source) : page ? `https://github.com/${bookSource.repo}/blob/${bookSource.commit}/${source}` : null;
         const path = docPath(slug);
         let text: string;
