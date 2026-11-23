@@ -8,7 +8,6 @@ import { ModDownload } from "@/components/mod-download";
 import { ModEditLink } from "@/components/mod-edit-link";
 import { ModFileLink } from "@/components/mod-file-link";
 import { ModGallery } from "@/components/mod-gallery";
-import { ModRating } from "@/components/mod-rating";
 import { ModTabs, type ModTab } from "@/components/mod-tabs";
 import {
   CAPABILITIES,
@@ -498,7 +497,6 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
               )}
             </SideCard>
             <Publisher p={p} editable={editable} />
-            <ModRating id={p.id} owners={owners(p)} />
             <details className="group rounded-2xl border border-line/70 bg-surface/92 backdrop-blur-md">
               <summary className="cursor-pointer list-none px-5 py-4 text-[15px] font-semibold text-foreground">
                 <span className="flex items-center justify-between">
