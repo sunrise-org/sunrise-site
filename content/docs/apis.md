@@ -1,33 +1,36 @@
 # APIs at a glance
 
-Sunrise is built to be built on. Mods, shaders, server panels, launcher scripts and tools get documented APIs. See the reference for each surface's version and stability.
+Find the Sunrise API you need and check its reference for what you can call, read or write, and what may change between releases.
 
 ## What you can build on
 
-| Surface | For | Today | Stability |
+| Surface | For | Contract | Stability |
 | --- | --- | --- | --- |
-| **Mods** | mod authors | One `.smod` per mod: data-driven blocks, items, recipes and structures, plus optional Rust code on the game's hooks (tick, HUD, keys, commands, blocks, mobs, damage, loot, menus, rendering and more) through the typed `Hooks` trait, compiled by the launcher against the prebuilt game | experimental |
-| **Shaders** | shader authors | Sunrise's own shader pack format in WGSL | experimental |
-| **Servers** | hosts, panels, bots | `sunrise-server`'s commands, `server.toml` and a local HTTP control API | stable |
-| **Launcher** | scripts, pack makers | `sunrise-launcher` commands for versions, profiles, worlds and packs | preview |
-| **Data formats** | tools that read Sunrise's files | benchmark reports, telemetry, settings, release checksums; worlds are vanilla's format | per format |
+| Mods | Mod authors | A `.smod` can contain [assets and data](/docs/modding/how-to/content-mods), [native Rust source](/docs/modding/start/first-mod) using the typed mod API, or both. `cargo sunrise-mod native-build` compiles native code against the SDK for the target game build. | Preview (content), experimental (native) |
+| [Shader API](/docs/api/shaders) | Shader pack authors | WGSL shader stages and the shader pack format. See the [0.1 reference](/docs/api/shaders-reference) and the [0.2 reference](/docs/api/shaders-reference-0.2). | Experimental |
+| [Server API](/docs/api/server) | Hosts, panels and bots | Commands, `server.toml` and the local HTTP control API (`/api/v1`), in the [server reference](/docs/api/server-reference). | Stable |
+| [Engine command](/docs/api/engine-command) | Server management tools | JSON output from `sunrise-server engine-command`, which reports the command a server would run without starting it. | Experimental |
+| [Agent control API](/docs/api/agent-control) | Agents, scripts and test tools | `sunrise-ctl` commands and MCP tools for controlling a running game. | Preview |
+| [Launcher API](/docs/api/launcher) | Scripts and pack makers | Commands and MCP tools for working with the Sunrise Launcher. | Preview |
+| [Launch API](/docs/api/launch) | Tools that start Sunrise | Game options, session JSON, exit codes and resource preparation. See the [launch guide](/docs/api/launch-guide) and [launch reference](/docs/api/launch-reference). | Experimental |
+| [Registry index and `.spack`](/docs/api/mod-index) | Installers and pack tools | The mod registry index format and `.spack` modpack manifests. | Experimental |
+| [Preparation commands](/docs/api/prepare-extras) | Installers and build tools | JSON replies for `sunrise-prepare` commands that report required files, check missing extras and prepare optional resources. | Experimental |
+| [Release manifest](/docs/api/release-file) | Tools that find and verify builds | `sunrise-release.json` describes the build and its assets and is covered by the signed release checksums. | Experimental |
+| [Pack tooling](/docs/api/port-pack) | Pack migration tools | JSON replies from `sunrise-port-pack` for tasks such as inventory, reports and checks. | Experimental |
+| [Data formats](/docs/api/data-formats) | Tools that read Sunrise files | Benchmark reports, settings and release checksums. World saves use vanilla's format. | Per format |
 
-The full pages, one per surface, with their references: [the API portal](/docs/api). Mods: [add code to a mod](/docs/mod-code) and [blocks, items and data files](/docs/mod-data). Mods for players: [Mods](/docs/mods). Hosting: [Host a server](/docs/hosting).
+See the [API portal](/docs/api) for the full reference. If you want to play with mods or host a server, start with [Mods](/docs/mods) or [Host a server](/docs/hosting).
 
 ## What the levels mean
 
-- **Stable**: only additions within a major version. A change that would break you comes as a new major, served beside the old one for at least 180 days.
-- **Preview**: documented and tested. It may change at a new line (0.1 to 0.2), after a deprecation of at least 30 days during which old and new both work.
-- **Experimental**: opt-in only, and it may change in any release.
+- **Stable**: breaking changes require a new major version and a deprecation period.
+- **Preview**: breaking changes require a new version line and a deprecation period.
+- **Experimental**: the contract may change in any release.
 
-Every API has its own version (a mod declares `api = "0.2"`, each hook has its own `hook_version`, the server's control API is `/api/v1`), separate from the game's release number. The whole policy: [stability and versioning](https://github.com/sunrise-org/sunrise/blob/main/docs/api/stability.md).
+Check the reference for the version of the surface you use rather than relying on the game release number alone. For example, the server control API names its major version in the URL (`/api/v1`), and a native mod binary targets the exact game build it was compiled for. See [stability and versioning](/docs/api/stability) for the full policy.
 
 ## How they are designed
 
-Each API starts from what its users need to do, and from how Sunrise is built: Rust, wgpu and a server thread that runs every world. Vanilla Minecraft 26.3 is the reference for game concepts such as ids, commands and data packs.
+Each API starts from what its users need to do. Vanilla Minecraft 26.3 is the reference for game concepts such as IDs, commands and data packs.
 
-A mod's data can't run native code. The launcher builds native source only where you allowed it. Native code runs with your own rights.
-
-## References that can't drift
-
-The API portal links to the references for each surface, including the server's reference from its settings template and route table.
+Content-only mods are data and run no native code. Native mods run with your own rights, so build and load only code you trust. Generated references use the same definitions as the programs they describe; for example, the server reference comes from the command help, settings template and route table.

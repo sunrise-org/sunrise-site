@@ -38,10 +38,19 @@ const API_TITLES: Record<string, string> = {
   "api/mod-index": "The registry index and .spack",
   "api/server": "Server API",
   "api/server-reference": "Server reference",
+  "api/engine-command": "sunrise-server engine-command",
   "api/agent-control": "Agent control API",
   "api/launcher": "Launcher API",
+  "api/launch": "Launch API",
+  "api/launch-guide": "Running Sunrise from another launcher",
+  "api/launch-reference": "Launch API reference",
+  "api/prepare-extras": "sunrise-prepare needs, missing-extras and extras",
+  "api/release-file": "sunrise-release.json",
+  "api/port-pack": "sunrise-port-pack --json",
   "api/data-formats": "Data formats",
   "api/shaders": "Shader API",
+  "api/shaders-reference": "Shader API reference (0.1)",
+  "api/shaders-reference-0.2": "Shader API reference (0.2)",
 };
 
 const isApi = (slug: string) => slug === "api" || slug.startsWith("api/");
