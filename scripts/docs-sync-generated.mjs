@@ -1,16 +1,20 @@
 // Extracts Sunrise's generated modding-book bundle from the canonical Sunrise clone's
-// `modding-book-generated` branch for a pinned target commit:
+// `modding-book-generated` orphan branch for an exact target commit:
 //   node scripts/docs-sync-generated.mjs <sunrise-checkout> <target-sha> --out <dir> [--ref <git-ref>]
 //
-// Why: `docs-sync.yml` runs on a Node-only CI runner (no Rust toolchain). Sunrise's `modding-book.yml`
-// exports the generated chapters and SDK tables on `main` pushes and commits them to the orphan branch
-// `modding-book-generated` alongside `source-commit` (the 40-char `main` SHA they were generated from).
+// Why: `docs-sync.yml` runs on a Node-only CI runner (no Rust toolchain). Sunrise's
+// `.github/workflows/sdk-publish.yml` exports the generated chapters and SDK tables for every
+// published `sdk-<sha>` commit and publishes them to the orphan branch `modding-book-generated`
+// alongside `source-commit` (the 40-char SDK commit SHA). That branch lives in `sunrise-org/sunrise`
+// under the same `contents: write` trust boundary as `main` and `sdk-<sha>` releases, and every sync
+// PR on `sunny` is still reviewed before merge.
+//
 // Because `docs-sync.yml` already clones `sunrise-org/sunrise` bloblessly, this script needs no extra
-// token, API call, or zip tool: it walks `origin/modding-book-generated` (newest first) for a commit whose
-// `source-commit` is an ancestor of `<target-sha>` with zero diff across all generator inputs, verifies
-// every tree entry is an allowlisted regular blob (`100644`), and writes those files to `--out`.
-// If no matching snapshot exists (for example, an older commit before the branch existed), it prints a
-// notice and exits 0 without creating `--out` so the caller falls back cleanly without `--generated`.
+// token, API call, or zip tool: it clears `--out`, walks `origin/modding-book-generated` (newest first)
+// for a snapshot whose `source-commit` equals `<target-sha>` exactly, verifies every tree entry is an
+// allowlisted regular blob (`100644`), and writes those files to `--out`. If no snapshot exists for
+// `<target-sha>`, it leaves `--out` absent and exits 0 so the workflow can skip syncing without
+// dropping already-published generated chapters.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -24,21 +28,6 @@ export const ALLOWED_FILES = new Set([
   "reference/hook-notes.md",
   "reference/neoforge-counterparts.md",
 ]);
-export const GENERATOR_INPUT_PATHS = [
-  "docs/modding",
-  "crates/sunrise-mod-vocab",
-  "crates/sunrise-mod-api",
-  "crates/sunrise-mod-api-gen",
-  "crates/sunrise-stage",
-  "xtask",
-  "tools/modding_export_generated.py",
-  "tools/modding_hook_notes.py",
-  "tools/modding_sdk_tables.py",
-  "tools/ci/nightly.py",
-  "crates/sunrise-mod-package/src/sdk",
-  "crates/sunrise-mod-surface",
-  "crates/sunrise-mod-call",
-];
 
 const FULL_SHA = /^[0-9a-f]{40}$/;
 const MAX_SNAPSHOTS = 100;
@@ -49,18 +38,6 @@ function git(checkout, args, { encoding = "utf8" } = {}) {
     maxBuffer: 1 << 26,
     env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" },
   });
-}
-
-export function isGeneratorEquivalent(checkout, sourceSha, targetSha) {
-  if (!FULL_SHA.test(sourceSha) || !FULL_SHA.test(targetSha)) return false;
-  if (sourceSha === targetSha) return true;
-  try {
-    git(checkout, ["merge-base", "--is-ancestor", sourceSha, targetSha]);
-  } catch {
-    return false;
-  }
-  const diff = git(checkout, ["diff", "--name-only", sourceSha, targetSha, "--", ...GENERATOR_INPUT_PATHS]).trim();
-  return diff === "";
 }
 
 export function listAllowlistedTree(checkout, rev) {
@@ -91,6 +68,8 @@ export function listAllowlistedTree(checkout, rev) {
 
 export function exportMatchingSnapshot(checkout, targetSha, outDir, ref = DEFAULT_REF) {
   if (!FULL_SHA.test(targetSha)) throw new Error(`target must be a 40-char commit SHA: ${targetSha}`);
+  const absOut = resolve(outDir);
+  rmSync(absOut, { recursive: true, force: true });
   try {
     git(checkout, ["rev-parse", "--verify", "--quiet", ref]);
   } catch {
@@ -106,10 +85,8 @@ export function exportMatchingSnapshot(checkout, targetSha, outDir, ref = DEFAUL
     } catch {
       continue;
     }
-    if (!isGeneratorEquivalent(checkout, sourceSha, targetSha)) continue;
+    if (sourceSha !== targetSha) continue;
     const files = listAllowlistedTree(checkout, rev);
-    const absOut = resolve(outDir);
-    rmSync(absOut, { recursive: true, force: true });
     mkdirSync(absOut, { recursive: true });
     for (const name of files) {
       const bytes = git(checkout, ["show", `${rev}:${name}`], { encoding: null });
@@ -143,7 +120,7 @@ function main() {
   }
   const result = exportMatchingSnapshot(checkout, target, outDir, ref);
   if (!result) {
-    console.error(`no matching generated snapshot on ${ref} for ${target.slice(0, 7)}; syncing without --generated`);
+    console.error(`no generated snapshot on ${ref} for exact commit ${target.slice(0, 7)}`);
     return;
   }
   console.log(

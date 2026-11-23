@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { exportMatchingSnapshot, isGeneratorEquivalent } from "./docs-sync-generated.mjs";
+import { exportMatchingSnapshot } from "./docs-sync-generated.mjs";
 
 function makeRepo(t) {
   const root = mkdtempSync(join(tmpdir(), "docs-sync-gen-"));
@@ -28,35 +28,13 @@ function makeRepo(t) {
   return { root, git, put, commit };
 }
 
-test("isGeneratorEquivalent accepts unrelated later commits and rejects generator-input edits", (t) => {
-  const { root, put, commit } = makeRepo(t);
-  put("docs/modding/src/introduction.md", "# Intro\n");
-  put("README.md", "# Sunrise\n");
-  const base = commit("base");
-
-  put("README.md", "# Sunrise updated\n");
-  const unrelated = commit("unrelated");
-
-  put("crates/sunrise-mod-vocab/src/hooks/foo.rs", "// changed\n");
-  const vocab = commit("vocab");
-
-  assert.equal(isGeneratorEquivalent(root, base, base), true);
-  assert.equal(isGeneratorEquivalent(root, base, unrelated), true);
-  assert.equal(isGeneratorEquivalent(root, base, vocab), false);
-  assert.equal(isGeneratorEquivalent(root, unrelated, base), false);
-});
-
-test("exportMatchingSnapshot picks the matching orphan-branch snapshot and falls back when none matches", (t) => {
+test("exportMatchingSnapshot requires an exact source-commit match and removes any stale outDir on miss", (t) => {
   const { root, git, put, commit } = makeRepo(t);
   put("docs/modding/src/introduction.md", "# Intro\n");
-  put("README.md", "# Sunrise\n");
   const base = commit("base");
 
   put("README.md", "# Sunrise 2\n");
-  const unrelated = commit("unrelated");
-
-  put("crates/sunrise-mod-vocab/src/hooks/bar.rs", "// edit\n");
-  const vocab = commit("vocab");
+  const later = commit("later");
 
   // Publish an orphan snapshot for `base`.
   git("checkout", "--orphan", "modding-book-generated");
@@ -69,15 +47,27 @@ test("exportMatchingSnapshot picks the matching orphan-branch snapshot and falls
   git("update-ref", "refs/remotes/origin/modding-book-generated", snap);
 
   const out = join(root, "out");
-  const matched = exportMatchingSnapshot(root, unrelated, out);
+  const matched = exportMatchingSnapshot(root, base, out);
   assert.equal(matched?.sourceSha, base);
   assert.deepEqual(matched?.files, ["reference/api-reference.md", "reference/hook-notes.md", "sdk-tables.json"]);
   assert.equal(readFileSync(join(out, "reference", "api-reference.md"), "utf8"), "# Mod API reference\n");
 
-  const missOut = join(root, "miss");
-  const missed = exportMatchingSnapshot(root, vocab, missOut);
+  // A later commit without its own snapshot must not reuse `base`'s snapshot, and must remove stale `out`.
+  const missed = exportMatchingSnapshot(root, later, out);
   assert.equal(missed, null);
-  assert.equal(existsSync(missOut), false);
+  assert.equal(existsSync(out), false);
+});
+
+test("exportMatchingSnapshot returns null and clears outDir when the generated branch does not exist", (t) => {
+  const { root, put, commit } = makeRepo(t);
+  put("docs/modding/src/introduction.md", "# Intro\n");
+  const base = commit("base");
+  const out = join(root, "stale-out");
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, "sdk-tables.json"), "{}\n");
+
+  assert.equal(exportMatchingSnapshot(root, base, out), null);
+  assert.equal(existsSync(out), false);
 });
 
 test("exportMatchingSnapshot refuses unexpected files and symlinks in the generated branch", (t) => {

@@ -99,11 +99,14 @@ rules and the `sunrise-sunny` App stay as they are:
    untrusted jobs: no pull-request, fork or CI-pool workflow may run on it.
 
 `source.json` records the commit the copy is from. Before syncing, `docs-sync.yml` runs
-`scripts/docs-sync-generated.mjs` against the canonical `sunrise-org/sunrise` clone to check its
-`modding-book-generated` branch for a snapshot whose `source-commit` matches the target commit (with no
-generator-input diff since) and passes `--generated <dir>` to `scripts/sync-modding-docs.mjs` when one is
-available. It uses `sdk-tables.json` for the SDK tables and copies the generated reference chapters
-(`reference/api-reference.md`, `reference/hook-notes.md`, `reference/neoforge-counterparts.md`) when present.
+`scripts/docs-sync-generated.mjs` against the canonical `sunrise-org/sunrise` clone to read the exact
+target commit's snapshot from `modding-book-generated` (published per `sdk-<sha>` by Sunrise's
+`sdk-publish.yml`, under the same `sunrise-org/sunrise` `contents: write` trust boundary as `main` and
+the SDK releases) and passes `--generated <dir>` to `scripts/sync-modding-docs.mjs`. If no exact
+snapshot exists for the target commit yet, the sync skips cleanly rather than dropping already-published
+generated chapters. `sync-modding-docs.mjs` uses `sdk-tables.json` for the SDK tables and copies the
+generated reference chapters (`reference/api-reference.md`, `reference/hook-notes.md`,
+`reference/neoforge-counterparts.md`) when present.
 
 ## Layout
 
