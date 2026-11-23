@@ -15,8 +15,8 @@
 // refuses, two images with the same name in different folders, or a destination folder reached through a symlink.
 // components/modding-docs.ts turns the copies into pages.
 import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, posix, relative, sep } from "node:path";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { bookRedirectProblems, canonical, parseBookRedirects } from "./book-redirects.mjs";
 import { inertMedia, safeRelative } from "./docs-sync-scope.mjs";
 
@@ -127,14 +127,16 @@ function sunriseNaming(text) {
     .join("\n");
 }
 
-if (generated !== undefined) {
-  const root = lstatSync(generated, { throwIfNoEntry: false });
+const generatedRoot = generated === undefined ? undefined : resolve(generated);
+if (generatedRoot !== undefined) {
+  const root = lstatSync(generatedRoot, { throwIfNoEntry: false });
   if (!root || !root.isDirectory()) throw new Error(`${generated} is not a real directory`);
+  if (realpathSync(generatedRoot) !== generatedRoot) throw new Error(`${generated} reaches through a symlink; --generated must be a real directory`);
 }
 
 function generatedFile(name) {
-  if (!generated) return;
-  let at = generated;
+  if (!generatedRoot) return;
+  let at = generatedRoot;
   const parts = name.split("/");
   for (const part of parts.slice(0, -1)) {
     at = join(at, part);

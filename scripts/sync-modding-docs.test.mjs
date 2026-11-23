@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -12,7 +12,7 @@ const SUMMARY = "# Summary\n\n[Intro](introduction.md)\n\n# Reference\n\n- [SDK]
 const PLACEHOLDER = "This table is generated when the book is built with mdBook";
 
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), "sync-modding-docs-"));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "sync-modding-docs-")));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const checkout = join(root, "game");
   const scripts = join(root, "site", "scripts");
@@ -84,11 +84,16 @@ test("sync keeps the source-only copy by default and wires only supplied chapter
   assert.equal(f.read("reference/sdk.md"), sdk);
 });
 
-test("sync refuses a missing or symlinked --generated directory", (t) => {
+test("sync refuses a missing, trailing-slash symlink, or ancestor-symlinked --generated directory", (t) => {
   const f = fixture(t);
   assert.throws(() => f.sync("--generated", f.generated), /is not a real directory/);
   f.writeGenerated("reference/hook-notes.md", "# Hook notes\n");
   const link = `${f.generated}-link`;
   symlinkSync(f.generated, link);
   assert.throws(() => f.sync("--generated", link), /is not a real directory/);
+  assert.throws(() => f.sync("--generated", `${link}/`), /is not a real directory/);
+  const ancestorLink = `${dirname(f.generated)}-ancestor-link`;
+  symlinkSync(dirname(f.generated), ancestorLink);
+  t.after(() => rmSync(ancestorLink, { force: true }));
+  assert.throws(() => f.sync("--generated", join(ancestorLink, "book-generated")), /reaches through a symlink/);
 });
