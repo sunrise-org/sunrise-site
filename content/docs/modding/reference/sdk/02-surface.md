@@ -13,16 +13,16 @@ Schema 3. The counts are of the commit this book was built from.
 
 | Record | Id | Count |
 |---|---|---|
-| Hook: a moment the game tells mods about | `hook:<name>` | 760 |
-| An argument or the output of a hook | `hook:<name>.<argument>` | 2626 |
+| Hook: a moment the game tells mods about | `hook:<name>` | 762 |
+| An argument or the output of a hook | `hook:<name>.<argument>` | 2635 |
 | Trait of the API | `trait:<path>` | 280 |
-| Method of a trait | `method:<trait path>::<name>` | 1852 |
+| Method of a trait | `method:<trait path>::<name>` | 1856 |
 | Associated type or const of a trait | `assoc:<trait path>::<name>` | 11 |
-| Inherent method or const of an API type, or of a trait object | `handle:<type or trait path>::<name>` | 2374 |
+| Inherent method or const of an API type, or of a trait object | `handle:<type or trait path>::<name>` | 2380 |
 | Free function | `fn:<path>` | 74 |
 | Macro | `macro:<path>` | 4 |
-| Type | `type:<path>` | 1899 |
-| Public field or variant of a type | `type:<path>.<field or variant>` | 7174 |
+| Type | `type:<path>` | 1902 |
+| Public field or variant of a type | `type:<path>.<field or variant>` | 7188 |
 | Part kind | `part:<kind>` | 6 |
 | Capability | `capability:<key>` | 12 |
 | Behaviour: a promise that is no type or signature | `behaviour:<name>` | 16 |
@@ -156,7 +156,7 @@ that did not change is refused. `changes/history/` holds backfilled notes in the
 scan that directory, so they neither waive the gate nor appear in the SDK diff. CI checks engine notes against the
 catalogs it compares, but SDK publishing leaves engine ids out of its API-only comparison. If a note names both
 API and engine ids, publishing still checks its API ids and carries the note for those that changed. `sdk.json`
-holds these notes since the previous SDK (`surface.notes`); `cargo sunrise-mod update` prints a changed item's
+holds these notes since the previous SDK (`surface.notes`); `cargo sunrise-mod pin` prints a changed item's
 `migrate` line beside it.
 
 ## Behaviours
@@ -186,5 +186,5 @@ diagnostics or behaviour that vanilla fixes.
 A hook's `version` changes when a listener can see a different meaning under the same signature: its answer now
 decides the action, or the order or timing it observes changed. It stays when the engine is only corrected to the
 contract the hook already documents. Every bump comes with a change note in the same change, so `sdk diff` and
-`cargo sunrise-mod update` say what a listener must now do; the version is outside the hook's hash, so the diff
+`cargo sunrise-mod pin` say what a listener must now do; the version is outside the hook's hash, so the diff
 counts a bump as a conditional change for the mods that name that version.
