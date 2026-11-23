@@ -75,7 +75,23 @@
       "download": "Download the launcher",
       "github": "View on GitHub",
       "launcher": "Launcher {version}",
-      "promise": "No ads. No shop. No personal revenue."
+      "promise": "No ads. No shop. No personal revenue.",
+      "install": {
+        "title": "Install",
+        "tabsLabel": "Your system",
+        "tabs": {
+          "macos": "macOS",
+          "linux": "Linux",
+          "windows": "Windows"
+        },
+        "copy": "Copy the command",
+        "copied": "Copied",
+        "manual": {
+          "macos": "Download .dmg",
+          "linux": "Download AppImage",
+          "windows": "Download .exe"
+        }
+      }
     },
     "about": {
       "eyebrow": "What it is",
@@ -215,34 +231,6 @@
         "blocks": {
           "name": "Block behaviours and ticking",
           "detail": "Block updates, random ticks, redstone, dispensers (6,000 cases), crafters (4,000 crafts), block entity removal (containers spill, 4,000 cases), copper golem chest sorting and the sculk family (435 scenarios: shrieker warnings and warden summoning included) match vanilla."
-        }
-      }
-    },
-    "thanks": {
-      "eyebrow": "Thank you",
-      "title": "Made with help.",
-      "lead": "Sunrise is the work of many hands. Hover a card to say thanks.",
-      "team": "The team",
-      "cards": {
-        "horizon": {
-          "title": "The Horizon team",
-          "body": "Thank you to everyone who built Horizon before us."
-        },
-        "neoforge": {
-          "title": "NeoForge",
-          "body": "The native mod API follows its design and docs."
-        },
-        "modders": {
-          "title": "The modding team",
-          "body": "Ari, Xmilon and levzzz build the mod API and its guides."
-        },
-        "profiler": {
-          "title": "gigger",
-          "body": "Helped build the profiler."
-        },
-        "everyone": {
-          "title": "Every contributor",
-          "body": "Everyone who has sent code, a bug report or an idea."
         }
       }
     }

@@ -1,0 +1,5 @@
+# The public keys Sunrise's launcher releases are signed with: one base64 Ed25519 key per line.
+# The same list as sunrise-org/sunrise's crates/sunrise-release-sign/release-keys.txt, which the launcher builds in.
+# install.sh and install.ps1 carry these keys and install nothing that isn't signed by one of them: each release's
+# SHA256SUMS.sig is an Ed25519 signature over "horizon release launcher@<version>\n" followed by its SHA256SUMS.
+r53xb3cuafGxZSicLz06KC+xXp9NJdPH8snNmXo5pAc=

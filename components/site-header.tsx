@@ -168,9 +168,10 @@ function SiteHeaderView({ locale, t, disclaimer, releaseIds: prerendered = NO_ID
               {t.nav[item.key]}
               {item.key === "releases" && (
                 <>
+                  {/* The Download button's colour (--brand, white text; Isloka, 2026-11-23), in every theme. */}
                   <span
                     aria-hidden
-                    className="unseen-badge -ml-0.5 h-4 min-w-4 -translate-y-2 items-center justify-center self-start rounded-full bg-lavender px-1 text-[10px] leading-none font-semibold text-foreground tabular-nums shadow-[0_0_10px_rgba(242,166,94,0.7)]"
+                    className="unseen-badge -ml-0.5 h-4 min-w-4 -translate-y-2 items-center justify-center self-start rounded-full bg-brand px-1 text-[10px] leading-none font-semibold text-white tabular-nums shadow-[0_0_10px_rgba(242,166,94,0.7)]"
                   />
                   {unseen > 0 && <span className="sr-only">{format(t.unseen, { n: unseen })}</span>}
                 </>

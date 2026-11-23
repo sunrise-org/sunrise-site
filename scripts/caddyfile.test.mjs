@@ -122,3 +122,10 @@ test("the build fails without the page unbuilt mod ids are sent to", () => {
   writeFileSync(join(dist, MOD_PAGE), "");
   assert.deepEqual(checkModPage(dist), []);
 });
+
+test("the install scripts and the release keys are served as plain UTF-8 text with a short cache, so curl | sh and irm | iex read them as text", () => {
+  const file = caddyfile();
+  assert.match(file, /@installers path \/install\.sh \/install\.ps1 \/release-keys\.txt/);
+  assert.match(file, /header @installers Content-Type "text\/plain; charset=utf-8"/);
+  assert.match(file, /header @installers Cache-Control "public, max-age=300"/);
+});

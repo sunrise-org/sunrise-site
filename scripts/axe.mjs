@@ -28,6 +28,48 @@ export const AXE_PAGES = [
   "/no-such-page",
 ];
 
+// Every visible separator glyph that starts its line: something of its line lies after it in the same block, nothing
+// before it.
+const ORPHAN_SEPARATORS = `(() => {
+  const out = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const text = n.textContent;
+    for (const m of text.matchAll(/[·•|]/g)) {
+      const el = n.parentElement;
+      if (!el || el.closest("code, pre, kbd, script, style, [hidden], .sr-only, svg")) continue;
+      const style = getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      const r = document.createRange();
+      r.setStart(n, m.index);
+      r.setEnd(n, m.index + 1);
+      const box = r.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      // The block that lays the line out, and every other glyph-bearing box in it on the same line.
+      let block = el;
+      while (block.parentElement && ["inline", "inline-flex", "contents"].includes(getComputedStyle(block).display) ) block = block.parentElement;
+      const mid = box.top + box.height / 2;
+      const peers = [];
+      const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      for (let t = w.nextNode(); t; t = w.nextNode()) {
+        if (!t.textContent.trim() || t.parentElement?.closest(".sr-only")) continue;
+        const rr = document.createRange();
+        rr.selectNodeContents(t);
+        for (const rect of rr.getClientRects()) if (rect.width && rect.top < mid && rect.bottom > mid) peers.push(rect);
+      }
+      for (const img of block.querySelectorAll("svg, img")) {
+        const rect = img.getBoundingClientRect();
+        if (rect.width && rect.top < mid && rect.bottom > mid) peers.push(rect);
+      }
+      const before = peers.some((p) => p.right <= box.left + 0.5 && p.left < box.left - 0.5);
+      const after = peers.some((p) => p.left >= box.right - 0.5 && p.right > box.right + 0.5);
+      if (before || !after) continue;
+      out.push({ mark: m[0], where: "starts", in: block.tagName.toLowerCase() + (block.className && typeof block.className === "string" ? "." + block.className.split(/\\s+/).slice(0, 2).join(".") : ""), text: block.textContent.replace(/\\s+/g, " ").trim().slice(0, 60) });
+    }
+  }
+  return out;
+})()`;
+
 const base = process.argv[2] || "http://127.0.0.1:39801";
 const own = new URL(base).host;
 const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
@@ -68,6 +110,10 @@ for (const theme of ["dark", "light"]) {
         returnByValue: true,
       });
       for (const id of islands.value) problems.push(`${current}: island ${id} never hydrated`);
+      // A separator ("·", "•", "|" between items) never starts a line (Felix, 2026-11-23): when a list wraps, the dot
+      // stays at the end of the line before, never alone at the start of the next.
+      const { result: orphans } = await cdp.send("Runtime.evaluate", { expression: ORPHAN_SEPARATORS, returnByValue: true });
+      for (const o of orphans.value) problems.push(`${current}: a "${o.mark}" ${o.where} a line in ${o.in}: "${o.text}"`);
       await cdp.send("Runtime.evaluate", { expression: axe });
       const { result } = await cdp.send("Runtime.evaluate", {
         expression:

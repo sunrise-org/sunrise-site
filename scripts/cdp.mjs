@@ -6,9 +6,10 @@ import { join } from "node:path";
 
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function launch({ port = 39890, chrome = process.env.CHROME || "/usr/bin/chromium" } = {}) {
+// `flags`: more Chromium switches, e.g. scripts/no-gpu.mjs's --disable-3d-apis.
+export async function launch({ port = 39890, chrome = process.env.CHROME || "/usr/bin/chromium", flags = [] } = {}) {
   const profile = mkdtempSync(join(tmpdir(), "site-cdp-"));
-  const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--hide-scrollbars", "--disable-gpu", "about:blank"], { stdio: "ignore" });
+  const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--hide-scrollbars", "--disable-gpu", ...flags, "about:blank"], { stdio: "ignore" });
   let targets;
   for (let i = 0; i < 50 && !targets; i++) {
     try {
