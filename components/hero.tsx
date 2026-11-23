@@ -1,10 +1,11 @@
 import Image from "@/components/image";
 import type { CSSProperties } from "react";
 import { WindowScene } from "@/components/window-scene";
-import { AppleIcon, DownloadIcon, GitHubIcon, LinuxIcon, RustIcon, WindowsIcon } from "@/components/icons";
+import { GitHubIcon, RustIcon } from "@/components/icons";
 import { getLauncherRelease, launcherBuild } from "@/components/github-releases";
 import { getMessages, rich, type Locale } from "@/components/i18n";
-import { LauncherLink, LauncherMeta } from "@/components/launcher-download";
+import { LauncherMeta } from "@/components/launcher-download";
+import { InstallBox } from "@/components/install-box";
 import { GITHUB_URL, RUST_WIKI_URL } from "@/components/links";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
@@ -67,47 +68,24 @@ export async function Hero({ locale }: { locale: Locale }) {
             {t.lead}
           </p>
 
-          <div className="rise mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center" style={delay(240)}>
-            <LauncherLink
-              build={launcher}
-              className="sun-button soft-press inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-brand px-5 text-[15px] font-medium text-white hover:bg-brand-hover"
-            >
-              <DownloadIcon className="size-[18px]" />
-              {t.download}
-            </LauncherLink>
-            <a
-              href={GITHUB_URL}
-              className="glass-panel soft-press inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] border border-line px-5 text-[15px] font-medium text-foreground"
-            >
-              <GitHubIcon className="size-[17px]" />
-              {t.github}
-            </a>
+          {/* The install box (Isloka, 2026-11-23): one command per system, the visitor's system picked, and the file to
+              download by hand under it. */}
+          <div className="rise mt-9" style={delay(240)}>
+            <InstallBox build={launcher} t={t.install}>
+              <a href={GITHUB_URL} className="glass-panel soft-press inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-line px-4 text-sm font-medium whitespace-nowrap text-foreground sm:flex-1">
+                <GitHubIcon className="size-4" />
+                {t.github}
+              </a>
+            </InstallBox>
           </div>
 
           <p className="rise mt-5 text-sm font-medium leading-relaxed text-accent-ink" style={delay(280)}>{t.promise}</p>
 
-          <div className="rise mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm text-muted" style={delay(300)}>
-            <span className="flex items-center gap-4">
-              <LauncherLink build={launcher} os="windows" className="inline-flex items-center gap-2 text-muted transition-colors hover:text-foreground">
-                <WindowsIcon className="size-3.5" />
-                Windows
-              </LauncherLink>
-              <LauncherLink build={launcher} os="macos" className="inline-flex items-center gap-2 text-muted transition-colors hover:text-foreground">
-                <AppleIcon className="size-4" />
-                macOS
-              </LauncherLink>
-              <LauncherLink build={launcher} os="linux" className="inline-flex items-center gap-2 text-muted transition-colors hover:text-foreground">
-                <LinuxIcon className="size-4" />
-                Linux
-              </LauncherLink>
-            </span>
-            {launcher && (
-            <span className="basis-full whitespace-nowrap sm:basis-auto">
-              <Dot className="mr-2 hidden sm:inline" />
+          {launcher && (
+            <p className="rise mt-3 text-sm text-muted" style={delay(300)}>
               <LauncherMeta build={launcher} label={t.launcher} dot={<Dot />} />
-            </span>
-            )}
-          </div>
+            </p>
+          )}
           <p className="mx-auto mt-4 max-w-sm text-xs leading-relaxed text-muted">{footer.disclaimer}</p>
         </div>
       </div>

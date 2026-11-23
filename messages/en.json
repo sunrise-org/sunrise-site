@@ -75,7 +75,23 @@
       "download": "Download the launcher",
       "github": "View on GitHub",
       "launcher": "Launcher {version}",
-      "promise": "No ads. No shop. No personal revenue."
+      "promise": "No ads. No shop. No personal revenue.",
+      "install": {
+        "title": "Install",
+        "tabsLabel": "Your system",
+        "tabs": {
+          "macos": "macOS",
+          "linux": "Linux",
+          "windows": "Windows"
+        },
+        "copy": "Copy the command",
+        "copied": "Copied",
+        "manual": {
+          "macos": "Download .dmg",
+          "linux": "Download AppImage",
+          "windows": "Download .exe"
+        }
+      }
     },
     "about": {
       "eyebrow": "What it is",

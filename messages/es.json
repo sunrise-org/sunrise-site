@@ -75,7 +75,23 @@
       "download": "Descargar el launcher",
       "github": "Ver en GitHub",
       "launcher": "Launcher {version}",
-      "promise": "Sin anuncios. Sin tienda. Sin ingresos personales."
+      "promise": "Sin anuncios. Sin tienda. Sin ingresos personales.",
+      "install": {
+        "title": "Instalar",
+        "tabsLabel": "Tu sistema",
+        "tabs": {
+          "macos": "macOS",
+          "linux": "Linux",
+          "windows": "Windows"
+        },
+        "copy": "Copiar el comando",
+        "copied": "Copiado",
+        "manual": {
+          "macos": "Descargar .dmg",
+          "linux": "Descargar AppImage",
+          "windows": "Descargar .exe"
+        }
+      }
     },
     "about": {
       "eyebrow": "Qué es",
