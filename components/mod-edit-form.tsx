@@ -2,7 +2,6 @@
 
 // "Edit project": an owner changes the page (no new version). The service checks ownership by GitHub ID and opens a
 // pull request labelled owner-edit; this page only shows the link to it.
-import Link from "@/components/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   CategoriesField,
@@ -244,12 +243,7 @@ export function ModEditForm({ project: p }: { project: EditableProject }) {
         <Hint>New screenshots come after the ones it keeps.</Hint>
       </fieldset>
       <p className="text-[14px] leading-relaxed text-muted">
-        No new version: this changes the page only. A reviewer reads the change in a pull request, and the page updates when it is merged. A new file goes
-        through{" "}
-        <Link href="/mods/submit" className={LINK}>
-          the submit form
-        </Link>
-        .
+        No new version: this changes the page only. A reviewer reads the change in a pull request, and the page updates when it is merged.
       </p>
       <p>
         <button type="submit" disabled={busy} className={PRIMARY}>

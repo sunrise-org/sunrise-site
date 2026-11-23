@@ -1,3 +1,4 @@
+import { getMessages } from "@/components/i18n";
 import Link from "@/components/link";
 import { getMods } from "@/components/mods-data";
 import { https, type ModProject } from "@/components/mods-logic";
@@ -44,7 +45,7 @@ export default async function MyModsPage() {
         ← Every mod
       </Link>
       <h1 className="mt-5 font-display text-[clamp(2rem,5vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-foreground">Your mods</h1>
-      <MyMods projects={projects} />
+      <MyMods projects={projects} register={getMessages("en").modRegistration.title} />
     </main>
   );
 }

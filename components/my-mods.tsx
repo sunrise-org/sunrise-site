@@ -52,9 +52,6 @@ function Project({ p }: { p: OwnedProject }) {
           <Link href={`/mods/${encodeURIComponent(p.id)}/edit`} className={BUTTON}>
             Edit page
           </Link>
-          <Link href={`${SUBMIT_URL}?id=${encodeURIComponent(p.id)}`} className={BUTTON}>
-            Submit an update
-          </Link>
         </div>
       </div>
       <table className="mt-5 w-full text-left text-[14px]">
@@ -100,7 +97,7 @@ function Submissions({ title, list }: { title: string; list: Submission[] }) {
 }
 
 /** The signed-in account's projects (the index's owners, as "Edit project" decides them) and its submissions. */
-export function MyMods({ projects }: { projects: OwnedProject[] }) {
+export function MyMods({ projects, register }: { projects: OwnedProject[]; register: string }) {
   const [login, setLogin] = useState<string | null | undefined>(undefined);
   const [submissions, setSubmissions] = useState<Submission[] | null>(null);
 
@@ -152,7 +149,7 @@ export function MyMods({ projects }: { projects: OwnedProject[] }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">Listed</h2>
           <Link href={SUBMIT_URL} className={PRIMARY}>
-            Submit a new one
+            {register}
           </Link>
         </div>
         {owned.length ? (
