@@ -4073,7 +4073,17 @@ animation, as only vanilla's dragon and piglin heads animate.
 This listener is compiled in the API tests:
 
 ```rust,ignore
-{{#include ../../../../crates/sunrise-client/tests/it/mod_api_hooks.rs:create_skull_models}}
+fn create_skull_models(
+    &self,
+    _context: &RegistrationContext,
+    event: &mut CreateSkullModelsEvent<'_>,
+) {
+    event.register(SkullModel {
+        kind: format!("{}:goblin", self.0),
+        layer: format!("{}:goblin_head#main", self.0),
+        texture: format!("{}:entity/goblin", self.0),
+    });
+}
 ```
 
 A registered kind is a name a `minecraft:head` item model can use, exactly as a vanilla one:
@@ -5249,7 +5259,21 @@ at a `PartPose`, on a texture of the given size. Texture offsets, mirroring and
 `CubeDeformation` match vanilla's model builders. This listener is compiled in the API tests:
 
 ```rust,ignore
-{{#include ../../../../crates/sunrise-client/tests/it/mod_api_hooks.rs:register_layer_definitions}}
+fn register_layer_definitions(
+    &self,
+    _context: &RegistrationContext,
+    event: &mut RegisterLayerDefinitionsEvent<'_>,
+) {
+    event.register(self.0, || {
+        let mut mesh = MeshDefinition::new();
+        let root = mesh.root();
+        let head = CubeListBuilder::create()
+            .tex_offs(0, 0)
+            .add_box([-4.0, -8.0, -4.0], [8.0, 8.0, 8.0]);
+        mesh.add_or_replace_child(root, "head", head, PartPose::offset(0.0, 6.0, 0.0));
+        LayerDefinition::create(mesh, 64, 32)
+    });
+}
 ```
 
 `ClientHost::bake_layer` bakes a registered layer or a vanilla layer by its
