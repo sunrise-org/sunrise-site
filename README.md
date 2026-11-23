@@ -144,7 +144,7 @@ scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), per
 - **Live data.** `lib/live.ts`'s `useLive` renders the prerendered value, then what the site service has now: the
   releases list and its view counts, the header's new-release dot, the launcher download links, the mods list and its
   ratings. In the browser, `components/github-api.ts` and `mods-data.ts` read through the site
-  service (`/api/github/…`, `/api/registry/index.json`, `/api/mods/ratings`), which caches and allowlists them.
+  service (`/api/github/…`, `/api/registry/index.json`, `/api/mods/ratings`), which caches and allowlists them and checks the index's signature.
 - Pages are rebuilt with each image, and every hour (`.github/workflows/site-web.yml`). A mod published after a build
   has no page or share card until the next one; the list and the launcher show it at once.
 

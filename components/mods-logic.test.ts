@@ -48,16 +48,18 @@ test("collections keep their listed members, and one with none is left out", () 
       id: "Pack0001",
       name: "Pack",
       summary: "S",
-      icon: "pages/Pack0001/i.png",
+      icon: `pages/Pack0001/${"ab".repeat(32)}.png`,
       members: [{ project: "a" }, { project: "gone" }, { project: "a" }, { project: "b", default: true }, 7],
     },
     { id: "Empty001", name: "Empty", members: [{ project: "gone" }] },
+    { id: "Badicon1", name: "Bad icon", icon: "pages/../x.png", members: [{ project: "b" }] },
     { id: "bad id", name: "Bad", members: [{ project: "a" }] },
     { id: "Noname01", members: [{ project: "a" }] },
     null,
   ];
   assert.deepEqual(readCollections(raw, [{ id: "a" }, { id: "b" }]), [
-    { id: "Pack0001", name: "Pack", summary: "S", description: "", icon: "https://sunrise-org.github.io/sunrise-mods/v2/pages/Pack0001/i.png", members: ["a", "b"] },
+    { id: "Pack0001", name: "Pack", summary: "S", description: "", icon: `https://sunrise-org.github.io/sunrise-mods/v2/pages/Pack0001/${"ab".repeat(32)}.png`, members: ["a", "b"] },
+    { id: "Badicon1", name: "Bad icon", summary: "", description: "", icon: "", members: ["b"] },
   ]);
   assert.deepEqual(readCollections(undefined, [{ id: "a" }]), []);
 });

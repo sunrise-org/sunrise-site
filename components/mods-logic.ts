@@ -1,6 +1,6 @@
 export type ModFile = { name: string; url: string; size: number; sha256: string; attestation: string };
 export type ModDependency = { mod: string; version: string; project?: string; required: boolean };
-/** A release of a project, as the registry's index lists it (sunrise-mods `v2/index.json`, `releases`). */
+/** A release of a project, as the registry's index lists it (sunrise-mods `v2/index.signed`, `releases`). */
 export type ModVersion = {
   version: string;
   published?: string;
@@ -153,6 +153,9 @@ const strings = (list: unknown) => (Array.isArray(list) ? list.filter((x): x is 
 export const REGISTRY_ID = /^[A-Za-z0-9]{8}$/;
 /** Where the registry publishes the index and every page image it names by path. */
 export const PAGES = "https://sunrise-org.github.io/sunrise-mods/v2/";
+const PAGE_IMAGE = /^pages\/[A-Za-z0-9]{8}\/[0-9a-f]{64}\.(png|jpg)$/;
+/** The address of a page image the index names by path; "" for a path that isn't the registry's shape. */
+export const pageImage = (path: unknown) => (typeof path === "string" && PAGE_IMAGE.test(path) ? PAGES + path : "");
 /** The project's categories that are its kind's: the index may carry anything. */
 export const categoriesOf = (p: ModProject) => strings(p.categories).filter((c) => CATEGORIES[p.kind]?.includes(c));
 /** Its screenshots, only from the registry's own Pages site (where it mirrors every image). */
@@ -203,7 +206,7 @@ export function readCollections(raw: unknown, projects: readonly { id: string }[
       name: c.name,
       summary: typeof c.summary === "string" ? c.summary : "",
       description: typeof c.description === "string" ? c.description : "",
-      icon: typeof c.icon === "string" ? PAGES + c.icon : "",
+      icon: pageImage(c.icon),
       members: [...new Set(members)],
     });
   }

@@ -3,6 +3,7 @@ import {
   KINDS,
   PAGES,
   REGISTRY_ID,
+  pageImage,
   readCollections,
   readRevoked,
   withoutRevoked,
@@ -14,9 +15,11 @@ import {
 } from "@/components/mods-logic";
 import { cached } from "@/lib/cache";
 
-// In the browser both come through the site service, which caches them; MODS_INDEX_URL points a build at another index.
+// In the browser both come through the site service, which caches them and hands out the index only once its signature
+// verifies. A build reads the registry's signed file itself (MODS_INDEX_URL points it at another), over TLS and without
+// checking the signature: each page swaps what it was built with for the site service's index as soon as it loads.
 const browser = typeof window !== "undefined";
-const INDEX_URL = browser ? "/api/registry/index.json" : process.env.MODS_INDEX_URL?.trim() || `${PAGES}index.json`;
+const INDEX_URL = browser ? "/api/registry/index.json" : process.env.MODS_INDEX_URL?.trim() || `${PAGES}index.signed`;
 function ratingsUrl() {
   if (browser) return "/api/mods/ratings";
   const upstream = process.env.REGISTRY_UPSTREAM;
@@ -73,12 +76,9 @@ function readProject(raw: unknown): ModProject | null {
     issues: text(p.issues),
     source: text(p.source),
     repository: text(row(p.repository)?.name) ?? "",
-    icon: text(p.icon) && PAGES + p.icon,
+    icon: pageImage(p.icon) || undefined,
     categories: texts(p.categories),
-    screenshots: (Array.isArray(p.screenshots) ? p.screenshots : []).flatMap((s) => {
-      const path = text(row(s)?.path);
-      return path ? [PAGES + path] : [];
-    }),
+    screenshots: (Array.isArray(p.screenshots) ? p.screenshots : []).flatMap((s) => pageImage(row(s)?.path) || []),
     versions,
   };
 }
@@ -98,7 +98,8 @@ async function getIndexUncached(): Promise<{ projects: ModProject[]; collections
   try {
     const res = await fetch(INDEX_URL);
     if (!res.ok) throw new Error(`The registry responded ${res.status} ${res.statusText}`);
-    const index = readIndex(await res.json());
+    // The signed file is the signature's four lines, then the index.
+    const index = readIndex(browser ? await res.json() : JSON.parse((await res.text()).split("\n").slice(4).join("\n")));
     if (!index) throw new Error("The registry's index is in a format this site doesn't read");
     return index;
   } catch (error) {
