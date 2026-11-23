@@ -13,7 +13,7 @@ Find the Sunrise API you need and check its reference for what you can call, rea
 | [Agent control API](/docs/api/agent-control) | Agents, scripts and test tools | `sunrise-ctl` commands and MCP tools for controlling a running game. | Preview |
 | [Launcher API](/docs/api/launcher) | Scripts and pack makers | Commands and MCP tools for working with the Sunrise Launcher. | Preview |
 | [Launch API](/docs/api/launch) | Tools that start Sunrise | Game options, session JSON, exit codes and resource preparation. See the [launch guide](/docs/api/launch-guide) and [launch reference](/docs/api/launch-reference). | Experimental |
-| [Content API](/docs/api/content) | Installers | What a build can load, where to install it, and how to enable or disable it. See also the [registry index and `.spack` format](/docs/api/mod-index). | Experimental |
+| [Registry index and `.spack`](/docs/api/mod-index) | Installers and pack tools | The mod registry index format and `.spack` modpack manifests. | Experimental |
 | [Preparation commands](/docs/api/prepare-extras) | Installers and build tools | JSON replies for `sunrise-prepare` commands that report required files, check missing extras and prepare optional resources. | Experimental |
 | [Release manifest](/docs/api/release-file) | Tools that find and verify builds | `sunrise-release.json` describes the build and its assets and is covered by the signed release checksums. | Experimental |
 | [Pack tooling](/docs/api/port-pack) | Pack migration tools | JSON replies from `sunrise-port-pack` for tasks such as inventory, reports and checks. | Experimental |

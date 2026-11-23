@@ -44,7 +44,6 @@ const API_TITLES: Record<string, string> = {
   "api/launch": "Launch API",
   "api/launch-guide": "Running Sunrise from another launcher",
   "api/launch-reference": "Launch API reference",
-  "api/content": "Content API",
   "api/prepare-extras": "sunrise-prepare needs, missing-extras and extras",
   "api/release-file": "sunrise-release.json",
   "api/port-pack": "sunrise-port-pack --json",
