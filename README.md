@@ -98,9 +98,15 @@ rules and the `sunrise-sunny` App stay as they are:
 6. Keep the publish runner (`SUNNY_DEPLOY_RUNNER`, default `sunny-deploy`) and its working copy out of reach of
    untrusted jobs: no pull-request, fork or CI-pool workflow may run on it.
 
-`source.json` records the commit the copy is from. For a sync with generated references, pass `--generated <dir>`
-to `scripts/sync-modding-docs.mjs` with the export from that same commit. It uses `sdk-tables.json` for the SDK
-tables and copies `reference/hook-notes.md` and `reference/neoforge-counterparts.md` when present.
+`source.json` records the commit the copy is from. Before syncing, `docs-sync.yml` runs
+`scripts/docs-sync-generated.mjs` against the canonical `sunrise-org/sunrise` clone to read the exact
+target commit's snapshot from `modding-book-generated` (published per `sdk-<sha>` by Sunrise's
+`sdk-publish.yml`, under the same `sunrise-org/sunrise` `contents: write` trust boundary as `main` and
+the SDK releases) and passes `--generated <dir>` to `scripts/sync-modding-docs.mjs`. If no exact
+snapshot exists for the target commit yet, the sync skips cleanly rather than dropping already-published
+generated chapters. `sync-modding-docs.mjs` uses `sdk-tables.json` for the SDK tables and copies the
+generated reference chapters (`reference/api-reference.md`, `reference/hook-notes.md`,
+`reference/neoforge-counterparts.md`) when present.
 
 ## Layout
 
