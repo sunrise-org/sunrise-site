@@ -10,13 +10,14 @@
 // PR on `sunny` is still reviewed before merge.
 //
 // Because `docs-sync.yml` already clones `sunrise-org/sunrise` bloblessly, this script needs no extra
-// token, API call, or zip tool: it clears `--out`, walks `origin/modding-book-generated` (newest first)
-// for a snapshot whose `source-commit` equals `<target-sha>` exactly, verifies every tree entry is an
+// token, API call, or zip tool: it refuses a pre-existing `--out` path (callers such as `docs-sync.yml`
+// clean their own scratch directory first), walks `origin/modding-book-generated` (newest first) for a
+// snapshot whose `source-commit` equals `<target-sha>` exactly, verifies every tree entry is an
 // allowlisted regular blob (`100644`), and writes those files to `--out`. If no snapshot exists for
 // `<target-sha>`, it leaves `--out` absent and exits 0 so the workflow can skip syncing without
 // dropping already-published generated chapters.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -69,7 +70,9 @@ export function listAllowlistedTree(checkout, rev) {
 export function exportMatchingSnapshot(checkout, targetSha, outDir, ref = DEFAULT_REF) {
   if (!FULL_SHA.test(targetSha)) throw new Error(`target must be a 40-char commit SHA: ${targetSha}`);
   const absOut = resolve(outDir);
-  rmSync(absOut, { recursive: true, force: true });
+  if (lstatSync(absOut, { throwIfNoEntry: false })) {
+    throw new Error(`output path already exists: ${outDir} (remove it first or pass a fresh path)`);
+  }
   try {
     git(checkout, ["rev-parse", "--verify", "--quiet", ref]);
   } catch {

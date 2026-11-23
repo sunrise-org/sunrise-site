@@ -28,7 +28,7 @@ function makeRepo(t) {
   return { root, git, put, commit };
 }
 
-test("exportMatchingSnapshot requires an exact source-commit match and removes any stale outDir on miss", (t) => {
+test("exportMatchingSnapshot requires an exact source-commit match and leaves outDir absent on miss", (t) => {
   const { root, git, put, commit } = makeRepo(t);
   put("docs/modding/src/introduction.md", "# Intro\n");
   const base = commit("base");
@@ -52,22 +52,26 @@ test("exportMatchingSnapshot requires an exact source-commit match and removes a
   assert.deepEqual(matched?.files, ["reference/api-reference.md", "reference/hook-notes.md", "sdk-tables.json"]);
   assert.equal(readFileSync(join(out, "reference", "api-reference.md"), "utf8"), "# Mod API reference\n");
 
-  // A later commit without its own snapshot must not reuse `base`'s snapshot, and must remove stale `out`.
-  const missed = exportMatchingSnapshot(root, later, out);
+  // A later commit without its own snapshot must not reuse `base`'s snapshot.
+  const missedOut = join(root, "out-later");
+  const missed = exportMatchingSnapshot(root, later, missedOut);
   assert.equal(missed, null);
-  assert.equal(existsSync(out), false);
+  assert.equal(existsSync(missedOut), false);
 });
 
-test("exportMatchingSnapshot returns null and clears outDir when the generated branch does not exist", (t) => {
+test("exportMatchingSnapshot returns null when the generated branch does not exist and refuses an existing outDir", (t) => {
   const { root, put, commit } = makeRepo(t);
   put("docs/modding/src/introduction.md", "# Intro\n");
   const base = commit("base");
-  const out = join(root, "stale-out");
-  mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, "sdk-tables.json"), "{}\n");
 
-  assert.equal(exportMatchingSnapshot(root, base, out), null);
-  assert.equal(existsSync(out), false);
+  assert.equal(exportMatchingSnapshot(root, base, join(root, "fresh-out")), null);
+  assert.equal(existsSync(join(root, "fresh-out")), false);
+
+  const existing = join(root, "existing-out");
+  mkdirSync(existing, { recursive: true });
+  writeFileSync(join(existing, "keep.txt"), "keep\n");
+  assert.throws(() => exportMatchingSnapshot(root, base, existing), /output path already exists/);
+  assert.equal(readFileSync(join(existing, "keep.txt"), "utf8"), "keep\n");
 });
 
 test("exportMatchingSnapshot refuses unexpected files and symlinks in the generated branch", (t) => {
