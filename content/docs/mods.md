@@ -9,15 +9,25 @@ A Sunrise mod is **one `.smod` file**, with one `sunrise-mod.toml`. What it can 
 - **Data and assets only:** new blocks, items, recipes, loot tables, tags, models, textures and structures, under `data/` and `assets/`. Nothing compiles: the game reads the files.
 - **Native Rust code as well:** a HUD, keys, commands, settings, new behaviour. The launcher can compile the mod's Rust source against the pinned prebuilt game on your computer; it does not rebuild the game.
 
-Reviewed mods are listed at [playsunrise.net/mods](/mods) and on the launcher's Mods page.
+The [mod registry](/mods) lists signed, reviewed releases, and the launcher shows them on the **Discover** tab of its **Mods** page.
 
 ### Install a mod
 
-1. Install it from the launcher's **Mods** page. Or copy its `.smod` into your profile's game folder ([where that is](/docs/install#first-launch)): content mods go in `sunrise-mods/`, native source mods in `sunrise-native-mods/`.
+1. Install it from **Mods > Discover** in the launcher. Or copy its `.smod` into your profile's game folder ([where that is](/docs/install#first-launch)): content mods go in `sunrise-mods/`, native source mods in `sunrise-native-mods/`.
 2. Check whether it is on in the launcher's **Mods > Installed**. A mod copied in by hand turns on with `mod.<id>:true` in `sunrise-mods.txt`, beside `options.txt`.
 3. Restart for registry entries or world-generation changes; build native mods as below. Content with only assets and reloadable data can reload without a restart when installed through the game's **Browse Mods**. On someone else's server, content waits for the server.
 
 **Options > Mods** lists installed mods and their details, not on/off switches. A mod that failed to load says why, in red, on its row. **Browse Mods** in that screen installs content mods only.
+
+### What the launcher checks
+
+Every registry release is signed by the GitHub repository and the shared release workflow that built it, and a reviewer reads its code for malware before it is listed. Before the launcher installs, updates or switches a registry mod, it checks the file's hash and signature against the repository the registry lists.
+
+The first install remembers that repository as the mod's publisher on your computer. If a later release comes from a different publisher, the launcher stops and asks: **Keep current version** is the default, and the release installs only if you choose **Accept new publisher**.
+
+Some mods have more than one port. Discover groups them, each labelled by its repository, and a profile holds one of them; an installed mod's page offers **Switch to** another port and shows what will change before it goes ahead.
+
+More detail, and how to check a release yourself: [Installing mods](/docs/modding/players/installing-mods).
 
 ### A mod with code: what to expect
 
@@ -30,10 +40,13 @@ Native code is not sandboxed: it can do anything you can on your computer. The l
 5. In the game, **Options > Mods** lists each mod and offers **Config** when it registers settings. Turn mods off in the launcher; rebuild native mods to leave them out.
 
 > [!WARNING] Install native code only from people you trust
-> A native mod runs with your rights. Registry listings include its source link and a notice that the source was reviewed before listing. Review is not a sandbox.
+> A native mod runs with your rights. A registry release was reviewed for malware before it was listed, but review is not a sandbox.
+
+Developers can also build a mod straight from a GitHub repository with **Add from source** on the **Mods** page. Such a mod is not reviewed: the launcher warns before building it and never updates it on its own. See [Add a mod from source](/docs/modding/how-to/native-mods/add-from-source).
+
 ### Make your own
 
-The [modding book](/docs/modding) walks you through making a content or native mod and packaging it as a `.smod`.
+The [modding book](/docs/modding) walks you through making a content or native mod and packaging it as a `.smod`. [Publish a mod](/docs/publish-a-mod) shows how to register its repository and release it to the registry.
 
 ### Why Java mods don't run
 
