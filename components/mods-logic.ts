@@ -1,17 +1,25 @@
-export type ModFile = { name: string; url: string; size: number; sha256: string };
+export type ModFile = { name: string; url: string; size: number; sha256: string; attestation: string };
+/** A mod a release needs. `project` is the ID of the registry project that provides it; `page` is that project's page address, set only when the index lists it. */
+export type ModDependency = { mod: string; version: string; project?: string; page?: string; required: boolean };
+/** A release of a project, as the registry's index lists it (sunrise-mods `v2/index.signed`, `releases`). */
 export type ModVersion = {
   version: string;
   published?: string;
-  changelog?: string;
-  api?: string;
-  game: string;
-  side?: string;
-  capabilities?: string[];
-  requires?: { id: string; version: string }[];
+  /** The Sunrise build it was made for, such as `nightly-2026-11-20-9425651`. */
+  sunrise: string;
+  /** Every build the registry found it fits. */
+  fits: string[];
+  dependencies: ModDependency[];
   file: ModFile;
 };
+/** A registry project with its page; `versions` is newest first. */
 export type ModProject = {
+  /** The registry's project ID: eight base62 characters. */
   id: string;
+  /** Its page address, `/mods/<slug>` (sunrise-mods docs/registry-v2.md, reader rule 6). */
+  slug: string;
+  /** The mod's own id, from its manifest. */
+  mod: string;
   kind: string;
   name: string;
   summary?: string;
@@ -19,39 +27,39 @@ export type ModProject = {
   authors?: string[];
   owners?: string[];
   license: string;
+  homepage?: string;
+  issues?: string;
   source?: string;
+  /** owner/name of the repository its releases are built in. */
+  repository: string;
   icon?: string;
-  key?: string;
   categories?: string[];
-  tags?: string[];
   screenshots?: string[];
   versions: ModVersion[];
-  downloads?: number;
 };
 export type ModSummary = {
   id: string;
+  slug: string;
   kind: string;
   name: string;
   summary: string;
   authors: string[];
-  downloads: number;
   version: string;
   icon: string;
   categories: string[];
-  tags: string[];
   /** Its first screenshot, the gallery view's cover: "" when it has none. */
   cover: string;
   /** Its newest version's publish date (YYYY-MM-DD), "" when the index doesn't say. */
   updated: string;
 };
-/** A registry collection (sunrise-mods `collections/<id>.toml`): mods made to be played together, shown as one card. */
+/** A registry collection (sunrise-mods `registry/collections/<id>/`): one publisher's mods made to be played together, shown as one card. */
 export type ModCollection = {
   id: string;
   name: string;
   summary: string;
   description: string;
   icon: string;
-  /** The ids of its member mods that are listed, in the registry's order. */
+  /** The project IDs of its members that are listed, in the registry's order. */
   members: string[];
 };
 export type Rating = { average: number; count: number };
@@ -135,17 +143,8 @@ const CATEGORY_WORDS: Record<string, string> = {
 /** A category's slug as a label: "game-mechanics" reads "Game mechanics". */
 export const categoryLabel = (slug: string) => CATEGORY_WORDS[slug] ?? slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, " ");
 
-export const CAPABILITIES: Record<string, string> = {
-  "game-read": "see your position, health and the time",
-  chat: "show you chat messages",
-  hud: "draw text on your screen",
-  storage: "save its own settings to disk",
-  registries: "add blocks and items to your worlds",
-};
-
 export const SORTS = [
   ["updated", "Recently updated"],
-  ["downloads", "Most downloaded"],
   ["rating", "Best rated"],
   ["name", "Name"],
 ] as const;
@@ -154,27 +153,21 @@ export type Sort = (typeof SORTS)[number][0];
 export const https = (url?: string) => (typeof url === "string" && url.startsWith("https://") ? url : "");
 
 const strings = (list: unknown) => (Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : []);
-const SLUG_ID = /^[a-z0-9_]{1,64}$/;
-const SLUG = /^[a-z0-9][a-z0-9-]{0,23}$/;
-/** The project's categories that are its kind's, and its plain tags: the index may carry anything. */
+/** A registry ID (a project's or a collection's): eight base62 characters. */
+export const REGISTRY_ID = /^[A-Za-z0-9]{8}$/;
+/** A project's page address, as the registry's check accepts it (sunrise-mods bot `schema.rs`, `Slug`). */
+export const REGISTRY_SLUG = /^[a-z0-9_-]+$/;
+/** Where the registry publishes the index and every page image it names by path. */
+export const PAGES = "https://sunrise-org.github.io/sunrise-mods/v2/";
+const PAGE_IMAGE = /^pages\/[A-Za-z0-9]{8}\/[0-9a-f]{64}\.(png|jpg)$/;
+/** The address of a page image the index names by path; "" for a path that isn't the registry's shape. */
+export const pageImage = (path: unknown) => (typeof path === "string" && PAGE_IMAGE.test(path) ? PAGES + path : "");
+/** The project's categories that are its kind's: the index may carry anything. */
 export const categoriesOf = (p: ModProject) => strings(p.categories).filter((c) => CATEGORIES[p.kind]?.includes(c));
-export const tagsOf = (p: ModProject) => strings(p.tags).filter((t) => SLUG.test(t));
 /** Its screenshots, only from the registry's own Pages site (where it mirrors every image). */
-export const screenshotsOf = (p: ModProject) => strings(p.screenshots).filter((u) => u.startsWith("https://sunrise-org.github.io/sunrise-mods/"));
+export const screenshotsOf = (p: ModProject) => strings(p.screenshots).filter((u) => u.startsWith(PAGES));
 
 export const fileSize = (bytes: number) => (bytes >= 1 << 20 ? `${(bytes / (1 << 20)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
-
-/** 950, 1.2k, 3.4M; `comma` writes the decimal mark as a comma (1,2k). */
-export function count(n: number, comma = false) {
-  const one = (x: number) => (comma ? x.toFixed(1).replace(".", ",") : x.toFixed(1));
-  if (n < 1000) return String(n);
-  if (n < 1e6) return `${one(n / 1e3)}k`;
-  return `${one(n / 1e6)}M`;
-}
-
-export const safeDownloads = (n?: number) => (Number.isSafeInteger(n) && (n as number) > 0 ? (n as number) : 0);
-
-export const downloadsText = (n: number) => `${count(n)} download${n === 1 ? "" : "s"}`;
 
 export function ratingOf(ratings: Ratings | null, id: string): Rating | null {
   const r = ratings?.[id];
@@ -184,15 +177,14 @@ export function ratingOf(ratings: Ratings | null, id: string): Rating | null {
 export function summarize(p: ModProject): ModSummary {
   return {
     id: p.id,
+    slug: p.slug,
     kind: p.kind,
     name: p.name,
     summary: p.summary ?? "",
     authors: p.authors ?? [],
-    downloads: safeDownloads(p.downloads),
     version: p.versions[0].version,
     icon: https(p.icon),
     categories: categoriesOf(p),
-    tags: tagsOf(p),
     cover: screenshotsOf(p)[0] ?? "",
     updated: calendarDate(p.versions[0].published),
   };
@@ -210,9 +202,9 @@ export function readCollections(raw: unknown, projects: readonly { id: string }[
   const listed = new Set(projects.map((p) => p.id));
   const out: ModCollection[] = [];
   for (const c of raw) {
-    if (!c || typeof c !== "object" || typeof c.id !== "string" || typeof c.name !== "string" || !SLUG_ID.test(c.id) || !Array.isArray(c.members)) continue;
+    if (!c || typeof c !== "object" || typeof c.id !== "string" || typeof c.name !== "string" || !REGISTRY_ID.test(c.id) || !Array.isArray(c.members)) continue;
     const members = (c.members as unknown[]).flatMap((m): string[] => {
-      const id = m && typeof m === "object" ? (m as { id?: unknown }).id : undefined;
+      const id = m && typeof m === "object" ? (m as { project?: unknown }).project : undefined;
       return typeof id === "string" && listed.has(id) ? [id] : [];
     });
     if (!members.length) continue;
@@ -221,7 +213,7 @@ export function readCollections(raw: unknown, projects: readonly { id: string }[
       name: c.name,
       summary: typeof c.summary === "string" ? c.summary : "",
       description: typeof c.description === "string" ? c.description : "",
-      icon: https(c.icon),
+      icon: pageImage(c.icon),
       members: [...new Set(members)],
     });
   }
@@ -244,7 +236,6 @@ export function sorted(projects: ModSummary[], by: Sort, ratings: Ratings | null
   const name = (a: ModSummary, b: ModSummary) => a.name.localeCompare(b.name);
   const order = {
     updated: (a: ModSummary, b: ModSummary) => b.updated.localeCompare(a.updated) || name(a, b),
-    downloads: (a: ModSummary, b: ModSummary) => b.downloads - a.downloads || name(a, b),
     rating: (a: ModSummary, b: ModSummary) => avg(b) - avg(a) || votes(b) - votes(a) || name(a, b),
     name,
   }[by];
@@ -254,7 +245,7 @@ export function sorted(projects: ModSummary[], by: Sort, ratings: Ratings | null
 export function matches(p: ModSummary, kind: string, text: string, category = "") {
   if (kind !== "all" && p.kind !== kind) return false;
   if (category && !p.categories.includes(category)) return false;
-  const hay = `${p.id} ${p.name} ${p.summary} ${p.authors.join(" ")} ${p.tags.join(" ")}`.toLowerCase();
+  const hay = `${p.id} ${p.name} ${p.summary} ${p.authors.join(" ")}`.toLowerCase();
   return text
     .toLowerCase()
     .split(/\s+/)
@@ -262,21 +253,13 @@ export function matches(p: ModSummary, kind: string, text: string, category = ""
     .every((w) => hay.includes(w));
 }
 
-export function apiLabel(api?: string) {
-  if (!api) return "";
-  const native = /^native-\d+\/([0-9a-f]{40})\//.exec(api);
-  return native ? `made on Sunrise ${native[1].slice(0, 7)}` : `API ${api}`;
-}
-
 const LOGIN = /^(?!-)(?!.*--)[A-Za-z0-9-]{1,39}(?<!-)$/;
 export const owners = (p: ModProject) => (p.owners ?? []).filter((o) => LOGIN.test(o));
 
-export const isOfficial = (p: ModProject) =>
-  (p.authors ?? []).length === 1 &&
-  ["Sunrise", "Horizon"].includes(p.authors?.[0] ?? "") &&
-  /^https:\/\/github\.com\/(sunrise-org|horizon-rust)\//.test(p.source ?? "");
+/** Made by Sunrise: its releases are built in one of the organization's own repositories. */
+export const isOfficial = (p: ModProject) => p.repository.startsWith("sunrise-org/");
 
-export const installCommand = (id: string) => `horizon-launcher mods install --source horizon ${id}`;
+export const installCommand = (id: string) => `sunrise-launcher mods install --source sunrise ${id}`;
 
 /** `YYYY-MM-DD` when it is a real day ("2026-13-01" isn't), otherwise "": the registry checks only the shape. */
 export function calendarDate(s?: string) {
@@ -287,12 +270,12 @@ export function calendarDate(s?: string) {
   return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? (s as string) : "";
 }
 
-/** A takedown in the index's `revoked`: one file by its SHA-256, or every version of `id` without one. */
-export type Revocation = { id: string; sha256?: string; reason?: string; date?: string };
+/** A takedown in the index's `revoked`: one file by its SHA-256, or every release of `project` without one. */
+export type Revocation = { project: string; sha256?: string | null; reason?: string; date?: string };
 
 /** The takedown that covers this file of `id`, as the launcher reads it (`Index::revoked`). */
 export function revocationOf(revoked: readonly Revocation[], id: string, sha256: string) {
-  return revoked.find((r) => r.id === id && (!r.sha256 || r.sha256.toLowerCase() === sha256.toLowerCase()));
+  return revoked.find((r) => r.project === id && (!r.sha256 || r.sha256.toLowerCase() === sha256.toLowerCase()));
 }
 
 /** The projects with every taken-down version left out, and a project left with none left out too, as the launcher does. */
@@ -301,10 +284,17 @@ export function withoutRevoked(projects: ModProject[], revoked: readonly Revocat
   return projects.map((p) => ({ ...p, versions: p.versions.filter((v) => !revocationOf(revoked, p.id, v.file.sha256)) })).filter((p) => p.versions.length > 0);
 }
 
+/** Sets each dependency's `page` to the page address of the listed project that provides it; one whose project isn't listed has none. */
+export function withDependencyPages(projects: ModProject[]): ModProject[] {
+  const pages = new Map(projects.map((p) => [p.id, p.slug]));
+  const paged = (d: ModDependency) => ({ ...d, page: d.project === undefined ? undefined : pages.get(d.project) });
+  return projects.map((p) => ({ ...p, versions: p.versions.map((v) => ({ ...v, dependencies: v.dependencies.map(paged) })) }));
+}
+
 /** The index's takedowns that have the shape the launcher reads; anything else is left out. */
 export function readRevoked(revoked: unknown): Revocation[] {
   if (!Array.isArray(revoked)) return [];
   return revoked.filter(
-    (r): r is Revocation => r && typeof r === "object" && typeof r.id === "string" && (r.sha256 === undefined || typeof r.sha256 === "string"),
+    (r): r is Revocation => r && typeof r === "object" && typeof r.project === "string" && (r.sha256 == null || typeof r.sha256 === "string"),
   );
 }

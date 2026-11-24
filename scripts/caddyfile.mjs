@@ -104,9 +104,9 @@ export function checkRedirects(dist, redirects = REDIRECTS) {
 }
 
 // A mod listed since the build has no page of its own; this one reads the registry in the browser and shows it
-// (src/pages/mods/registry-page.astro). Mod ids are [a-z0-9_]{1,64} (the registry's rule, mods-data.ts).
+// (src/pages/mods/registry-page.astro). A project's page address is its slug, [a-z0-9_-]+ (the registry's rule, mods-logic.ts).
 export const MOD_PAGE = "/mods/registry-page.html";
-export const MOD_ID_PATH = "^/mods/[a-z0-9_]{1,64}$";
+export const MOD_ID_PATH = "^/mods/[a-z0-9_-]+$";
 
 // The build fails rather than ship a Caddyfile that rewrites to a page that isn't there.
 export function checkModPage(dist) {
@@ -167,7 +167,7 @@ ${REDIRECTS.map(([from, to]) => `\tredir ${from} ${to}{?query} 308`).join("\n")}
 \theader @private {
 ${headerLines(PRIVATE_HEADERS, "\t\t")}
 \t}
-\t@forms path /mods/submit /mods/*/edit
+\t@forms path /mods/submit
 \theader @forms X-Frame-Options "DENY"
 
 \thandle {
@@ -177,7 +177,7 @@ ${headerLines(PRIVATE_HEADERS, "\t\t")}
 \t\t\trewrite /opengraph-image /opengraph-image.png
 \t\t\t@docCard path_regexp docCard ^/og/docs/(.+)$
 \t\t\trewrite @docCard /og/docs/{re.docCard.1}.png
-\t\t\t@modCard path_regexp modCard ^/mods/([a-z0-9_]+)/opengraph-image$
+\t\t\t@modCard path_regexp modCard ^/mods/([a-z0-9_-]+)/opengraph-image$
 \t\t\trewrite @modCard /mods/{re.modCard.1}/opengraph-image.png
 \t\t\t@unbuiltMod {
 \t\t\t\tpath_regexp ${MOD_ID_PATH}

@@ -14,7 +14,6 @@ export function ModDownload({
   size,
   version,
   command,
-  signed,
   byHand,
 }: {
   id: string;
@@ -25,7 +24,6 @@ export function ModDownload({
   size: string;
   version: string;
   command: string;
-  signed: boolean;
   byHand: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -90,8 +88,7 @@ export function ModDownload({
             <div>
               <h2 className="text-sm font-medium text-foreground">In the launcher</h2>
               <p className="mt-1">
-                Open Mods, pick Sunrise beside Modrinth, find {name} and press Install. It checks the file&apos;s checksum{signed ? " and signature" : ""}{" "}
-                first.
+                Open Mods, pick Sunrise beside Modrinth, find {name} and press Install. It checks the file&apos;s checksum and signature first.
               </p>
             </div>
             <div>

@@ -5,28 +5,22 @@ import { markdown, type DocHeading } from "@/components/docs-markdown";
 import { DocsProse } from "@/components/docs-page-tools";
 import { ChevronDownIcon, DownloadIcon, ShieldIcon } from "@/components/icons";
 import { ModDownload } from "@/components/mod-download";
-import { ModEditLink } from "@/components/mod-edit-link";
 import { ModFileLink } from "@/components/mod-file-link";
 import { ModGallery } from "@/components/mod-gallery";
 import { ModTabs, type ModTab } from "@/components/mod-tabs";
 import {
-  CAPABILITIES,
   KIND_NAMES,
   POLICY_URL,
   REGISTRY,
-  apiLabel,
   calendarDate,
   categoriesOf,
   categoryLabel,
-  downloadsText,
   fileSize,
   https,
   installCommand,
   isOfficial,
   owners,
-  safeDownloads,
   screenshotsOf,
-  tagsOf,
   type ModProject,
   type Rating,
 } from "@/components/mods-logic";
@@ -66,7 +60,7 @@ function byHand(kind: string): ReactNode {
   if (kind === "native-mod")
     return (
       <>
-        unzip it into a folder, then build the game with it: <code className={CODE}>horizon-launcher native-build FOLDER --trust-native-code</code>. It plays in
+        unzip it into a folder, then build the game with it: <code className={CODE}>sunrise-launcher native-build FOLDER --trust-native-code</code>. It plays in
         the Native mods instance
       </>
     );
@@ -86,10 +80,9 @@ const CHIP =
 
 function Chips({ p }: { p: ModProject }) {
   const categories = categoriesOf(p);
-  const tags = tagsOf(p);
-  if (!categories.length && !tags.length) return null;
+  if (!categories.length) return null;
   return (
-    <ul aria-label="Categories and tags" className="mt-4 flex flex-wrap gap-1.5">
+    <ul aria-label="Categories" className="mt-4 flex flex-wrap gap-1.5">
       {categories.map((c) => (
         <li key={`c-${c}`}>
           <Link
@@ -97,13 +90,6 @@ function Chips({ p }: { p: ModProject }) {
             className={`${CHIP} bg-lavender/15 text-accent-ink hover:bg-lavender/25`}
           >
             {categoryLabel(c)}
-          </Link>
-        </li>
-      ))}
-      {tags.map((t) => (
-        <li key={`t-${t}`}>
-          <Link href={`/mods?q=${encodeURIComponent(t)}`} className={`${CHIP} bg-lavender text-muted hover:bg-lavender hover:text-foreground`}>
-            #{t}
           </Link>
         </li>
       ))}
@@ -132,10 +118,14 @@ function FileFacts({ p }: { p: ModProject }) {
           <dt className="text-muted">SHA-256</dt>
           <dd className="mt-1 font-mono text-[12px] leading-relaxed break-all text-foreground">{v.file.sha256}</dd>
         </div>
-        {p.key && (
+        {v.file.attestation && (
           <div>
-            <dt className="text-muted">Signing key</dt>
-            <dd className="mt-1 font-mono text-[12px] leading-relaxed break-all text-foreground">{p.key}</dd>
+            <dt className="text-muted">Signature</dt>
+            <dd className="mt-0.5">
+              <a href={https(v.file.attestation)} className={LINK}>
+                Its attestation (Sigstore)
+              </a>
+            </dd>
           </div>
         )}
       </dl>
@@ -143,7 +133,7 @@ function FileFacts({ p }: { p: ModProject }) {
   );
 }
 
-function Publisher({ p, editable }: { p: ModProject; editable: boolean }) {
+function Publisher({ p }: { p: ModProject }) {
   const people = owners(p);
   return (
     <div className="rounded-2xl border border-line/70 bg-surface/92 p-5 backdrop-blur-md">
@@ -176,36 +166,32 @@ function Publisher({ p, editable }: { p: ModProject; editable: boolean }) {
         <div>
           <dt className="text-muted">Signature</dt>
           <dd className="mt-1 flex items-start gap-1.5 text-foreground">
-            {p.key ? (
-              <>
-                <ShieldIcon className="mt-0.5 size-4 shrink-0 text-success-ink" />
-                Signed: every file is signed with the author&apos;s key
-              </>
-            ) : (
-              "Unsigned: the file is pinned by its checksum, not signed"
-            )}
+            <ShieldIcon className="mt-0.5 size-4 shrink-0 text-success-ink" />
+            <span>
+              Signed: every file is built and signed by the release workflow in{" "}
+              <a href={`https://github.com/${p.repository}`} className={LINK}>
+                {p.repository}
+              </a>
+            </span>
           </dd>
         </div>
       </dl>
-      {editable && (
-        <div className="mt-4 empty:hidden">
-          <ModEditLink id={p.id} owners={people} />
-        </div>
-      )}
     </div>
   );
 }
 
 function Links({ p }: { p: ModProject }) {
   const links = [
-    https(p.source) && { href: https(p.source), label: "Source code" },
+    { href: `https://github.com/${p.repository}`, label: "Source code" },
+    https(p.homepage) && { href: https(p.homepage), label: "Homepage" },
+    https(p.issues) && { href: https(p.issues), label: "Report a bug to its authors" },
     {
-      href: `${REGISTRY}/blob/main/mods/${p.id}.toml`,
+      href: `${REGISTRY}/tree/main/registry/projects/${p.id}`,
       label: "Its entry in the registry",
     },
     {
       href: `${REGISTRY}/issues/new?template=report.yml&title=${encodeURIComponent(p.id)}`,
-      label: "Report it",
+      label: "Report it to the registry",
     },
   ].filter((l): l is { href: string; label: string } => Boolean(l));
   return (
@@ -258,21 +244,17 @@ function Row({ k, children }: { k: string; children: ReactNode }) {
   );
 }
 
-// editable: false on the live page, since /mods/<id>/edit is built with the mod's page and isn't there yet.
-export function ModView({ p, rating, head, editable = true }: { p: ModProject; rating: Rating | null; head?: ReactNode; editable?: boolean }) {
+export function ModView({ p, rating, head }: { p: ModProject; rating: Rating | null; head?: ReactNode }) {
   const v = p.versions[0];
   const authors = (p.authors ?? []).join(", ");
-  const caps = v.capabilities ?? [];
   const shots = screenshotsOf(p);
-  const downloads = safeDownloads(p.downloads);
   const tabs: ModTab[] = [
     { id: "description", label: "Description" },
     ...(shots.length ? [{ id: "gallery", label: "Gallery", count: shots.length }] : []),
-    { id: "changelog", label: "Changelog" },
     { id: "versions", label: "Versions", count: p.versions.length },
   ];
-  // One id list for the description and every changelog, starting with the tabs' ids: a heading's anchor is unique on
-  // the page and never a tab's (a "Versions" heading becomes #versions-2), so the tabs can tell the two apart.
+  // The description's id list starts with the tabs' ids: a heading's anchor is unique on the page and never a tab's
+  // (a "Versions" heading becomes #versions-2), so the tabs can tell the two apart.
   const headings: DocHeading[] = tabs.flatMap((t) => [t.id, `tab-${t.id}`, `panel-${t.id}`].map((id) => ({ level: 2, text: t.label, id })));
 
   return (
@@ -310,12 +292,6 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                   <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
                     {rating && <Stars rating={rating} className="text-muted" />}
                     {rating && <Dot />}
-                    {downloads > 0 && (
-                      <>
-                        <span className="tabular-nums">{downloadsText(downloads)}</span>
-                        <Dot />
-                      </>
-                    )}
                     <span>{p.license}</span>
                     {calendarDate(v.published) && (
                       <>
@@ -337,7 +313,6 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                   size={fileSize(v.file.size)}
                   version={v.version}
                   command={installCommand(p.id)}
-                  signed={Boolean(p.key)}
                   byHand={byHand(p.kind)}
                 />
               </div>
@@ -378,15 +353,22 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                   <DocsProse html={markdown(p.description, headings)} />
                 </div>
               )}
-              {(v.requires ?? []).length > 0 && (
-                <Part title="Its mods">
+              {v.dependencies.length > 0 && (
+                <Part title="Dependencies">
                   <ul className="space-y-2 text-[16px]">
-                    {v.requires?.map((r) => (
-                      <li key={r.id}>
-                        <Link href={`/mods/${r.id}`} className={LINK}>
-                          {r.id}
-                        </Link>{" "}
-                        <span className="text-muted">{r.version}</span>
+                    {v.dependencies.map((d) => (
+                      <li key={d.mod}>
+                        {d.page ? (
+                          <Link href={`/mods/${d.page}`} className={LINK}>
+                            {d.mod}
+                          </Link>
+                        ) : (
+                          d.mod
+                        )}{" "}
+                        <span className="text-muted">
+                          {d.version}
+                          {d.required ? "" : ", optional"}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -400,37 +382,15 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
               </Panel>
             )}
 
-            <Panel id="changelog" title="Changelog">
-              <ol className="relative space-y-8 border-l border-line pl-6">
-                {p.versions.map((x) => (
-                  <li key={x.version} className="relative">
-                    <span aria-hidden className="absolute top-2 -left-[29px] size-2.5 rounded-full bg-accent ring-4 ring-background" />
-                    <h2 className="text-[18px] font-semibold text-foreground">
-                      {x.version}{" "}
-                      <span className="text-sm font-normal text-muted">{[calendarDate(x.published), `Minecraft ${x.game}`].filter(Boolean).join(" · ")}</span>
-                    </h2>
-                    {x.changelog ? (
-                      <div className="mt-2 text-[15px]">
-                        <DocsProse html={markdown(x.changelog, headings)} />
-                      </div>
-                    ) : (
-                      <p className="mt-2 text-[15px] text-muted">No notes for this version.</p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </Panel>
-
             <Panel id="versions" title="Versions">
               <div className="overflow-x-auto rounded-2xl border border-line/60 bg-surface">
                 <table className="w-full min-w-[36rem] text-left text-[14px]">
                   <thead className="text-[12px] text-muted">
                     <tr>
                       <th className="px-4 py-3 font-medium">Version</th>
-                      <th className="px-4 py-3 font-medium">Minecraft</th>
+                      <th className="px-4 py-3 font-medium">Made for</th>
                       <th className="px-4 py-3 font-medium">Published</th>
                       <th className="px-4 py-3 font-medium">Size</th>
-                      <th className="px-4 py-3 font-medium">Sunrise</th>
                       <th className="px-4 py-3" />
                     </tr>
                   </thead>
@@ -444,10 +404,9 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                                 <span className="ml-2 rounded-md bg-success-ink/15 px-1.5 py-0.5 text-[11px] font-medium text-success-ink">Latest</span>
                               )}
                             </td>
-                            <td className="px-4 pt-3 pb-1">{x.game}</td>
+                            <td className="px-4 pt-3 pb-1">{x.sunrise}</td>
                             <td className="px-4 pt-3 pb-1 text-muted">{calendarDate(x.published) || "–"}</td>
                             <td className="px-4 pt-3 pb-1 text-muted tabular-nums">{fileSize(x.file.size)}</td>
-                            <td className="px-4 pt-3 pb-1 text-muted">{apiLabel(x.api) || "–"}</td>
                             <td className="px-4 pt-3 pb-1 text-right">
                               {https(x.file.url) && (
                                 <ModFileLink
@@ -464,7 +423,7 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
                             </td>
                           </tr>
                           <tr>
-                            <td colSpan={6} className="px-4 pb-3 text-[12px] text-muted">
+                            <td colSpan={5} className="px-4 pb-3 text-[12px] text-muted">
                               SHA-256 <span className="font-mono break-all text-foreground/80">{x.file.sha256}</span>
                             </td>
                           </tr>
@@ -479,24 +438,20 @@ export function ModView({ p, rating, head, editable = true }: { p: ModProject; r
           <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
             <SideCard title="Compatibility">
               <dl>
-                <Row k="Minecraft">{v.game}</Row>
-                {v.side && <Row k="Side">{v.side === "client" ? "Client" : v.side}</Row>}
-                {apiLabel(v.api) && <Row k={v.api?.startsWith("native-") ? "Made on" : "Mod API"}>{apiLabel(v.api).replace(/^(made on |API )/, "")}</Row>}
+                <Row k="Made for">{v.sunrise}</Row>
               </dl>
-              {p.kind === "mod" && (
+              {v.fits.length > 0 && (
                 <div className="mt-3 border-t border-line pt-3">
-                  <p className="text-muted">What it may do</p>
+                  <p className="text-muted">Fits these Sunrise builds</p>
                   <ul className="mt-1.5 space-y-1 text-foreground">
-                    {caps.length ? (
-                      caps.map((c) => <li key={c}>{CAPABILITIES[c] ? `May ${CAPABILITIES[c]}` : `Uses ${c}`}</li>)
-                    ) : (
-                      <li>Nothing beyond its own log</li>
-                    )}
+                    {v.fits.map((build) => (
+                      <li key={build}>{build}</li>
+                    ))}
                   </ul>
                 </div>
               )}
             </SideCard>
-            <Publisher p={p} editable={editable} />
+            <Publisher p={p} />
             <details className="group rounded-2xl border border-line/70 bg-surface/92 backdrop-blur-md">
               <summary className="cursor-pointer list-none px-5 py-4 text-[15px] font-semibold text-foreground">
                 <span className="flex items-center justify-between">

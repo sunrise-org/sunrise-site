@@ -144,7 +144,7 @@ scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), per
 - **Live data.** `lib/live.ts`'s `useLive` renders the prerendered value, then what the site service has now: the
   releases list and its view counts, the header's new-release dot, the launcher download links, the mods list and its
   ratings. In the browser, `components/github-api.ts` and `mods-data.ts` read through the site
-  service (`/api/github/…`, `/api/registry/index.json`, `/api/mods/ratings`), which caches and allowlists them.
+  service (`/api/github/…`, `/api/registry/index.json`, `/api/mods/ratings`), which caches and allowlists them and checks the index's signature.
 - Pages are rebuilt with each image, and every hour (`.github/workflows/site-web.yml`). A mod published after a build
   has no page or share card until the next one; the list and the launcher show it at once.
 
@@ -185,8 +185,8 @@ reduced-motion and tab-visibility controls; the tiny cat layer is softened separ
 - `/api/*`, `/staff/api/*` and `/data/*` go to the site service (`SITE_SERVICE`), with
   bodies over 80 MB refused first.
 - `/perf/c/<id>` serves `perf/c.html`, which reads the id from the address; `/opengraph-image`, `/og/docs/<slug>` and
-  `/mods/<id>/opengraph-image` serve the prerendered PNGs.
-- A `/mods/<id>` with no built page (a mod listed since the last build) serves `mods/registry-page.html`, which reads
+  `/mods/<slug>/opengraph-image` serve the prerendered PNGs.
+- A `/mods/<slug>` with no built page (a mod listed since the last build) serves `mods/registry-page.html`, which reads
   the registry in the browser and shows the mod, or the 404 page's text if the registry doesn't have it either; it is
   sent with `X-Robots-Tag: noindex`, and the next build prerenders the real page.
 

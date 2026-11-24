@@ -16,7 +16,6 @@ import {
   categoryLabel,
   collectionAnchor,
   collectionsByMember,
-  count,
   matches,
   ratingOf,
   sorted,
@@ -136,7 +135,6 @@ export function ModsList({
   const comma = numberLocale !== "en-US";
   const kindName = (kind: string) => t.kindNames[kind as keyof T["kindNames"]] as string | undefined;
   const label = (slug: string) => t.categories[slug as keyof T["categories"]] ?? categoryLabel(slug);
-  const downloads = (n: number) => format(n === 1 ? t.download : t.downloads, { n: count(n, comma) });
   const [kind, setKind] = useState("all");
   const [category, setCategory] = useState("");
   const [text, setText] = useState("");
@@ -285,11 +283,10 @@ export function ModsList({
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
         {rating && (
           // Raised above the card's link overlay so its tooltip shows, and a link itself so a click on it still opens the mod.
-          <Link href={`/mods/${p.id}`} tabIndex={-1} className="relative z-10">
+          <Link href={`/mods/${p.slug}`} tabIndex={-1} className="relative z-10">
             <Stars rating={rating} className="text-muted" t={t.stars} comma={comma} />
           </Link>
         )}
-        {p.downloads > 0 && <span className="tabular-nums">{downloads(p.downloads)}</span>}
         {p.updated && <span>{date(p.updated)}</span>}
       </span>
     );
@@ -452,7 +449,7 @@ export function ModsList({
                     <ModIcon id={p.id} icon={p.icon} size={64} className="rounded-2xl" />
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-baseline gap-x-2">
-                        <Link href={`/mods/${p.id}`} className={`${STRETCHED} text-[17px] font-semibold text-foreground`}>
+                        <Link href={`/mods/${p.slug}`} className={`${STRETCHED} text-[17px] font-semibold text-foreground`}>
                           {p.name}
                         </Link>
                         {by(p) && <span className="text-[13px] text-muted">{format(t.by, { name: by(p) })}</span>}
@@ -486,7 +483,7 @@ export function ModsList({
                       <span className={`flex items-center gap-3 ${view === "gallery" ? "-mt-10" : ""}`}>
                         <ModIcon id={p.id} icon={p.icon} size={view === "gallery" ? 56 : 48} className={view === "gallery" ? "rounded-2xl" : ""} />
                         <span className={`min-w-0 ${view === "gallery" ? "pt-7" : ""}`}>
-                          <Link href={`/mods/${p.id}`} className={`${STRETCHED} block truncate text-[16px] font-semibold text-foreground`}>
+                          <Link href={`/mods/${p.slug}`} className={`${STRETCHED} block truncate text-[16px] font-semibold text-foreground`}>
                             {p.name}
                           </Link>
                           {by(p) && <span className="block truncate text-[13px] text-muted">{format(t.by, { name: by(p) })}</span>}

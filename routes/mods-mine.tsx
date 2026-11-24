@@ -8,31 +8,24 @@ import { pageMetadata } from "@/components/site";
 export const metadata = {
   ...pageMetadata({
     title: "Your mods on Sunrise's registry",
-    description: "The mods you submitted to Sunrise's registry: their versions, the Sunrise each was made for, and links to your submissions on GitHub.",
+    description: "The mods you registered on Sunrise's registry: their versions, the Sunrise each was made for, and links to your submissions on GitHub.",
     path: "/mods/mine",
   }),
   robots: { index: false },
 };
 
-/** What Sunrise a version is made for, from its `api` line (`native-1/<commit>/<mixins>`). */
-function madeFor(v: ModProject["versions"][number]): string {
-  const pin = v.api?.startsWith("native-1/") ? v.api.split("/")[1] : "";
-  if (pin) return `Sunrise ${pin.slice(0, 7)}`;
-  return v.api ? `Minecraft ${v.game}, API ${v.api}` : `Minecraft ${v.game}`;
-}
-
 function owned(p: ModProject): OwnedProject {
   return {
     id: p.id,
+    slug: p.slug,
     name: p.name,
     kind: p.kind,
     icon: https(p.icon),
     owners: p.owners ?? [],
-    downloads: p.downloads ?? 0,
     versions: p.versions.map((v) => ({
       version: v.version,
       published: v.published ?? "",
-      madeFor: madeFor(v),
+      madeFor: `Sunrise ${v.sunrise}`,
     })),
   };
 }

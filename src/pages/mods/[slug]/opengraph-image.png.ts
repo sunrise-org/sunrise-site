@@ -4,11 +4,11 @@ import { KIND_NAMES, https } from "@/components/mods-logic";
 import { ogCard } from "@/components/og-card";
 
 export async function getStaticPaths() {
-  return ((await getMods()) ?? []).map((p) => ({ params: { id: p.id } }));
+  return ((await getMods()) ?? []).map((p) => ({ params: { slug: p.slug } }));
 }
 
 export async function GET({ params }: APIContext) {
-  const p = await getMod(params.id ?? "");
+  const p = await getMod(params.slug ?? "");
   if (!p) return new Response(await ogCard({ kicker: "Sunrise mods", title: "Mods, modpacks and shader packs" }));
   const authors = (p.authors ?? []).join(", ");
   return new Response(
