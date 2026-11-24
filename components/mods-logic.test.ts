@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calendarDate, collectionsByMember, ratingsOpen, readCollections, revocationOf, sortsFor, withDependencyPages, withoutRevoked, type ModDependency, type ModProject } from "./mods-logic.ts";
+import { calendarDate, collectionsByMember, matches, portsName, portsOf, ratingsOpen, readCollections, revocationOf, sortsFor, summarize, withDependencyPages, withoutRevoked, withPortGroups, type ModDependency, type ModProject } from "./mods-logic.ts";
 
 const version = (v: string, sha256: string) => ({
   version: v,
@@ -86,4 +86,38 @@ test("each mod maps to every collection it is in, in the index's order", () => {
     ],
   );
   assert.equal(byMember.has("z"), false);
+});
+
+test("projects that share a mod id fold into one card of ports, by publisher, as the launcher groups them", () => {
+  const port = (id: string, mod: string, name: string, repository: string, published: string, kind = "native-mod"): ModProject => ({
+    ...project(id),
+    versions: [{ ...version("1.0.0", id), published }],
+    mod,
+    name,
+    repository,
+    kind,
+    categories: [id === "ours" ? "utility" : "technology"],
+  });
+  const listed = [
+    port("ours", "jade", "Jade (arismoko)", "arismoko/Jade", "2026-11-24"),
+    port("alone", "minimap", "Minimap", "sunrise-org/sunrise-minimap", "2026-11-20"),
+    port("theirs", "jade", "Jade", "Joeypc6/jade-sunrise", "2026-11-23"),
+    // A shader pack that happens to carry the same id is no port of the mod.
+    port("pack", "jade", "Jade shaders", "someone/jade-shaders", "2026-11-22", "shader"),
+  ];
+  assert.deepEqual(portsOf(listed, "jade").map((p) => p.id), ["ours", "theirs"]);
+  assert.deepEqual(portsOf(listed, "minimap"), []);
+  assert.equal(portsName(portsOf(listed, "jade")), "Jade");
+
+  const cards = withPortGroups(listed.map(summarize));
+  assert.deepEqual(cards.map((c) => [c.id, c.name, c.ports?.map((p) => p.repository)]), [
+    ["ours", "Jade", ["arismoko/Jade", "Joeypc6/jade-sunrise"]],
+    ["alone", "Minimap", undefined],
+    ["pack", "Jade shaders", undefined],
+  ]);
+  assert.equal(cards[0].updated, "2026-11-24");
+  assert.deepEqual(cards[0].categories, ["utility", "technology"]);
+  // The card matches when any of its ports does.
+  assert.equal(matches(cards[0], "all", "", "technology"), true);
+  assert.equal(matches(cards[0], "all", "", "food"), false);
 });

@@ -491,7 +491,8 @@
       "updatedOn": "Actualizado el {date}",
       "sortLabel": "Orden",
       "account": "Tu cuenta",
-      "by": "de {name}"
+      "by": "de {name}",
+      "ports": "{n} ports"
     }
   },
   "faq": {

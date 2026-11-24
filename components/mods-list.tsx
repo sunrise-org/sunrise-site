@@ -19,6 +19,7 @@ import {
   matches,
   ratingOf,
   sorted,
+  withPortGroups,
   type ModCollection,
   type ModSummary,
   type Ratings,
@@ -129,7 +130,9 @@ export function ModsList({
   locale: Locale;
   numberLocale: string;
 }) {
-  const projects = useLive(listed, liveMods);
+  const every = useLive(listed, liveMods);
+  // One card per mod: the projects that are ports of the same mod share one.
+  const projects = useMemo(() => withPortGroups(every), [every]);
   const ratings = useLive(rated, liveRatings);
   const collections = useLive(listedCollections, liveCollections);
   const comma = numberLocale !== "en-US";
@@ -178,7 +181,7 @@ export function ModsList({
   const partOf = useMemo(() => collectionsByMember(collections), [collections]);
   const shown = useMemo(() => (unfiltered ? matching.filter((p) => !partOf.has(p.id)) : matching), [unfiltered, matching, partOf]);
   // Collections show on the unfiltered "All" view, or when the search matches the collection or one of its mods.
-  const byId = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
+  const byId = useMemo(() => new Map(every.map((p) => [p.id, p])), [every]);
   const shownCollections = useMemo(() => {
     if (kind !== "all" || category) return [];
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
@@ -315,6 +318,23 @@ export function ModsList({
     </span>
   );
   const by = (p: ModSummary) => (p.authors.length ? `${p.authors[0]}${p.authors.length > 1 ? ` +${p.authors.length - 1}` : ""}` : "");
+  // A mod with several ports: each by its publisher's repository, with its newest version and a link to its own page.
+  const ports = (p: ModSummary) =>
+    p.ports && (
+      <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] text-muted">
+        <span>{format(t.ports, { n: p.ports.length })}</span>
+        {p.ports.map((port) => (
+          <Link
+            key={port.id}
+            href={`/mods/${port.slug}`}
+            className="relative z-10 inline-flex h-6 max-w-full items-center gap-1.5 rounded-md border border-line px-2 font-medium text-foreground transition-colors outline-none hover:border-accent/50 focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <span className="truncate">{port.repository}</span>
+            <span className="text-muted tabular-nums">{port.version}</span>
+          </Link>
+        ))}
+      </span>
+    );
 
   return (
     <div>
@@ -453,9 +473,10 @@ export function ModsList({
                           {p.name}
                         </Link>
                         {by(p) && <span className="text-[13px] text-muted">{format(t.by, { name: by(p) })}</span>}
-                        <span className="ml-auto hidden text-[13px] text-muted tabular-nums sm:inline">{p.version}</span>
+                        {!p.ports && <span className="ml-auto hidden text-[13px] text-muted tabular-nums sm:inline">{p.version}</span>}
                       </span>
                       <span className="mt-1 line-clamp-2 block text-[14px] leading-snug text-muted">{p.summary}</span>
+                      {ports(p)}
                       <span className="mt-3 flex flex-wrap items-center justify-between gap-2">
                         {chips(p)}
                         {meta(p)}
@@ -490,6 +511,7 @@ export function ModsList({
                         </span>
                       </span>
                       <span className="line-clamp-2 text-[14px] leading-snug text-muted">{p.summary}</span>
+                      {ports(p)}
                       <span className="mt-auto flex flex-col gap-2 pt-1">
                         {chips(p)}
                         {meta(p)}

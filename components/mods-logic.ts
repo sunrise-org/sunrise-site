@@ -40,6 +40,7 @@ export type ModProject = {
 export type ModSummary = {
   id: string;
   slug: string;
+  mod: string;
   kind: string;
   name: string;
   summary: string;
@@ -51,6 +52,10 @@ export type ModSummary = {
   cover: string;
   /** Its newest version's publish date (YYYY-MM-DD), "" when the index doesn't say. */
   updated: string;
+  /** owner/name of the repository its releases are built in. */
+  repository: string;
+  /** On a card that stands for one mod with several ports: every port, in the launcher's order. */
+  ports?: ModSummary[];
 };
 /** A registry collection (sunrise-mods `registry/collections/<id>/`): one publisher's mods made to be played together, shown as one card. */
 export type ModCollection = {
@@ -178,6 +183,7 @@ export function summarize(p: ModProject): ModSummary {
   return {
     id: p.id,
     slug: p.slug,
+    mod: p.mod,
     kind: p.kind,
     name: p.name,
     summary: p.summary ?? "",
@@ -187,7 +193,45 @@ export function summarize(p: ModProject): ModSummary {
     categories: categoriesOf(p),
     cover: screenshotsOf(p)[0] ?? "",
     updated: calendarDate(p.versions[0].published),
+    repository: p.repository,
   };
+}
+
+type Port = { mod: string; kind: string; name: string; repository: string };
+
+/**
+ * The listed projects that are ports of one mod, as the launcher groups them (sunrise-launcher `src/mods/ports.rs`,
+ * `group_ports` with every port shown, since the site knows no build): two or more mod or native-mod projects that
+ * share an in-game `mod` id, ordered by publisher repository. A mod with one project has no ports: [] for it.
+ */
+export function portsOf<T extends Port>(projects: readonly T[], mod: string): T[] {
+  const ports = projects.filter((p) => p.mod === mod && (p.kind === "mod" || p.kind === "native-mod"));
+  if (ports.length < 2) return [];
+  const publisher = (p: T) => p.repository.toLowerCase();
+  return ports.sort((a, b) => (publisher(a) < publisher(b) ? -1 : publisher(a) > publisher(b) ? 1 : 0));
+}
+
+/** The name that heads a group of ports: the plainest, which is the shortest ("Jade", not "Jade (arismoko)"). */
+export const portsName = (ports: readonly Port[]) => ports.reduce((a, b) => ([...b.name].length < [...a.name].length ? b : a)).name;
+
+/** The list with each mod's ports folded into one card, where the first of them stood: the card is the first port's, under the group's name, newest date and every port's categories. */
+export function withPortGroups(projects: readonly ModSummary[]): ModSummary[] {
+  const folded = new Set<string>();
+  return projects.flatMap((p) => {
+    const ports = portsOf(projects, p.mod);
+    if (!ports.includes(p)) return [p];
+    if (folded.has(p.mod)) return [];
+    folded.add(p.mod);
+    return [
+      {
+        ...ports[0],
+        name: portsName(ports),
+        categories: [...new Set(ports.flatMap((port) => port.categories))],
+        updated: ports.map((port) => port.updated).sort().at(-1) ?? "",
+        ports,
+      },
+    ];
+  });
 }
 
 /** Ratings are open once the service answers and at least one project has one: until then "Best rated" would only be A-Z. */
@@ -242,7 +286,9 @@ export function sorted(projects: ModSummary[], by: Sort, ratings: Ratings | null
   return [...projects].sort(order);
 }
 
-export function matches(p: ModSummary, kind: string, text: string, category = "") {
+export function matches(p: ModSummary, kind: string, text: string, category = ""): boolean {
+  // A card of ports matches when any of its ports does, as in the launcher.
+  if (p.ports) return p.ports.some((port) => matches(port, kind, text, category));
   if (kind !== "all" && p.kind !== kind) return false;
   if (category && !p.categories.includes(category)) return false;
   const hay = `${p.id} ${p.name} ${p.summary} ${p.authors.join(" ")}`.toLowerCase();

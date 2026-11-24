@@ -486,7 +486,8 @@
       "updatedOn": "Updated {date}",
       "sortLabel": "Sort",
       "account": "Your account",
-      "by": "by {name}"
+      "by": "by {name}",
+      "ports": "{n} ports"
     }
   },
   "faq": {

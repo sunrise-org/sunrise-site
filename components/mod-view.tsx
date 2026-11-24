@@ -210,6 +210,61 @@ function Links({ p }: { p: ModProject }) {
   );
 }
 
+// A project's releases, newest first, each with its file to download.
+function VersionsTable({ p }: { p: ModProject }) {
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-line/60 bg-surface">
+      <table className="w-full min-w-[36rem] text-left text-[14px]">
+        <thead className="text-[12px] text-muted">
+          <tr>
+            <th className="px-4 py-3 font-medium">Version</th>
+            <th className="px-4 py-3 font-medium">Made for</th>
+            <th className="px-4 py-3 font-medium">Published</th>
+            <th className="px-4 py-3 font-medium">Size</th>
+            <th className="px-4 py-3" />
+          </tr>
+        </thead>
+        <tbody>
+          {p.versions.map((x, i) => (
+              <Fragment key={x.version}>
+                <tr className="border-t border-line">
+                  <td className="px-4 pt-3 pb-1 font-semibold text-foreground">
+                    {x.version}
+                    {i === 0 && (
+                      <span className="ml-2 rounded-md bg-success-ink/15 px-1.5 py-0.5 text-[11px] font-medium text-success-ink">Latest</span>
+                    )}
+                  </td>
+                  <td className="px-4 pt-3 pb-1">{x.sunrise}</td>
+                  <td className="px-4 pt-3 pb-1 text-muted">{calendarDate(x.published) || "–"}</td>
+                  <td className="px-4 pt-3 pb-1 text-muted tabular-nums">{fileSize(x.file.size)}</td>
+                  <td className="px-4 pt-3 pb-1 text-right">
+                    {https(x.file.url) && (
+                      <ModFileLink
+                        id={p.id}
+                        sha256={x.file.sha256}
+                        href={https(x.file.url)}
+                        label={`Download ${p.name} ${x.version}`}
+                        className="inline-flex h-8 items-center rounded-lg bg-lavender px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-sky-surface"
+                      >
+                        <DownloadIcon className="mr-1.5 size-3.5" />
+                        Download
+                      </ModFileLink>
+                    )}
+                  </td>
+                </tr>
+                <tr>
+                  <td colSpan={5} className="px-4 pb-3 text-[12px] text-muted">
+                    SHA-256 <span className="font-mono break-all text-foreground/80">{x.file.sha256}</span>
+                  </td>
+                </tr>
+              </Fragment>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section
@@ -244,14 +299,15 @@ function Row({ k, children }: { k: string; children: ReactNode }) {
   );
 }
 
-export function ModView({ p, rating, head }: { p: ModProject; rating: Rating | null; head?: ReactNode }) {
+/** `ports`: every listed port of this mod, this one included, in the launcher's order; none when it is the mod's only project. */
+export function ModView({ p, ports = [], rating, head }: { p: ModProject; ports?: ModProject[]; rating: Rating | null; head?: ReactNode }) {
   const v = p.versions[0];
   const authors = (p.authors ?? []).join(", ");
   const shots = screenshotsOf(p);
   const tabs: ModTab[] = [
     { id: "description", label: "Description" },
     ...(shots.length ? [{ id: "gallery", label: "Gallery", count: shots.length }] : []),
-    { id: "versions", label: "Versions", count: p.versions.length },
+    { id: "versions", label: "Versions", count: (ports.length ? ports : [p]).reduce((n, port) => n + port.versions.length, 0) },
   ];
   // The description's id list starts with the tabs' ids: a heading's anchor is unique on the page and never a tab's
   // (a "Versions" heading becomes #versions-2), so the tabs can tell the two apart.
@@ -383,55 +439,28 @@ export function ModView({ p, rating, head }: { p: ModProject; rating: Rating | n
             )}
 
             <Panel id="versions" title="Versions">
-              <div className="overflow-x-auto rounded-2xl border border-line/60 bg-surface">
-                <table className="w-full min-w-[36rem] text-left text-[14px]">
-                  <thead className="text-[12px] text-muted">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">Version</th>
-                      <th className="px-4 py-3 font-medium">Made for</th>
-                      <th className="px-4 py-3 font-medium">Published</th>
-                      <th className="px-4 py-3 font-medium">Size</th>
-                      <th className="px-4 py-3" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {p.versions.map((x, i) => (
-                        <Fragment key={x.version}>
-                          <tr className="border-t border-line">
-                            <td className="px-4 pt-3 pb-1 font-semibold text-foreground">
-                              {x.version}
-                              {i === 0 && (
-                                <span className="ml-2 rounded-md bg-success-ink/15 px-1.5 py-0.5 text-[11px] font-medium text-success-ink">Latest</span>
-                              )}
-                            </td>
-                            <td className="px-4 pt-3 pb-1">{x.sunrise}</td>
-                            <td className="px-4 pt-3 pb-1 text-muted">{calendarDate(x.published) || "–"}</td>
-                            <td className="px-4 pt-3 pb-1 text-muted tabular-nums">{fileSize(x.file.size)}</td>
-                            <td className="px-4 pt-3 pb-1 text-right">
-                              {https(x.file.url) && (
-                                <ModFileLink
-                                  id={p.id}
-                                  sha256={x.file.sha256}
-                                  href={https(x.file.url)}
-                                  label={`Download ${p.name} ${x.version}`}
-                                  className="inline-flex h-8 items-center rounded-lg bg-lavender px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-sky-surface"
-                                >
-                                  <DownloadIcon className="mr-1.5 size-3.5" />
-                                  Download
-                                </ModFileLink>
-                              )}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td colSpan={5} className="px-4 pb-3 text-[12px] text-muted">
-                              SHA-256 <span className="font-mono break-all text-foreground/80">{x.file.sha256}</span>
-                            </td>
-                          </tr>
-                        </Fragment>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              {ports.length ? (
+                // Ports of one mod, as the launcher lists them: each under its publisher's repository, with its own versions.
+                <div className="grid gap-6">
+                  {ports.map((port) => (
+                    <section key={port.id} aria-label={port.repository}>
+                      <h3 className="mb-2 flex flex-wrap items-baseline gap-x-2 text-[15px] font-semibold text-foreground">
+                        {port.id === p.id ? (
+                          port.repository
+                        ) : (
+                          <Link href={`/mods/${port.slug}`} className="text-accent-ink underline underline-offset-4 hover:text-foreground">
+                            {port.repository}
+                          </Link>
+                        )}
+                        {port.id === p.id && <span className="text-[12px] font-medium text-muted">This page</span>}
+                      </h3>
+                      <VersionsTable p={port} />
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <VersionsTable p={p} />
+              )}
             </Panel>
           </div>
 
@@ -451,6 +480,24 @@ export function ModView({ p, rating, head }: { p: ModProject; rating: Rating | n
                 </div>
               )}
             </SideCard>
+            {ports.length > 0 && (
+              <SideCard title={`${ports.length} ports of this mod`}>
+                <ul className="space-y-1.5">
+                  {ports.map((port) => (
+                    <li key={port.id} className="flex items-baseline justify-between gap-3">
+                      {port.id === p.id ? (
+                        <span className="min-w-0 truncate font-medium text-foreground">{port.repository}</span>
+                      ) : (
+                        <Link href={`/mods/${port.slug}`} className="min-w-0 truncate font-medium text-accent-ink underline underline-offset-4 hover:text-foreground">
+                          {port.repository}
+                        </Link>
+                      )}
+                      <span className="shrink-0 text-muted tabular-nums">{port.versions[0].version}</span>
+                    </li>
+                  ))}
+                </ul>
+              </SideCard>
+            )}
             <Publisher p={p} />
             <details className="group rounded-2xl border border-line/70 bg-surface/92 backdrop-blur-md">
               <summary className="cursor-pointer list-none px-5 py-4 text-[15px] font-semibold text-foreground">

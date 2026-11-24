@@ -6,10 +6,10 @@ import type { Messages } from "@/components/i18n";
 import { format, rich } from "@/components/i18n-text";
 import { ModSkeleton, ModView } from "@/components/mod-view";
 import { getModRatings, getMods } from "@/components/mods-data";
-import { KIND_NAMES, ratingOf, type ModProject, type Rating } from "@/components/mods-logic";
+import { KIND_NAMES, portsOf, ratingOf, type ModProject, type Rating } from "@/components/mods-logic";
 import NotFound from "@/routes/not-found";
 
-type Shown = { state: "loading" } | { state: "unreachable" } | { state: "missing" } | { state: "found"; p: ModProject; rating: Rating | null };
+type Shown = { state: "loading" } | { state: "unreachable" } | { state: "missing" } | { state: "found"; p: ModProject; ports: ModProject[]; rating: Rating | null };
 
 // The page for a mod listed since the last build: Caddy serves this file for a /mods/<slug> with no page of its own
 // (scripts/caddyfile.mjs), and it reads the registry now. An address the registry doesn't have either gets the 404 page's text.
@@ -25,11 +25,11 @@ export function ModLive({ t, lostTitle }: { t: Messages["mods"]["live"]; lostTit
         return setShown({ state: "missing" });
       }
       document.title = format(t.pageTitle, { name: p.name, kind: (KIND_NAMES[p.kind] ?? "Mod").toLowerCase() });
-      setShown({ state: "found", p, rating: ratingOf(ratings, p.id) });
+      setShown({ state: "found", p, ports: portsOf(mods, p.mod), rating: ratingOf(ratings, p.id) });
     });
   }, [t, lostTitle]);
 
-  if (shown.state === "found") return <ModView p={shown.p} rating={shown.rating} />;
+  if (shown.state === "found") return <ModView p={shown.p} ports={shown.ports} rating={shown.rating} />;
   if (shown.state === "missing") return <NotFound />;
   if (shown.state === "unreachable")
     return (

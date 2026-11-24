@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { ModSkeleton, ModView } from "@/components/mod-view";
 import { getMod, getModRatings, getMods } from "@/components/mods-data";
-import { KIND_NAMES, calendarDate, https, ratingOf, type ModProject } from "@/components/mods-logic";
+import { KIND_NAMES, calendarDate, https, portsOf, ratingOf, type ModProject } from "@/components/mods-logic";
 import { absolute, breadcrumbs, OPERATING_SYSTEMS, pageMetadata } from "@/components/site";
 
 export async function generateStaticParams() {
@@ -74,10 +74,11 @@ function ModJsonLd({ p, rating }: { p: ModProject; rating: ReturnType<typeof rat
 
 async function ModContent({ params }: Pick<{ params: Promise<{ slug: string }> }, "params">) {
   const { slug } = await params;
-  const [p, ratings] = await Promise.all([getMod(slug), getModRatings()]);
+  const [mods, ratings] = await Promise.all([getMods(), getModRatings()]);
+  const p = mods?.find((m) => m.slug === slug);
   if (!p) notFound();
   const rating = ratingOf(ratings, p.id);
-  return <ModView p={p} rating={rating} head={<ModJsonLd p={p} rating={rating} />} />;
+  return <ModView p={p} ports={portsOf(mods ?? [], p.mod)} rating={rating} head={<ModJsonLd p={p} rating={rating} />} />;
 }
 
 export default function ModPage({ params }: { params: Promise<{ slug: string }> }) {
