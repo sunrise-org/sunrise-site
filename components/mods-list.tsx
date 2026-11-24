@@ -179,7 +179,18 @@ export function ModsList({
   // listed again; with a search or filter they are, each tagged with the collections it is part of.
   const unfiltered = kind === "all" && !category && !text.trim();
   const partOf = useMemo(() => collectionsByMember(collections), [collections]);
-  const shown = useMemo(() => (unfiltered ? matching.filter((p) => !partOf.has(p.id)) : matching), [unfiltered, matching, partOf]);
+  // A port that is in a collection goes with it, and the mod's other ports stay listed.
+  const shown = useMemo(
+    () =>
+      unfiltered
+        ? sorted(
+            withPortGroups(every.filter((p) => !partOf.has(p.id))),
+            order,
+            ratings,
+          )
+        : matching,
+    [unfiltered, every, matching, partOf, order, ratings],
+  );
   // Collections show on the unfiltered "All" view, or when the search matches the collection or one of its mods.
   const byId = useMemo(() => new Map(every.map((p) => [p.id, p])), [every]);
   const shownCollections = useMemo(() => {
@@ -194,15 +205,16 @@ export function ModsList({
       });
   }, [collections, byId, kind, category, text]);
   const tally = useMemo(() => {
-    const t: Record<string, number> = { all: projects.length };
-    for (const p of projects) t[p.kind] = (t[p.kind] ?? 0) + 1;
+    // By project, not by card: a mod's ports may be of both mod kinds.
+    const t: Record<string, number> = { all: every.length };
+    for (const p of every) t[p.kind] = (t[p.kind] ?? 0) + 1;
     return t;
-  }, [projects]);
+  }, [every]);
   const inCategory = useMemo(() => {
     const t: Record<string, number> = {};
-    for (const p of projects) if (kind === "all" || p.kind === kind) for (const c of p.categories) t[c] = (t[c] ?? 0) + 1;
+    for (const p of every) if (kind === "all" || p.kind === kind) for (const c of p.categories) t[c] = (t[c] ?? 0) + 1;
     return t;
-  }, [projects, kind]);
+  }, [every, kind]);
   // A kind lists its own categories; "All" lists the ones its projects use.
   // The picked one stays listed even when no project uses it, so it can be turned off.
   const categories = kind === "all" ? [...new Set([...Object.keys(inCategory), ...(category ? [category] : [])])].sort() : (CATEGORIES[kind] ?? []);
@@ -281,7 +293,8 @@ export function ModsList({
   );
 
   const meta = (p: ModSummary) => {
-    const rating = ratingOf(ratings, p.id);
+    // A card of ports shows no stars: each port has its own rating, on its own page.
+    const rating = p.ports ? null : ratingOf(ratings, p.id);
     return (
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
         {rating && (
@@ -296,17 +309,23 @@ export function ModsList({
   };
   const chips = (p: ModSummary) => (
     <span className="flex flex-wrap gap-1.5">
-      <span className="inline-flex h-6 items-center gap-1.5 rounded-md bg-lavender px-2 text-[12px] font-medium text-foreground">
-        <span aria-hidden className="size-1.5 rounded-[1px] bg-neon" />
-        {kindName(p.kind) ?? p.kind}
-      </span>
+      {[...new Set((p.ports ?? [p]).map((port) => port.kind))].map((k) => (
+        <span key={k} className="inline-flex h-6 items-center gap-1.5 rounded-md bg-lavender px-2 text-[12px] font-medium text-foreground">
+          <span aria-hidden className="size-1.5 rounded-[1px] bg-neon" />
+          {kindName(k) ?? k}
+        </span>
+      ))}
       {p.categories.slice(0, 3).map((c) => (
         <span key={c} className="inline-flex h-6 items-center rounded-md bg-accent/12 px-2 text-[12px] font-medium text-accent-ink">
           {label(c)}
         </span>
       ))}
       {!unfiltered &&
-        partOf.get(p.id)?.map((c) => (
+        // On a card of ports, only a collection that holds every one of them.
+        partOf
+          .get(p.id)
+          ?.filter((c) => !p.ports || p.ports.every((port) => c.members.includes(port.id)))
+          .map((c) => (
           <Link
             key={c.id}
             href={localePath(locale, `/mods#${collectionAnchor(c.id)}`)}

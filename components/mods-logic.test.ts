@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calendarDate, collectionsByMember, matches, portsName, portsOf, ratingsOpen, readCollections, revocationOf, sortsFor, summarize, withDependencyPages, withoutRevoked, withPortGroups, type ModDependency, type ModProject } from "./mods-logic.ts";
+import { calendarDate, collectionsByMember, matches, portsName, portsOf, ratingsOpen, readCollections, revocationOf, sorted, sortsFor, summarize, withDependencyPages, withoutRevoked, withPortGroups, type ModDependency, type ModProject } from "./mods-logic.ts";
 
 const version = (v: string, sha256: string) => ({
   version: v,
@@ -98,26 +98,46 @@ test("projects that share a mod id fold into one card of ports, by publisher, as
     kind,
     categories: [id === "ours" ? "utility" : "technology"],
   });
+  // Out of publisher order, and the newest date is not the first port's.
   const listed = [
-    port("ours", "jade", "Jade (arismoko)", "arismoko/Jade", "2026-11-24"),
+    port("theirs", "jade", "Jade", "Joeypc6/jade-sunrise", "2026-11-24"),
     port("alone", "minimap", "Minimap", "sunrise-org/sunrise-minimap", "2026-11-20"),
-    port("theirs", "jade", "Jade", "Joeypc6/jade-sunrise", "2026-11-23"),
+    port("third", "jade", "Jade Three", "zed/jade", "2026-11-21", "mod"),
+    port("ours", "jade", "Jade (arismoko)", "arismoko/Jade", "2026-11-23"),
     // A shader pack that happens to carry the same id is no port of the mod.
     port("pack", "jade", "Jade shaders", "someone/jade-shaders", "2026-11-22", "shader"),
+    // Projects with no mod id are never each other's ports.
+    port("blank1", "", "Blank one", "a/one", "2026-11-19"),
+    port("blank2", "", "Blank two", "a/two", "2026-11-19"),
   ];
-  assert.deepEqual(portsOf(listed, "jade").map((p) => p.id), ["ours", "theirs"]);
-  assert.deepEqual(portsOf(listed, "minimap"), []);
-  assert.equal(portsName(portsOf(listed, "jade")), "Jade");
+  const [theirs, alone, , , pack, blank] = listed;
+  assert.deepEqual(portsOf(listed, theirs).map((p) => p.id), ["ours", "theirs", "third"]);
+  assert.deepEqual(portsOf(listed, alone), []);
+  assert.deepEqual(portsOf(listed, pack), []);
+  assert.deepEqual(portsOf(listed, blank), []);
+  assert.equal(portsName(portsOf(listed, theirs)), "Jade");
+  assert.equal(portsName([]), "");
 
   const cards = withPortGroups(listed.map(summarize));
   assert.deepEqual(cards.map((c) => [c.id, c.name, c.ports?.map((p) => p.repository)]), [
-    ["ours", "Jade", ["arismoko/Jade", "Joeypc6/jade-sunrise"]],
+    ["ours", "Jade", ["arismoko/Jade", "Joeypc6/jade-sunrise", "zed/jade"]],
     ["alone", "Minimap", undefined],
     ["pack", "Jade shaders", undefined],
+    ["blank1", "Blank one", undefined],
+    ["blank2", "Blank two", undefined],
   ]);
-  assert.equal(cards[0].updated, "2026-11-24");
-  assert.deepEqual(cards[0].categories, ["utility", "technology"]);
-  // The card matches when any of its ports does.
-  assert.equal(matches(cards[0], "all", "", "technology"), true);
-  assert.equal(matches(cards[0], "all", "", "food"), false);
+  const [jade] = cards;
+  assert.equal(jade.updated, "2026-11-24");
+  assert.deepEqual(jade.categories, ["utility", "technology"]);
+  // The card matches when any of its ports does: by category, by either mod kind, and by a later port's publisher.
+  assert.equal(matches(jade, "all", "", "technology"), true);
+  assert.equal(matches(jade, "all", "", "food"), false);
+  assert.equal(matches(jade, "mod", ""), true);
+  assert.equal(matches(jade, "native-mod", ""), true);
+  assert.equal(matches(jade, "shader", ""), false);
+  assert.equal(matches(jade, "all", "zed"), true);
+  assert.equal(matches(jade, "all", "nobody"), false);
+  // Best rated places the card by its best-rated port, whichever port that is.
+  const ratings = { third: { average: 5, count: 1 }, alone: { average: 4, count: 9 } };
+  assert.deepEqual(sorted(cards, "rating", ratings).slice(0, 2).map((c) => c.id), ["ours", "alone"]);
 });

@@ -202,24 +202,27 @@ type Port = { mod: string; kind: string; name: string; repository: string };
 /**
  * The listed projects that are ports of one mod, as the launcher groups them (sunrise-launcher `src/mods/ports.rs`,
  * `group_ports` with every port shown, since the site knows no build): two or more mod or native-mod projects that
- * share an in-game `mod` id, ordered by publisher repository. A mod with one project has no ports: [] for it.
+ * share an in-game `mod` id, ordered by publisher repository. [] for a project that is in no such group: the mod's
+ * only project, one of another kind (a shader pack that carries the same id), or one with no `mod` id.
  */
-export function portsOf<T extends Port>(projects: readonly T[], mod: string): T[] {
-  const ports = projects.filter((p) => p.mod === mod && (p.kind === "mod" || p.kind === "native-mod"));
+export function portsOf<T extends Port>(projects: readonly T[], of: Port): T[] {
+  const isMod = (p: Port) => p.kind === "mod" || p.kind === "native-mod";
+  if (!of.mod || !isMod(of)) return [];
+  const ports = projects.filter((p) => p.mod === of.mod && isMod(p));
   if (ports.length < 2) return [];
   const publisher = (p: T) => p.repository.toLowerCase();
   return ports.sort((a, b) => (publisher(a) < publisher(b) ? -1 : publisher(a) > publisher(b) ? 1 : 0));
 }
 
 /** The name that heads a group of ports: the plainest, which is the shortest ("Jade", not "Jade (arismoko)"). */
-export const portsName = (ports: readonly Port[]) => ports.reduce((a, b) => ([...b.name].length < [...a.name].length ? b : a)).name;
+export const portsName = (ports: readonly Port[]) => ports.reduce((name, p) => (name === "" || [...p.name].length < [...name].length ? p.name : name), "");
 
 /** The list with each mod's ports folded into one card, where the first of them stood: the card is the first port's, under the group's name, newest date and every port's categories. */
 export function withPortGroups(projects: readonly ModSummary[]): ModSummary[] {
   const folded = new Set<string>();
   return projects.flatMap((p) => {
-    const ports = portsOf(projects, p.mod);
-    if (!ports.includes(p)) return [p];
+    const ports = portsOf(projects, p);
+    if (!ports.length) return [p];
     if (folded.has(p.mod)) return [];
     folded.add(p.mod);
     return [
@@ -275,8 +278,11 @@ export function collectionsByMember(collections: readonly ModCollection[]): Map<
 export const collectionAnchor = (id: string) => `collection-${id}`;
 
 export function sorted(projects: ModSummary[], by: Sort, ratings: Ratings | null) {
-  const avg = (p: ModSummary) => ratingOf(ratings, p.id)?.average ?? 0;
-  const votes = (p: ModSummary) => ratingOf(ratings, p.id)?.count ?? 0;
+  // A card of ports stands where its best-rated port would: each port is rated on its own, and no rating is the group's.
+  const best = (p: ModSummary) =>
+    (p.ports ?? [p]).map((port) => ratingOf(ratings, port.id)).reduce((a, b) => (b && (!a || b.average > a.average || (b.average === a.average && b.count > a.count)) ? b : a), null);
+  const avg = (p: ModSummary) => best(p)?.average ?? 0;
+  const votes = (p: ModSummary) => best(p)?.count ?? 0;
   const name = (a: ModSummary, b: ModSummary) => a.name.localeCompare(b.name);
   const order = {
     updated: (a: ModSummary, b: ModSummary) => b.updated.localeCompare(a.updated) || name(a, b),
@@ -291,7 +297,7 @@ export function matches(p: ModSummary, kind: string, text: string, category = ""
   if (p.ports) return p.ports.some((port) => matches(port, kind, text, category));
   if (kind !== "all" && p.kind !== kind) return false;
   if (category && !p.categories.includes(category)) return false;
-  const hay = `${p.id} ${p.name} ${p.summary} ${p.authors.join(" ")}`.toLowerCase();
+  const hay = `${p.id} ${p.slug} ${p.mod} ${p.name} ${p.summary} ${p.repository} ${p.authors.join(" ")}`.toLowerCase();
   return text
     .toLowerCase()
     .split(/\s+/)

@@ -78,7 +78,7 @@ async function ModContent({ params }: Pick<{ params: Promise<{ slug: string }> }
   const p = mods?.find((m) => m.slug === slug);
   if (!p) notFound();
   const rating = ratingOf(ratings, p.id);
-  return <ModView p={p} ports={portsOf(mods ?? [], p.mod)} rating={rating} head={<ModJsonLd p={p} rating={rating} />} />;
+  return <ModView p={p} ports={portsOf(mods ?? [], p)} rating={rating} head={<ModJsonLd p={p} rating={rating} />} />;
 }
 
 export default function ModPage({ params }: { params: Promise<{ slug: string }> }) {

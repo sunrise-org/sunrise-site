@@ -25,7 +25,7 @@ export function ModLive({ t, lostTitle }: { t: Messages["mods"]["live"]; lostTit
         return setShown({ state: "missing" });
       }
       document.title = format(t.pageTitle, { name: p.name, kind: (KIND_NAMES[p.kind] ?? "Mod").toLowerCase() });
-      setShown({ state: "found", p, ports: portsOf(mods, p.mod), rating: ratingOf(ratings, p.id) });
+      setShown({ state: "found", p, ports: portsOf(mods, p), rating: ratingOf(ratings, p.id) });
     });
   }, [t, lostTitle]);
 
