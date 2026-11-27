@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Messages } from "@/components/i18n";
-import { AREA, CARD, Field, GHOST_SM, INPUT, LINK, PRIMARY } from "@/components/staff/ui";
+import { CARD, Field, GHOST_SM, INPUT, LINK, PRIMARY } from "@/components/staff/ui";
 
 const API = "/api/mods";
 const PULLS = "https://github.com/sunrise-org/sunrise-mods/pull/";
@@ -66,7 +66,8 @@ export function ModSubmitForm({ t }: { t: Text }) {
         headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
         body: JSON.stringify({
           repository: String(fields.get("repository") ?? ""),
-          paths: String(fields.get("paths") ?? "").split(/\r?\n/).map((p) => p.trim()).filter(Boolean),
+          // The shape stays as it was until the cutover removes it on both sides; the registry reads nothing in it.
+          paths: [],
         }),
       });
       const result = (await response.json()) as { problem?: string; authorize?: string };
@@ -122,10 +123,6 @@ export function ModSubmitForm({ t }: { t: Text }) {
           <form onSubmit={register} className="space-y-5">
             <Field label={t.repository}>
               <input className={INPUT} name="repository" inputMode="url" type="text" placeholder="https://github.com/owner/repository" required />
-            </Field>
-            <Field label={t.paths}>
-              <textarea name="paths" className={AREA} rows={2} aria-describedby="registration-path-hint" />
-              <span id="registration-path-hint" className="mt-1.5 block text-[13px] text-muted">{t.pathsHint}</span>
             </Field>
             <div>
               <button type="submit" className={PRIMARY} disabled={busy}>{busy ? t.authorizing : t.register}</button>

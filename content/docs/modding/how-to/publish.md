@@ -6,7 +6,16 @@ computer builds a native mod for the exact game it runs.
 
 ## Registering your repository
 
-Register a repository once, before its first release. Its default branch must already hold, for each package:
+Register a repository once, before its first release. The repository must be public. Sign in at
+[Submit a mod](https://playsunrise.net/mods/submit) with a GitHub account that administers it, and enter its URL.
+GitHub confirms that you administer it and the registry opens a registration pull request on
+[sunrise-org/sunrise-mods](https://github.com/sunrise-org/sunrise-mods) that adds the repository to the ones it
+watches for releases. Nothing in the repository is read, so it needs no manifest, page or workflow yet, and a
+registration that passes its checks merges on its own. A repository that is already registered, or has an open
+registration, is told so.
+
+A project enters the registry with its first release, not with its registration. That is when its ID, kind, page,
+screenshots and release workflow are checked and reviewed, so before releasing, make sure the repository holds:
 
 - `sunrise-mod.toml`, which `cargo sunrise-mod check` accepts;
 - a complete [`page.toml` and screenshots](#your-mods-page);
@@ -14,40 +23,24 @@ Register a repository once, before its first release. Its default branch must al
   a package in a subfolder, run `cargo sunrise-mod release setup` from the mod's folder on a clean tree, then
   commit and push the result.
 
-The repository must be public. Sign in at [Submit a mod](https://playsunrise.net/mods/submit) with a GitHub account
-that administers it, and enter its URL. A repository with packages in subfolders lists one package folder per line,
-with `.` for a package at the root. The form checks those files on the default branch, then opens a registration
-pull request on [sunrise-org/sunrise-mods](https://github.com/sunrise-org/sunrise-mods) that gives each package a
-permanent project ID. A reviewer approves it after checking that you administer the repository and that the
-project is not claiming someone else's. This approves no code: each release is reviewed on its own. Two separate
-projects may use the same mod ID, so a port can sit beside the mod it replaces.
-
 You can also register by opening a
 [Register a repository](https://github.com/sunrise-org/sunrise-mods/issues/new?template=register.yml) issue on
 sunrise-org/sunrise-mods, from a GitHub account that administers the repository. Without a browser, for example
 from an agent, open it with the [GitHub CLI](https://cli.github.com/). `gh issue create --template` cannot fill an
-issue form's fields, so write the body with the form's headings:
+issue form's fields, so write the body with the form's heading:
 
 ```sh
 gh issue create -R sunrise-org/sunrise-mods \
   --title "Register <owner>/<repository>" \
   --body "### Repository
 
-https://github.com/<owner>/<repository>
-
-### Package folders
-
-_No response_
-
-### Branch
-
-_No response_"
+https://github.com/<owner>/<repository>"
 ```
 
-Leave `_No response_` under **Package folders** for a mod at the repository's root; otherwise list one folder per
-line, each holding a `sunrise-mod.toml`. Leave it under **Branch** unless the mod is not on the default branch.
-The registry then checks that you administer the repository, opens the registration pull request and answers on the issue. Registering
-lists nothing: your project appears on Discover once its first release is reviewed and merged.
+Only the **Repository** heading is read. The issue's workflow opens the registration pull request and answers on the
+issue. If the registry is busy or GitHub is slow, the registration may not go through, and nothing asks again for you:
+try again later. Registering lists nothing: your project appears on Discover once its first release is reviewed and
+merged.
 
 ## Releasing
 
