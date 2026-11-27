@@ -37,7 +37,7 @@ gh issue create -R sunrise-org/sunrise-mods \
 https://github.com/<owner>/<repository>"
 ```
 
-Only the **Repository** heading is read. If the registry is busy or GitHub is slow, the issue's workflow asks again by itself before it reports a failure.
+Only the **Repository** heading is read. If the registry is busy or GitHub is slow, the registration may not go through, and nothing asks again for you: try again later.
 
 Registering lists nothing: it only adds the repository to the ones the registry watches for releases. Your project appears on Discover once its first release is reviewed and merged, and that is when its ID, kind, page, screenshots and release workflow are checked.
 
