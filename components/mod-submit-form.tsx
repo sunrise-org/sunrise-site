@@ -64,11 +64,7 @@ export function ModSubmitForm({ t }: { t: Text }) {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": me.csrf },
-        body: JSON.stringify({
-          repository: String(fields.get("repository") ?? ""),
-          // The shape stays as it was until the cutover removes it on both sides; the registry reads nothing in it.
-          paths: [],
-        }),
+        body: JSON.stringify({ repository: String(fields.get("repository") ?? "") }),
       });
       const result = (await response.json()) as { problem?: string; authorize?: string };
       if (!response.ok) {
