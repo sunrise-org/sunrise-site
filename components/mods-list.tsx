@@ -12,6 +12,7 @@ import {
   KINDS,
   SORTS,
   sortsFor,
+  GENERATOR_URL,
   SUBMIT_URL,
   categoryLabel,
   collectionAnchor,
@@ -384,6 +385,12 @@ export function ModsList({
           >
             <GitHubIcon className="size-4" />
             {t.account}
+          </Link>
+          <Link
+            href={GENERATOR_URL}
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-lavender px-5 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {t.create}
           </Link>
           <Link
             href={SUBMIT_URL}

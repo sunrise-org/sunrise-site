@@ -40,6 +40,16 @@ node scripts/screens.mjs http://127.0.0.1:8080 screens astro     # the main page
 node scripts/compare-heads.mjs http://127.0.0.1:8080 https://playsunrise.net   # link-preview tags against another deployment
 ```
 
+## The mod generator
+
+`/mods/generator` makes the project `cargo sunrise-mod new` writes, as a zip built in the browser
+(`components/mod-template.ts`, `components/zip.ts`). The template text is `content/mod-template/template.json`, copied from
+the tool's crate by `node scripts/sync-mod-template.mjs <checkout> <commit>`; re-run it when the tool's template changes.
+`components/mod-template.test.ts` compares the zip with the real tool's output byte for byte (one content and one native
+mod) when `SUNRISE_MOD_TOOL` names a `cargo-sunrise-mod` built from that commit or newer. The SDK builds the native
+form lists come from the game's releases (`nightly`'s `sdk.json` and the `sdk-<commit>` releases), read when the site is
+built (`components/mod-sdks.ts`), because the page's CSP allows only the site itself.
+
 ## How the modding book stays current
 
 `content/docs/modding` is a copy of Sunrise's own book, `docs/modding/src` in sunrise-org/sunrise, rewritten by

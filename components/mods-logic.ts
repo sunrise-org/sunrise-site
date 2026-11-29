@@ -73,6 +73,7 @@ export type Ratings = Record<string, Rating>;
 export const REGISTRY = "https://github.com/sunrise-org/sunrise-mods";
 export const OFFICIAL_MODS = "https://playsunrise.net/mods";
 export const SUBMIT_URL = "/mods/submit";
+export const GENERATOR_URL = "/mods/generator";
 export const POLICY_URL = "/mods/policy";
 
 // What the site lists and takes: Sunrise's own formats (.smod, .spack, .sshader). Resource packs, data packs and

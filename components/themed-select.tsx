@@ -17,6 +17,7 @@ export function ThemedSelect({
   labelledBy,
   placeholder = "",
   invalid = false,
+  describedBy,
   size = "md",
 }: {
   value: string;
@@ -25,6 +26,7 @@ export function ThemedSelect({
   labelledBy: string;
   placeholder?: string;
   invalid?: boolean;
+  describedBy?: string;
   size?: "sm" | "md";
 }) {
   const id = useId();
@@ -105,6 +107,7 @@ export function ThemedSelect({
         aria-controls={`${id}-list`}
         aria-labelledby={labelledBy}
         aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         aria-activedescendant={open ? `${id}-${active}` : undefined}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKey}

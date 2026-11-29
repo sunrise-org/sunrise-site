@@ -306,6 +306,61 @@
       "views": "{n} visitas"
     }
   },
+  "modGenerator": {
+    "title": "Generador de mods",
+    "description": "Rellena el formulario y descarga un proyecto listo para compilar con cargo sunrise-mod. Se crea en tu navegador; no se sube nada.",
+    "back": "Todos los mods",
+    "guide": "Lee la guía de inicio",
+    "link": "Crear un mod",
+    "name": "Nombre del mod",
+    "nameHint": "El nombre que ven los jugadores.",
+    "id": "Id del mod",
+    "idHint": "Letras minúsculas, dígitos y guiones bajos, hasta 64. Da nombre a la carpeta, el registro y los ajustes del mod.",
+    "descriptionLabel": "Descripción",
+    "descriptionHint": "Una línea para la pantalla de mods. Opcional.",
+    "authors": "Autores",
+    "authorsHint": "Separa los nombres con comas. Opcional.",
+    "license": "Licencia",
+    "licenseNone": "Sin especificar",
+    "kind": "Tipo",
+    "kinds": {
+      "content": {
+        "title": "Mod de contenido",
+        "body": "Bloques, objetos y efectos desde datos y recursos. Sin código."
+      },
+      "native": {
+        "title": "Mod nativo",
+        "body": "Código Rust que se ejecuta dentro del juego, junto a datos y recursos."
+      }
+    },
+    "game": "Versión del juego",
+    "sdk": "Compilación del SDK",
+    "sdkHint": "La compilación del juego para la que se hace el mod. Se escribe en el manifiesto como el commit completo.",
+    "nightly": "Nightly",
+    "nightlyDefault": "actual",
+    "sdkUnavailable": "No se pudo leer la lista de compilaciones del SDK al construir esta página. Crea un mod de contenido o sigue la guía para empezar un mod nativo desde la línea de comandos.",
+    "problems": {
+      "name": "Escribe un nombre sin comillas, barras invertidas ni caracteres de control.",
+      "id": "Usa de 1 a 64 letras minúsculas, dígitos o guiones bajos.",
+      "reserved": "Ese id está reservado para una página del sitio. Elige otro.",
+      "sunrise": "Elige una compilación del SDK.",
+      "text": "Quita los caracteres rotos (un sustituto suelto) de este texto."
+    },
+    "download": "Descargar proyecto",
+    "downloading": "Preparando…",
+    "next": {
+      "title": "Siguientes pasos",
+      "downloaded": "Tu proyecto {file} se ha descargado. Descomprímelo y después:",
+      "install": "Instala la herramienta de mods, si aún no lo has hecho.",
+      "installLink": "Cómo instalar la herramienta",
+      "enter": "Abre la carpeta del proyecto.",
+      "check": "Comprueba el mod. También descarga el SDK en .sunrise/.",
+      "build": "Compila el mod en un paquete .smod.",
+      "run": "Inicia el juego con el mod.",
+      "copy": "Copiar",
+      "copied": "Copiado"
+    }
+  },
   "modRegistration": {
     "title": "Registra un mod",
     "description": "Registra un repositorio público de GitHub que administres. Registrar solo lo añade a la lista de repositorios cuyas versiones sigue el registro; no se lee nada de él. Tu mod aparece con su primera versión revisada.",
@@ -373,6 +428,7 @@
       "make": "Crea un mod",
       "mine": "Tus mods",
       "submit": "Registra el tuyo",
+      "create": "Crear un mod",
       "kindGroup": "Tipo",
       "all": "Todos",
       "kinds": {

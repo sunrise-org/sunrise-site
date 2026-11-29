@@ -301,6 +301,61 @@
       "views": "{n} views"
     }
   },
+  "modGenerator": {
+    "title": "Mod generator",
+    "description": "Fill in the form and download a project that is ready to build with cargo sunrise-mod. It is made in your browser; nothing is uploaded.",
+    "back": "Every mod",
+    "guide": "Read the getting-started guide",
+    "link": "Create a mod",
+    "name": "Mod name",
+    "nameHint": "The name players see.",
+    "id": "Mod id",
+    "idHint": "Lowercase letters, digits and underscores, up to 64. It names the mod's folder, log and settings.",
+    "descriptionLabel": "Description",
+    "descriptionHint": "One line for the Mods screen. Optional.",
+    "authors": "Authors",
+    "authorsHint": "Separate names with commas. Optional.",
+    "license": "Licence",
+    "licenseNone": "Not specified",
+    "kind": "Kind",
+    "kinds": {
+      "content": {
+        "title": "Content mod",
+        "body": "Blocks, items and effects from data and assets. No code."
+      },
+      "native": {
+        "title": "Native mod",
+        "body": "Rust code that runs inside the game, beside data and assets."
+      }
+    },
+    "game": "Game version",
+    "sdk": "SDK build",
+    "sdkHint": "The game build the mod is made for. It is written to the manifest as the full commit.",
+    "nightly": "Nightly",
+    "nightlyDefault": "current",
+    "sdkUnavailable": "The list of SDK builds could not be read when this page was built. Make a content mod, or follow the guide to start a native mod with the command line.",
+    "problems": {
+      "name": "Enter a name without quotes, backslashes or control characters.",
+      "id": "Use 1 to 64 lowercase letters, digits or underscores.",
+      "reserved": "That id is reserved for a page of the site. Choose another.",
+      "sunrise": "Choose an SDK build.",
+      "text": "Remove the broken characters (an unpaired surrogate) from this text."
+    },
+    "download": "Download project",
+    "downloading": "Preparing…",
+    "next": {
+      "title": "Next steps",
+      "downloaded": "Your project {file} is downloaded. Unzip it, then:",
+      "install": "Install the mod tool, if you have not yet.",
+      "installLink": "How to install the tool",
+      "enter": "Open the project folder.",
+      "check": "Check the mod. This also fetches the SDK into .sunrise/.",
+      "build": "Build the mod into a .smod package.",
+      "run": "Start the game with the mod.",
+      "copy": "Copy",
+      "copied": "Copied"
+    }
+  },
   "modRegistration": {
     "title": "Register a mod",
     "description": "Register a public GitHub repository you administer. Registering only adds it to the list of repositories the registry tracks for releases; nothing in it is read. Your mod appears with its first reviewed release.",
@@ -368,6 +423,7 @@
       "make": "Make a mod",
       "mine": "Your mods",
       "submit": "Register yours",
+      "create": "Create a mod",
       "kindGroup": "Kind",
       "all": "All",
       "kinds": {

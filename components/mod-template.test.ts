@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { idFromName, modFiles, problem, RESERVED_IDS } from "./mod-template.ts";
+import { crc32, zip } from "./zip.ts";
+
+// The generated project is the tool's own: set SUNRISE_MOD_TOOL to a `cargo-sunrise-mod` built from the commit in
+// content/mod-template/template.json (or newer with the same template). The native case fetches the pinned SDK.
+const TOOL = process.env.SUNRISE_MOD_TOOL;
+const BUILD = process.env.SUNRISE_MOD_BUILD ?? "94256510f74e6843754e0a93fd9e4da7e45b1056";
+
+// Every file under dir by path, with folders as null; `.sunrise/` (fetched later by the tool) left out.
+function tree(dir: string, base = ""): Record<string, string | null> {
+  const out: Record<string, string | null> = {};
+  for (const name of readdirSync(join(dir, base)).sort()) {
+    const path = base ? `${base}/${name}` : name;
+    if (path === ".sunrise") continue;
+    if (statSync(join(dir, path)).isDirectory()) {
+      const inner = tree(dir, path);
+      out[path] = null;
+      Object.assign(out, inner);
+    } else out[path] = readFileSync(join(dir, path), "utf8");
+  }
+  return out;
+}
+
+// Unpacks a zip with the system's unzip, which also checks its checksums and folder entries.
+function extract(bytes: Uint8Array, scratch: string, into: string) {
+  const file = join(scratch, "project.zip");
+  writeFileSync(file, bytes);
+  execFileSync("unzip", ["-q", file, "-d", into]);
+}
+
+const CASES = [
+  { kind: "content", name: "Glow Stone Plus", args: [] },
+  { kind: "native", name: "Hello's Mod {id} $& é", args: ["--template", "native", "--sunrise", BUILD] },
+] as const;
+
+for (const c of CASES) {
+  test(`the ${c.kind} zip holds what cargo sunrise-mod new writes`, { skip: !TOOL && "set SUNRISE_MOD_TOOL" }, () => {
+    const scratch = mkdtempSync(join(tmpdir(), "mod-generator-"));
+    try {
+      const id = idFromName(c.name);
+      const made = join(scratch, "tool", id);
+      execFileSync(TOOL!, ["sunrise-mod", "new", made, "--name", c.name, ...c.args], { stdio: "pipe" });
+      const files = modFiles({ id, name: c.name, kind: c.kind, sunrise: BUILD });
+      extract(zip(files.map((f) => ({ ...f, path: `${id}/${f.path}` }))), scratch, join(scratch, "zip"));
+      assert.deepEqual(tree(join(scratch, "zip", id)), tree(made));
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+  });
+}
+
+test("description, authors and licence land in the manifest and parse for the tool", { skip: !TOOL && "set SUNRISE_MOD_TOOL" }, () => {
+  const scratch = mkdtempSync(join(tmpdir(), "mod-generator-"));
+  try {
+    const files = modFiles({ id: "fancy", name: "Fancy", kind: "content", description: 'A "quoted"\nthing \\ ok', authors: ["Ann", "Bo \"B\""], license: "MIT OR Apache-2.0" });
+    extract(zip(files), scratch, join(scratch, "p"));
+    const out = execFileSync(TOOL!, ["sunrise-mod", "check"], { cwd: join(scratch, "p"), stdio: "pipe", encoding: "utf8" });
+    assert.match(out, /./);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test("ids and names the tool would refuse are refused", () => {
+  assert.equal(idFromName("  My Cool-Mod! "), "my_cool_mod");
+  assert.equal(problem({ id: "", name: "x", kind: "content" }), "id");
+  assert.equal(problem({ id: "Bad", name: "x", kind: "content" }), "id");
+  assert.equal(problem({ id: "a".repeat(65), name: "x", kind: "content" }), "id");
+  assert.equal(problem({ id: "ok_1", name: 'say "hi"', kind: "content" }), "name");
+  assert.equal(problem({ id: "ok_1", name: "a\nb", kind: "content" }), "name");
+  assert.equal(problem({ id: "ok_1", name: "x", kind: "native", sunrise: "nightly" }), "sunrise");
+  assert.equal(problem({ id: "ok_1", name: "x", kind: "native", sunrise: BUILD }), null);
+});
+
+test("lone surrogates in any text are refused", () => {
+  const base = { id: "ok_1", name: "x", kind: "content" } as const;
+  assert.equal(problem({ ...base, name: "a\ud800" }), "name");
+  assert.equal(problem({ ...base, description: "\udc00 b" }), "description");
+  assert.equal(problem({ ...base, authors: ["Ann", "\ud83d"] }), "authors");
+  assert.equal(problem({ ...base, license: "\ud800" }), "license");
+  assert.equal(problem({ ...base, name: "ok \u{1f600}", description: "d", authors: ["A"], license: "MIT" }), null);
+});
+
+test("the ids the registry reserves are refused, and the list is the registry's", () => {
+  const rs = readFileSync(join(import.meta.dirname, "../../../services/registry/src/reserved.rs"), "utf8");
+  const listed = [...rs.match(/\[&str; \d+\] = \[([^\]]*)\]/)![1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual([...RESERVED_IDS].sort(), listed.sort());
+  for (const id of RESERVED_IDS.filter((r) => /^[a-z0-9_]+$/.test(r))) assert.equal(problem({ id, name: "x", kind: "content" }), "reserved");
+});
+
+test("crc32 matches the standard check value", () => {
+  assert.equal(crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
+});
