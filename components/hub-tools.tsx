@@ -161,7 +161,7 @@ export function BugReport({ version }: { version: string }) {
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <button
           type="submit"
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white transition-colors outline-none hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex h-10 items-center gap-2 ui-button bg-brand px-4 text-sm font-medium text-white transition-colors outline-none hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-accent"
         >
           Open the issue on GitHub
           <ExternalLinkIcon className="size-3.5 opacity-70" />
@@ -169,7 +169,7 @@ export function BugReport({ version }: { version: string }) {
         <button
           type="button"
           onClick={onCopy}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-lavender px-4 text-sm font-medium text-foreground transition-colors outline-none hover:bg-sky-surface hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex h-10 items-center gap-2 ui-button bg-lavender px-4 text-sm font-medium text-foreground transition-colors outline-none hover:bg-sky-surface hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent"
         >
           {copied && <CheckIcon className="size-4 text-emerald-300" />}
           Copy for Discord

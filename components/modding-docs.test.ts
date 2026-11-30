@@ -10,7 +10,7 @@ const SOURCE = { repo: "o/r", commit: "c0ffee", path: "docs/modding/src" };
 test("a folder beside a page holds its chapters and links follow the heading", () => {
   const { groups, pages, parents } = book(
     {
-      "SUMMARY.md": "# Summary\n\n[Intro](introduction.md)\n\n# Getting started\n\n- [First](start/first.md)\n\n# How-to\n\n- [Native mods](how-to/native-mods.md)\n- [Generated]()\n",
+      "SUMMARY.md": "# Summary\n\n[Intro](introduction.md)\n\n# Getting started\n\n- [First](start/first.md)\n\n# How-to\n\n- [Native mods](how-to/native-mods.md)\n- [Generated]()\n".replaceAll("\n", "\r\n"),
       "introduction.md": "# Intro\n\n<p class=\"lede\">The book.</p>\n\n![A picture\nover two lines.](images/kinds.svg)\n\nSee [trust](how-to/native-mods/09-trust.md#a-mods-own-key), [a file](../../x.md) and [notes](reference/hook-notes.md#x).\n",
       "start/first.md": "# First\n\n```sh\n# not a heading [a](b.md)\n```\n",
       "how-to/native-mods.md": "# Native mods\n\nThe pages:\n\n<!-- section-pages -->\n",

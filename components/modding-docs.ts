@@ -135,7 +135,7 @@ export function book(files: Record<string, string>, source: BookSource): Book {
   // SUMMARY.md: "# Part" lines and "[Title](file)" entries; an entry with no file is a generated chapter.
   const groups: BookGroup[] = [{ group: "Modding book", pages: [] }];
   const listed = new Set<string>();
-  for (const line of (files["SUMMARY.md"] ?? "").split("\n")) {
+  for (const line of (files["SUMMARY.md"] ?? "").split(/\r\n?|\n/)) {
     const part = line.match(/^# (.+)$/)?.[1];
     if (part && part !== "Summary") groups.push({ group: part, pages: [] });
     const file = line.match(/^(?:- )?\[[^\]]+\]\(([^)]+)\)/)?.[1];

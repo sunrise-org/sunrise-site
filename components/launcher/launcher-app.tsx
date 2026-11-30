@@ -996,7 +996,7 @@ export function LauncherApp({ data }: { data: LauncherData }) {
               href={DISCORD_URL}
               target="_blank"
               rel="noreferrer"
-              className="mt-3 flex h-10 items-center justify-center gap-2.5 rounded-[12px] bg-[#5865f2] text-[14px] font-semibold text-white transition-colors hover:bg-[#4752c4]"
+              className="mt-3 flex h-10 items-center justify-center gap-2.5 ui-button bg-[#5865f2] text-[14px] font-semibold text-white transition-colors hover:bg-[#4752c4]"
             >
               <DiscordLogo className="size-[18px]" />
               Join the Discord

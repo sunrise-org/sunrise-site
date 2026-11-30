@@ -80,7 +80,8 @@ export function Community({ locale }: { locale: Locale }) {
             <li key={key} className="flex">
               <a
                 href={href}
-                className={`group flex w-full flex-col rounded-xl p-6 transition outline-none focus-visible:ring-2 motion-safe:hover:-translate-y-0.5 ${tone.card}`}
+                style={{ borderRadius: "var(--control-radius)" }}
+                className={`group flex w-full flex-col p-6 transition-colors outline-none focus-visible:ring-2 ${tone.card}`}
               >
                 <span
                   className={`flex items-center gap-2.5 text-[17px] font-medium ${tone.title}`}

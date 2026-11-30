@@ -12,7 +12,7 @@ Anthony S of [DezerX](https://dezerx.com) for Horizon, and carried on here.
 You need Node 22 or newer.
 
 ```sh
-git clone https://github.com/sunrise-org/horizon-site && cd horizon-site
+git clone https://github.com/sunrise-org/sunrise-site && cd sunrise-site
 npm ci
 npm run dev                      # http://localhost:3000
 npm run build && npm start       # the production build
@@ -56,7 +56,7 @@ The `/docs/api/*` pages come from `docs/api/` in the game's repository, read fro
 - **GitHub's API**: releases, contributors, the roadmap's issues and pull requests. Cached for about 15 minutes.
   `GITHUB_TOKEN` lifts the rate limit.
 - **Contributor credits**: the homepage counts commits in `arismoko/horizon`, including inherited Horizon history,
-  and links to that fork's contributor graph. Website-maker PR counts stay on `sunrise-org/horizon-site`.
+  and links to that fork's contributor graph. Website-maker PR counts come from `sunrise-org/sunrise-site`.
   Both use the `hours` cache profile: after an hour, the next visit triggers a background refresh.
 - **Fresh within a minute**: every GitHub loader carries a cache tag (`components/github-fresh.ts`: the game's branch,
   its issues and pull requests, its releases, horizon-mods' main). Kira gets GitHub's organization webhook and calls

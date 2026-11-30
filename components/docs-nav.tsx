@@ -149,10 +149,11 @@ function DocsNavView({ groups, index, pathname }: DocsNavProps & { pathname: str
 
   return (
     <aside className="relative z-20 lg:sticky lg:top-24 lg:self-start">
-      <div className="docs-nav-panel glass-panel rounded-2xl border border-line p-3">
+      <div className="docs-nav-panel glass-panel border border-line p-3">
+        <Link href="/docs" className="docs-nav-brand">Sunrise Docs</Link>
         <DocsSearch index={index} onNavigate={() => setOpen(false)} />
 
-        <div role="group" aria-label="Parts of the documentation" className="docs-tabs mt-3" style={{ "--tabs": sections.length, "--tab": sections.indexOf(section) } as React.CSSProperties}>
+        <div role="group" aria-label="Parts of the documentation" className="docs-tabs mt-3" style={{ "--tabs": sections.length } as React.CSSProperties}>
           {sections.map((s) => (
             <button
               key={s}

@@ -284,3 +284,124 @@
   overflow-wrap: normal;
   word-break: normal;
 }
+
+/* The documentation shares the site palette. */
+.docs-workspace {
+  --docs-ink: var(--accent-ink);
+  --focus: var(--docs-ink);
+}
+
+.docs-workspace .docs-progress {
+  background: var(--docs-ink);
+  box-shadow: none;
+}
+
+.docs-workspace .docs-nav-panel {
+  background: var(--surface);
+}
+
+.docs-nav-brand {
+  display: block;
+  margin-bottom: 0.75rem;
+  padding: 0.1rem 0.15rem;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.docs-workspace .docs-search-input {
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+}
+
+.docs-workspace .docs-search-input:focus {
+  border-color: var(--docs-ink);
+  box-shadow: none;
+}
+
+.docs-workspace .docs-tabs {
+  gap: 3px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.docs-workspace .docs-tabs::before {
+  content: none;
+}
+
+.docs-workspace .docs-tab {
+  min-height: 2.25rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.docs-workspace .docs-tab[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--docs-ink) 40%, var(--line));
+  background: color-mix(in srgb, var(--docs-ink) 9%, var(--surface));
+  color: var(--docs-ink);
+}
+
+.docs-workspace .docs-nav-link {
+  border-radius: var(--control-radius);
+}
+
+.docs-workspace .docs-nav-link[aria-current="page"] {
+  background: color-mix(in srgb, var(--docs-ink) 8%, var(--surface));
+  box-shadow: none;
+  color: var(--docs-ink);
+}
+
+.docs-workspace .docs-nav-link::before,
+.docs-workspace .docs-toc-mark {
+  background: var(--docs-ink);
+}
+
+.docs-workspace .docs-nav-scroll {
+  mask-image: none;
+  padding-block: 0 0.5rem;
+}
+
+.docs-article-head {
+  padding-block: 0.25rem clamp(1.1rem, 3.5vw, 2rem);
+  border-block-end: 1px solid var(--line);
+}
+
+.docs-workspace .docs-title {
+  background: none;
+  color: var(--foreground);
+  filter: none;
+}
+
+.docs-workspace .docs-body {
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.docs-workspace .docs-prose .code-block,
+.docs-workspace .docs-prose .table-wrap {
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+
+.docs-workspace .docs-prose .code-block:hover {
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.docs-contents {
+  padding: 0.85rem 0.25rem 0.85rem 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.docs-workspace .docs-pager {
+  border-radius: var(--control-radius);
+}
+
+.docs-workspace .docs-pager:hover .docs-pager-arrow {
+  translate: none;
+}

@@ -59,85 +59,85 @@ export function Parity({ locale }: { locale: Locale }) {
   const { common, home } = getMessages(locale);
   const t = home.parity;
   return (
-    <section id="parity" aria-labelledby="parity-title" className="scroll-mt-14 pb-24 sm:pb-32">
+    <section id="parity" aria-labelledby="parity-title" className="scroll-mt-24 pb-12 sm:pb-16">
       <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
-        <p className="reveal text-sm font-medium text-muted"></p>
+        <div className="parity-panel">
+          <div className="parity-overview">
+            <div className="parity-stat">
+              <p className="font-display text-[clamp(3.5rem,9vw,6.5rem)] leading-none font-semibold tracking-[-0.05em] text-accent-ink tabular-nums">
+                {HARNESSES}
+              </p>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-pretty text-muted">
+                {t.harnesses}
+              </p>
+            </div>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-end lg:gap-16">
-          <div className="reveal">
-            <p className="text-accent font-display text-[clamp(6rem,18vw,11rem)] leading-[0.82] font-semibold tracking-[-0.05em] tabular-nums">
-              {HARNESSES}
-            </p>
-            <p className="mt-6 max-w-sm text-lg leading-relaxed text-pretty text-muted">
-              {t.harnesses}
-            </p>
+            <div>
+              <h2
+                id="parity-title"
+                className="font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-foreground"
+              >
+                {t.title}
+              </h2>
+              <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-pretty text-muted">
+                {t.lead}
+              </p>
+              <p className="mt-5 text-sm leading-relaxed text-muted">
+                {rich(t.audited, {
+                  date: () => <time dateTime={AUDITED}>{AUDITED}</time>,
+                  dot: () => <Dot />,
+                  link: (chunks) => (
+                    <a href={`${GITHUB_URL}/issues`} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 ${LINK}`}>
+                      {chunks}
+                      <ExternalLinkIcon className="size-3.5" />
+                      <span className="sr-only">{common.newTab}</span>
+                    </a>
+                  ),
+                })}
+              </p>
+            </div>
           </div>
 
-          <div className="reveal">
-            <h2
-              id="parity-title"
-              className="font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-foreground"
-            >
-              {t.title}
-            </h2>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-pretty text-muted">
-              {t.lead}
-            </p>
-            <p className="mt-5 text-sm leading-relaxed text-muted">
-              {rich(t.audited, {
-                date: () => <time dateTime={AUDITED}>{AUDITED}</time>,
-                dot: () => <Dot />,
-                link: (chunks) => (
-                  <a href={`${GITHUB_URL}/issues`} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 ${LINK}`}>
-                    {chunks}
-                    <ExternalLinkIcon className="size-3.5" />
-                    <span className="sr-only">{common.newTab}</span>
-                  </a>
-                ),
-              })}
-            </p>
+          <div className="parity-grid">
+            {[SUBSYSTEMS.slice(0, half), SUBSYSTEMS.slice(half)].map((column) => (
+              <ul key={column[0].key} className="grid content-start gap-1.5">
+                {column.map((s) => (
+                  <li key={s.number}>
+                    <details className="parity-row group">
+                      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+                        <span className="w-6 shrink-0 text-xs font-medium text-muted tabular-nums">{s.number}</span>
+                        <span className="min-w-0 flex-1 text-[15px] font-medium text-foreground">{t.subsystems[s.key].name}</span>
+                        <Meter score={s.score} />
+                        <span className="sr-only">{status(t, s.score)}</span>
+                        <ChevronDownIcon className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
+                      </summary>
+                      <div className="parity-detail px-4 pt-3 pb-4">
+                        <p className="flex items-center gap-1.5 text-xs font-medium text-accent-ink">
+                          <CheckIcon className="size-3.5" />
+                          {status(t, s.score)}
+                        </p>
+                        <p className="mt-2 text-sm leading-relaxed text-pretty text-muted">{t.subsystems[s.key].detail}</p>
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            ))}
           </div>
-        </div>
 
-        <div className="mt-14 grid gap-x-12 lg:grid-cols-2">
-          {[SUBSYSTEMS.slice(0, half), SUBSYSTEMS.slice(half)].map((column, c) => (
-            <ul key={c} className={`reveal border-line ${c === 0 ? "border-t" : "lg:border-t"}`}>
-              {column.map((s) => (
-                <li key={s.number} className="border-b border-line">
-                  <details className="group">
-                    <summary className="flex cursor-pointer list-none items-center gap-4 rounded-md py-4 outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
-                      <span className="w-6 shrink-0 text-xs font-medium text-muted tabular-nums">{s.number}</span>
-                      <span className="min-w-0 flex-1 text-[15px] font-medium text-foreground">{t.subsystems[s.key].name}</span>
-                      <Meter score={s.score} />
-                      <span className="sr-only">{status(t, s.score)}</span>
-                      <ChevronDownIcon className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
-                    </summary>
-                    <div className="pr-8 pb-5 pl-10">
-                      <p className="flex items-center gap-1.5 text-xs font-medium text-accent-ink">
-                        <CheckIcon className="size-3.5" />
-                        {status(t, s.score)}
-                      </p>
-                      <p className="mt-2 text-sm leading-relaxed text-pretty text-muted">{t.subsystems[s.key].detail}</p>
-                    </div>
-                  </details>
+          <div className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted">
+            <p>{t.scaleTitle}</p>
+            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              {SCALE.map((score) => (
+                <li key={score} className="flex items-center gap-2">
+                  <Meter score={score} />
+                  <span>
+                    <span className="text-muted tabular-nums">{score}</span> {t.scale[score]}
+                  </span>
                 </li>
               ))}
             </ul>
-          ))}
-        </div>
-
-        <div className="reveal mt-10 text-sm leading-relaxed text-muted">
-          <p>{t.scaleTitle}</p>
-          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-            {SCALE.map((score) => (
-              <li key={score} className="flex items-center gap-2">
-                <Meter score={score} />
-                <span>
-                  <span className="text-muted tabular-nums">{score}</span> {t.scale[score]}
-                </span>
-              </li>
-            ))}
-          </ul>
+          </div>
         </div>
       </div>
     </section>

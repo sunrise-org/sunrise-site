@@ -18,7 +18,7 @@ export default async function DocsLayout({ children }: LayoutProps<"/docs">) {
   });
 
   return (
-    <main className="mx-auto w-full max-w-[100rem] flex-1 px-5 pt-24 pb-24 sm:px-8 lg:px-10 lg:pt-28 2xl:px-12">
+    <main className="docs-workspace mx-auto w-full max-w-[100rem] flex-1 px-5 pt-24 pb-24 sm:px-8 lg:px-10 lg:pt-28 2xl:px-12">
       <div className="docs-progress" aria-hidden />
       <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[17.5rem_minmax(0,1fr)] xl:gap-14">
         <DocsNav groups={groups} index={searchIndex(docs)} />

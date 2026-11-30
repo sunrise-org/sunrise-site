@@ -57,7 +57,7 @@ export function ModRating({ id, owners }: { id: string; owners: string[] }) {
     body = (
       <a
         href={`/api/mods/auth/login?back=/mods/${encodeURIComponent(id)}`}
-        className="inline-flex h-9 items-center rounded-lg bg-lavender px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-sky-surface"
+        className="inline-flex h-9 items-center ui-button bg-lavender px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-sky-surface"
       >
         Sign in with GitHub to rate
       </a>

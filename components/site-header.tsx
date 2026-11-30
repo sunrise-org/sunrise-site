@@ -73,17 +73,17 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, pathname 
 
   return (
     <header
-      className="glass-panel glass-chrome fixed inset-x-0 top-0 z-50 border-b border-line/70"
+      className="glass-chrome fixed inset-x-0 top-0 z-50"
       data-scrolled={scrolled || undefined}
       data-menu-open={menuOpen || undefined}
     >
       <HeaderExtras />
-      <div className="mx-auto flex h-18 w-full max-w-6xl items-center gap-8 px-6 xl:gap-12 lg:px-10">
+      <div className="mx-auto flex h-18 w-full max-w-7xl items-center gap-4 px-5 sm:px-8 lg:gap-6 lg:px-12 xl:gap-9">
         <LogoLink href={localePath(locale, "/")}>
           <span className="font-display text-[19px] font-semibold tracking-[-0.02em]">Sunrise</span>
         </LogoLink>
 
-        <nav aria-label={t.mainNav} className={`hidden items-center text-sm text-muted lg:flex gap-5 xl:gap-8`}>
+        <nav aria-label={t.mainNav} className={`site-nav hidden items-center text-sm text-muted lg:flex xl:gap-1`}>
           {nav.map((item) => (
             <Link
               key={item.href}
@@ -96,7 +96,7 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, pathname 
                 <>
                   <span
                     aria-hidden
-                    className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-lavender px-1 text-[10px] leading-none font-semibold text-foreground tabular-nums shadow-[0_0_10px_rgba(255,90,168,0.7)]"
+                    className="inline-flex h-4 min-w-4 items-center justify-center bg-lavender px-1 text-[10px] leading-none font-semibold text-accent-ink tabular-nums"
                   >
                     {unseen > 9 ? "9+" : unseen}
                   </span>
@@ -117,7 +117,7 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, pathname 
           </a>
           <LauncherLink
             build={launcher}
-            className="sun-button soft-press inline-flex h-9 items-center rounded-lg px-4 text-sm font-medium text-white"
+            className="sun-button inline-flex h-10 items-center px-4 text-sm"
           >
             {t.download}
           </LauncherLink>
@@ -130,7 +130,7 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, pathname 
               setMenuOpen((o) => !o);
               setMenuPath(pathname);
             }}
-            className="ml-1 inline-flex size-9 items-center justify-center rounded-lg bg-lavender text-muted transition-colors hover:bg-lavender hover:text-foreground lg:hidden"
+            className="sun-button-secondary ml-1 inline-flex size-10 items-center justify-center lg:hidden"
           >
             {menuOpen ? <XIcon className="size-[18px]" /> : <MenuIcon className="size-[18px]" />}
           </button>
@@ -138,7 +138,7 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, pathname 
       </div>
 
       {menuOpen && (
-        <nav id="mobile-menu" aria-label={t.mainNav} className="mx-auto h-[calc(100dvh-4.5rem)] w-full max-w-6xl overflow-y-auto px-6 pt-2 pb-6 lg:hidden">
+        <nav id="mobile-menu" aria-label={t.mainNav} className="mx-auto max-h-[calc(100dvh-4.5rem)] w-full max-w-6xl overflow-y-auto px-6 pt-2 pb-6 lg:hidden">
           <ul className="grid gap-0.5">
             {nav.map((item) => (
               <li key={item.href}>
@@ -146,7 +146,7 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, pathname 
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={isCurrent(item.href) ? "page" : undefined}
-                  className={`flex h-12 items-center justify-between rounded-lg px-3 text-[17px] transition-colors hover:bg-surface/80 ${
+                  className={`flex h-12 items-center justify-between border-b border-line/65 px-3 text-[17px] transition-colors hover:bg-surface/80 ${
                     isCurrent(item.href) ? "bg-lavender text-foreground" : "text-muted"
                   }`}
                 >
@@ -158,7 +158,7 @@ function SiteHeaderView({ locale, t, releaseIds = [], launcher = null, pathname 
               </li>
             ))}
             <li>
-              <a href={GITHUB_URL} className="flex h-12 items-center gap-2.5 rounded-lg px-3 text-[17px] text-muted transition-colors hover:bg-surface/80">
+              <a href={GITHUB_URL} className="flex h-12 items-center gap-2.5 border-b border-line/65 px-3 text-[17px] text-muted transition-colors hover:bg-surface/80">
                 <GitHubIcon className="size-4" />
                 GitHub
               </a>

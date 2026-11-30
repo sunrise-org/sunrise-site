@@ -4,6 +4,7 @@ import { GAME_REPO } from "@/components/game-repo";
 import { HorizonScene } from "@/components/horizon-scene";
 import { format, getMessages, NUMBER_LOCALE, rich, type Locale, type Messages } from "@/components/i18n";
 import { DownloadIcon, ExternalLinkIcon, GitHubIcon, MoonIcon } from "@/components/icons";
+import { releaseHighlights } from "@/components/release-highlights";
 import { ReleaseItem, ReleaseList, ReleaseViews } from "@/components/release-seen";
 
 type T = Messages["releases"];
@@ -53,6 +54,7 @@ function Dot() {
 
 function ReleaseSummary({ release, locale, t }: { release: Release; locale: Locale; t: T }) {
   const { name, headline } = splitTitle(release.title);
+  const highlights = releaseHighlights(release.notes);
   return (
     <>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -68,6 +70,19 @@ function ReleaseSummary({ release, locale, t }: { release: Release; locale: Loca
         {release.tag}
         <ReleaseViews id={release.id} t={t.list} numberLocale={NUMBER_LOCALE[locale]} />
       </span>
+      {highlights.length > 0 && (
+        <span className="release-highlights mt-3 block border-l border-line pl-3">
+          <span className="block text-xs font-semibold text-accent-ink">{t.highlights}</span>
+          <span role="list" className="mt-1 block text-sm leading-relaxed text-muted">
+            {highlights.map((highlight, index) => (
+              <span key={index} role="listitem" className="flex items-baseline gap-2">
+                <span aria-hidden className="text-accent-ink">•</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{highlight}</span>
+              </span>
+            ))}
+          </span>
+        </span>
+      )}
     </>
   );
 }
@@ -77,6 +92,8 @@ function ReleaseBody({ release, t, newTab }: { release: Release; t: T; newTab: s
     <>
       {release.notesHtml ? (
         <div className="release-notes" dangerouslySetInnerHTML={{ __html: release.notesHtml }} />
+      ) : release.notes.trim() ? (
+        <p className="release-notes whitespace-pre-wrap">{release.notes}</p>
       ) : (
         <p className="text-[15px] text-muted">{t.noNotes}</p>
       )}
@@ -89,7 +106,7 @@ function ReleaseBody({ release, t, newTab }: { release: Release; t: T; newTab: s
               <li key={a.name}>
                 <a
                   href={a.url}
-                  className="inline-flex items-center gap-2 rounded-lg bg-lavender px-3 py-2 text-sm text-muted transition-colors hover:bg-sky-surface hover:text-foreground"
+                  className="inline-flex items-center gap-2 ui-button bg-lavender px-3 py-2 text-sm text-muted transition-colors hover:bg-sky-surface hover:text-foreground"
                 >
                   <DownloadIcon className="size-4" />
                   {a.name}
@@ -150,7 +167,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
             <div className="rise mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" style={delay(240)}>
               <a
                 href="#all-releases"
-                className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-brand px-5 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover"
+                className="sun-button inline-flex min-h-12 items-center justify-center gap-2.5 px-5 py-2 text-base"
               >
                 {t.browse}
               </a>
@@ -158,7 +175,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
                 href={RELEASES_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-lavender px-5 text-[15px] font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-sky-surface"
+                className="sun-button-secondary inline-flex min-h-12 items-center justify-center gap-2.5 px-5 py-2 text-base"
               >
                 <GitHubIcon className="size-[17px]" />
                 {t.allOnGitHub}
@@ -168,7 +185,7 @@ export async function ReleasesPage({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        <div aria-hidden className="h-[clamp(180px,30svh,320px)] shrink-0 lg:h-[clamp(130px,16svh,220px)]" />
+        <div aria-hidden className="h-24 shrink-0 sm:h-32" />
       </section>
 
       <section id="all-releases" aria-labelledby="all-releases-title" className="scroll-mt-20 pt-16 pb-24 sm:pt-24 sm:pb-32">

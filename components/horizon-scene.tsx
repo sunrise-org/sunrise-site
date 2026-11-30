@@ -20,18 +20,18 @@ function mix(a: number, b: number, t: number) {
 const rgba = (c: number, a: number) => `rgba(${c & 0xff},${(c >>> 8) & 0xff},${(c >>> 16) & 0xff},${a})`;
 
 const SKY = [
-  "#120a16", "#170c1b", "#1e0f22", "#26122a", "#301531", "#3b1838",
-  "#481b3e", "#571f44", "#68244a", "#7b2a4f", "#913254", "#a93d59",
-  "#c4505f", "#e06f69", "#ffb27e",
+  "#141416", "#181719", "#1d191b", "#241b1d", "#2b1e20", "#352222",
+  "#402623", "#502c24", "#643526", "#7a4029", "#934a2b", "#ae582e",
+  "#c96a35", "#df8248", "#ffb27e",
 ].map(hex);
 const SKY_STEPS = SKY.length - 4;
-const SUN = ["#fff7dc", "#ffecb0", "#ffdc90", "#ffc67c", "#ffad72", "#ff9070", "#f2727c"].map(hex);
+const SUN = ["#fff7dc", "#ffecb0", "#ffdc90", "#ffc67c", "#ffad72", "#ff9070", "#ed7550"].map(hex);
 const HALO = hex("#ffb08a");
-const FOG = hex("#d88aa2");
-const RIM = hex("#ffc6b4");
-const CLOUD_HIGH = hex("#7c4772");
-const CLOUD_LOW = hex("#c06a86");
-const CLOUD_TOP = hex("#ffc9c4");
+const FOG = hex("#c38a72");
+const RIM = hex("#ffc39b");
+const CLOUD_HIGH = hex("#68403c");
+const CLOUD_LOW = hex("#a56850");
+const CLOUD_TOP = hex("#ffc6a3");
 const FIREFLY = hex("#ffd98c");
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -287,9 +287,9 @@ function buildScene(
   };
 
   const ridges = [
-    ridge(11, horizon, land * 0.3, 2, 170, 0.2, 0.25, "#4a2346", "#c87897", 1),
-    ridge(23, horizon + land * 0.22, land * 0.36, 3, 130, 0.35, 0.55, "#321a34", "#83456a", 0.8),
-    ridge(37, horizon + land * 0.5, land * 0.38, 4, 100, 0.5, 1, "#170c19", "#532545", 0.6),
+    ridge(11, horizon, land * 0.3, 2, 170, 0.2, 0.25, "#492c29", "#b87758", 1),
+    ridge(23, horizon + land * 0.22, land * 0.36, 3, 130, 0.35, 0.55, "#332326", "#754738", 0.8),
+    ridge(37, horizon + land * 0.5, land * 0.38, 4, 100, 0.5, 1, "#161416", "#523229", 0.6),
   ];
 
   const near = ridges[2];
@@ -366,31 +366,6 @@ function renderSky(ctx: CanvasRenderingContext2D, s: Scene, time: number, view: 
     }
   }
   ctx.globalAlpha = 1;
-
-  const window9 = Math.floor(time / 9);
-  const meteor = rng(window9 * 7919 + 13);
-  const age = time - window9 * 9 - (1 + meteor() * 5);
-  if (age > 0 && age < 0.9 && meteor() < 0.8) {
-    const dir = meteor() < 0.5 ? -1 : 1;
-    const travel = s.width * 0.5 * age;
-    const hx = s.width * (0.15 + meteor() * 0.7) + dir * 0.87 * travel;
-    const hy = skyHeight * (0.05 + meteor() * 0.22) + 0.5 * travel;
-    const tx = hx - dir * 0.87 * 110;
-    const ty = hy - 0.5 * 110;
-    const life = Math.sin((age / 0.9) * Math.PI);
-    if (hy < skyHeight * 0.7) {
-      const trail = ctx.createLinearGradient(hx, hy, tx, ty);
-      trail.addColorStop(0, `rgba(255,243,228,${life})`);
-      trail.addColorStop(1, "rgba(255,243,228,0)");
-      ctx.strokeStyle = trail;
-      ctx.lineWidth = 1.5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(hx, hy);
-      ctx.lineTo(tx, ty);
-      ctx.stroke();
-    }
-  }
 }
 
 function drawSun(s: Scene, buf: Uint32Array, time: number, view: View) {

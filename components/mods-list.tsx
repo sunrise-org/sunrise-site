@@ -100,7 +100,7 @@ export function ModsList({ projects, ratings, t, numberLocale }: { projects: Mod
   return (
     <div>
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <label className="flex h-11 w-full items-center gap-2.5 rounded-lg bg-lavender px-3.5 transition-colors focus-within:bg-lavender focus-within:ring-2 focus-within:ring-accent md:max-w-sm">
+        <label className="flex h-11 w-full items-center gap-2.5 border border-line bg-lavender px-3.5 transition-colors focus-within:bg-lavender focus-within:ring-2 focus-within:ring-accent md:max-w-sm">
           <SearchIcon className="size-4 shrink-0 text-muted" />
           <input
             type="search"
@@ -119,19 +119,19 @@ export function ModsList({ projects, ratings, t, numberLocale }: { projects: Mod
           </Link>
           <Link
             href="/docs/make-a-mod"
-            className="inline-flex h-11 items-center rounded-lg bg-lavender px-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent"
+            className="sun-button-secondary inline-flex min-h-11 items-center px-4 py-2 text-[15px]"
           >
             {t.make}
           </Link>
           <Link
             href="/mods/mine"
-            className="inline-flex h-11 items-center rounded-lg bg-lavender px-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent"
+            className="sun-button-secondary inline-flex min-h-11 items-center px-4 py-2 text-[15px]"
           >
             {t.mine}
           </Link>
           <Link
             href={SUBMIT_URL}
-            className="inline-flex h-11 items-center gap-2 rounded-lg bg-sky-surface px-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-accent/25 focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex h-11 items-center gap-2 ui-button bg-sky-surface px-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-accent/25 focus-visible:ring-2 focus-visible:ring-accent"
           >
             {t.submit}
           </Link>
@@ -139,7 +139,7 @@ export function ModsList({ projects, ratings, t, numberLocale }: { projects: Mod
       </div>
 
       <div className="mt-3 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div role="group" aria-label={t.kindGroup} className="flex flex-wrap gap-1 rounded-lg bg-lavender p-1 sm:w-fit">
+        <div role="group" aria-label={t.kindGroup} className="flex flex-wrap gap-1 border border-line bg-lavender p-1 sm:w-fit">
           {[["all", t.all] as const, ...KINDS.map(([value]) => [value, t.kinds[value]] as const)].map(([value, label]) => (
             <button key={value} type="button" aria-pressed={kind === value} onClick={() => pickKind(value)} className={segment(kind === value)}>
               {label}{" "}
@@ -147,7 +147,7 @@ export function ModsList({ projects, ratings, t, numberLocale }: { projects: Mod
             </button>
           ))}
         </div>
-        <div role="group" aria-label={t.orderGroup} className="flex w-fit rounded-lg bg-lavender p-1">
+        <div role="group" aria-label={t.orderGroup} className="flex w-fit border border-line bg-lavender p-1">
           {SORTS.map(([value]) => (
             <button key={value} type="button" aria-pressed={order === value} onClick={() => setOrder(value)} className={segment(order === value)}>
               {t.sorts[value]}

@@ -4,9 +4,9 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { SunriseMark } from "@/components/icons";
 
-export const PLAY = "inline-flex items-center justify-center gap-2.5 rounded-[14px] bg-(--accent) font-semibold text-(--on-accent) transition-[filter] hover:brightness-110 disabled:pointer-events-none disabled:opacity-50";
-export const SOLID = "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-white px-4 text-[14px] font-medium text-[#100a1f] transition-opacity hover:opacity-90 disabled:pointer-events-none disabled:opacity-40";
-export const QUIET = "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-white/[0.08] px-3.5 text-[14px] font-medium text-white transition-colors hover:bg-white/[0.14] disabled:pointer-events-none disabled:opacity-40";
+export const PLAY = "inline-flex items-center justify-center gap-2.5 ui-button bg-(--accent) font-semibold text-(--on-accent) transition-[filter] hover:brightness-110 disabled:pointer-events-none disabled:opacity-50";
+export const SOLID = "inline-flex h-9 shrink-0 items-center justify-center gap-2 ui-button bg-white px-4 text-[14px] font-medium text-[#100a1f] transition-opacity hover:opacity-90 disabled:pointer-events-none disabled:opacity-40";
+export const QUIET = "inline-flex h-9 shrink-0 items-center justify-center gap-2 ui-button bg-white/[0.08] px-3.5 text-[14px] font-medium text-white transition-colors hover:bg-white/[0.14] disabled:pointer-events-none disabled:opacity-40";
 export const TEXT_BUTTON = "inline-flex h-9 shrink-0 items-center gap-2 text-[15px] text-white/80 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-40";
 export const ICON_BUTTON = "inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] text-white/65 transition-colors hover:bg-white/[0.08] hover:text-white";
 export const BIG_ICON = "inline-flex size-14 shrink-0 items-center justify-center rounded-[14px] bg-white/[0.08] text-white/80 transition-colors hover:bg-white/[0.13] hover:text-white disabled:pointer-events-none disabled:opacity-40";

@@ -20,7 +20,7 @@ export function ModEditLink({ id, owners }: { id: string; owners: string[] }) {
   return (
     <Link
       href={`/mods/${encodeURIComponent(id)}/edit`}
-      className="inline-flex h-9 items-center rounded-lg bg-lavender px-3.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent"
+      className="inline-flex h-9 items-center ui-button bg-lavender px-3.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent"
     >
       Edit project
     </Link>

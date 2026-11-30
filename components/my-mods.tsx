@@ -29,7 +29,7 @@ export type OwnedProject = {
 type Submission = { number: number; title: string; state: string; merged: boolean; url: string; created: string };
 
 const BUTTON =
-  "inline-flex h-9 items-center rounded-lg bg-lavender px-3.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent";
+  "inline-flex h-9 items-center ui-button bg-lavender px-3.5 text-sm font-medium text-foreground transition-colors outline-none hover:bg-sky-surface focus-visible:ring-2 focus-visible:ring-accent";
 const PRIMARY =
   "inline-flex h-11 items-center rounded-lg bg-sky-surface px-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:bg-accent/25 focus-visible:ring-2 focus-visible:ring-accent";
 const CARD = "rounded-2xl bg-surface px-5 py-5 sm:px-6";

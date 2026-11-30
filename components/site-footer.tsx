@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   GitHubIcon,
-  SunriseMark,
   MicrosoftIcon,
   MojangIcon,
   RustIcon,
@@ -82,7 +81,6 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             href={localePath(locale, "/")}
             className="flex shrink-0 items-center gap-2 text-white"
           >
-            <SunriseMark className="size-8" />
             <span className="font-display text-[19px] font-semibold tracking-[-0.02em]">
               Sunrise
             </span>
@@ -177,6 +175,13 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               {GITHUB_URL.replace("https://github.com/", "")}
             </a>
           </div>
+        </div>
+      </div>
+      <div className="footer-dock">
+        <div aria-hidden="true" className="footer-wordmark">
+          {"Sunrise".split("").map((letter, index) => (
+            <span key={index}>{letter}</span>
+          ))}
         </div>
       </div>
     </footer>

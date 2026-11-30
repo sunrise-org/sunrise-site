@@ -42,27 +42,30 @@ export function DocView({ doc, prev, next, children }: { doc: Doc; prev: Doc | n
   return (
     <div key={doc.slug} className={`docs-page ${showToc ? "min-[80rem]:grid min-[80rem]:grid-cols-[minmax(0,1fr)_13rem] min-[80rem]:gap-12" : ""}`}>
       <article id="main" className="min-w-0 max-w-[58rem]">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
-          <Link href="/docs" className="hover:text-foreground">
-            Docs
-          </Link>
-          <span aria-hidden>/</span>
-          <span>{doc.section}</span>
-          <span aria-hidden>/</span>
-          <span className="rounded-full bg-lavender px-2.5 py-0.5 font-medium text-accent-ink">{doc.group}</span>
-        </nav>
-        <h1 className="docs-title mt-4 font-display text-[clamp(2.1rem,4.6vw,3.15rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-balance text-foreground">{doc.title}</h1>
-        {doc.lede && <p className="docs-lede mt-5 text-[1.1875rem] leading-[1.6] text-pretty text-muted" dangerouslySetInnerHTML={{ __html: doc.lede }} />}
-        {doc.sourceUrl && !doc.api && (
-          <p className="mt-5 flex flex-wrap items-center gap-2 text-[13px] text-muted">
-            <a href={doc.sourceUrl} target="_blank" rel="noreferrer" className="docs-source soft-press inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 hover:text-foreground">
-              <GitHubIcon className="size-3.5" />
-              From the modding book of arismoko/horizon
-              <code className="font-mono text-[12px] text-accent-ink">{doc.sourceUrl.match(/blob\/([0-9a-f]{7})/)?.[1]}</code>
-              <ExternalLinkIcon className="size-3" />
-            </a>
-          </p>
-        )}
+        <header className="docs-article-head">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+            <Link href="/docs" className="hover:text-foreground">
+              Docs
+            </Link>
+            <span aria-hidden>/</span>
+            <span>{doc.section}</span>
+            <span aria-hidden>/</span>
+            <span className="rounded-sm border border-line bg-lavender px-2.5 py-0.5 font-medium text-accent-ink">{doc.group}</span>
+          </nav>
+          <h1 className="docs-title mt-4 font-display text-[clamp(2.1rem,4.6vw,3.15rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-balance text-foreground">{doc.title}</h1>
+          {doc.lede && <p className="docs-lede mt-5 text-[1.1875rem] leading-[1.6] text-pretty text-muted" dangerouslySetInnerHTML={{ __html: doc.lede }} />}
+          {doc.sourceUrl && !doc.api && (
+            <p className="mt-5 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+              <a href={doc.sourceUrl} target="_blank" rel="noreferrer" className="docs-source ui-button soft-press inline-flex items-center gap-2 border border-line px-3 py-1 hover:text-foreground">
+                <GitHubIcon className="size-3.5" />
+                From the modding book of arismoko/horizon
+                <code className="font-mono text-[12px] text-accent-ink">{doc.sourceUrl.match(/blob\/([0-9a-f]{7})/)?.[1]}</code>
+                <ExternalLinkIcon className="size-3" />
+              </a>
+            </p>
+          )}
+
+        </header>
 
         {doc.slug === "index" && (
           <>
@@ -117,7 +120,7 @@ export function DocView({ doc, prev, next, children }: { doc: Doc; prev: Doc | n
         )}
 
         {doc.html && (
-          <div className="docs-body mt-10">
+          <div className="docs-body mt-8">
             <DocsProse html={doc.html} />
           </div>
         )}
@@ -156,7 +159,7 @@ export function DocView({ doc, prev, next, children }: { doc: Doc; prev: Doc | n
 
       {showToc && (
         <div className="hidden min-[80rem]:block">
-          <DocsToc headings={toc} className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto" />
+          <DocsToc headings={toc} className="docs-contents sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto" />
         </div>
       )}
     </div>

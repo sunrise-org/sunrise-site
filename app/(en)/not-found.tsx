@@ -12,13 +12,13 @@ export default function NotFound() {
       </h1>
       <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">{t.body}</p>
       <p className="mt-8 flex flex-wrap gap-2">
-        <Link href="/" className="inline-flex h-11 items-center rounded-lg bg-sky-surface px-5 text-[15px] font-medium text-foreground transition-colors hover:bg-accent/25">
+        <Link href="/" className="inline-flex h-11 items-center ui-button bg-sky-surface px-5 text-[15px] font-medium text-foreground transition-colors hover:bg-accent/25">
           {t.home}
         </Link>
-        <Link href="/docs" className="inline-flex h-11 items-center rounded-lg bg-lavender px-5 text-[15px] font-medium text-foreground transition-colors hover:bg-sky-surface">
+        <Link href="/docs" className="inline-flex h-11 items-center ui-button bg-lavender px-5 text-[15px] font-medium text-foreground transition-colors hover:bg-sky-surface">
           {t.docs}
         </Link>
-        <Link href="/mods" className="inline-flex h-11 items-center rounded-lg bg-lavender px-5 text-[15px] font-medium text-foreground transition-colors hover:bg-sky-surface">
+        <Link href="/mods" className="inline-flex h-11 items-center ui-button bg-lavender px-5 text-[15px] font-medium text-foreground transition-colors hover:bg-sky-surface">
           {t.mods}
         </Link>
       </p>

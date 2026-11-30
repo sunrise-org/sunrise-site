@@ -55,8 +55,6 @@ function useLauncherTarget(os: DesktopOs | null): LauncherTarget | null {
   return os;
 }
 
-const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`;
-
 export function LauncherLink({
   build,
   os,
@@ -76,24 +74,5 @@ export function LauncherLink({
     <a href={(os || detected) && href ? href : DOWNLOAD_URL} className={className}>
       {children}
     </a>
-  );
-}
-
-// `label` is "Launcher {version}" in the page's language.
-export function LauncherMeta({ build, label, dot }: { build: LauncherBuild | null; label: string; dot: ReactNode }) {
-  const detected = useDesktopOs();
-  const target = useLauncherTarget(detected);
-  if (!build) return null;
-  const file = (target && build.files[target]) ?? build.files[detected ?? "windows"] ?? build.files.windows;
-  return (
-    <>
-      {label.replace("{version}", build.version)}
-      {file && (
-        <>
-          {dot}
-          {megabytes(file.size)}
-        </>
-      )}
-    </>
   );
 }

@@ -2,9 +2,7 @@ import { Geist, Geist_Mono, Sora } from "next/font/google";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 import { getLauncherRelease, getReleases, launcherBuild } from "@/components/github-releases";
-import { DawnBackdrop } from "@/components/dawn-backdrop";
 import { getMessages, type Locale } from "@/components/i18n";
-import { PointerGlow } from "@/components/pointer-glow";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
@@ -33,9 +31,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       className={`${geist.variable} ${geistMono.variable} ${sora.variable} h-full antialiased`}
     >
       {/* Browser extensions (e.g. Bitdefender) add attributes to <body> before React loads. */}
-      <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <DawnBackdrop />
-        <PointerGlow />
+      <body className="sunrise-site min-h-full flex flex-col" suppressHydrationWarning>
         <Suspense fallback={<SiteHeader locale={locale} t={getMessages(locale).header} />}>
           <SiteNavigation locale={locale} />
         </Suspense>

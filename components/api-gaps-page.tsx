@@ -159,7 +159,7 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
             href={BOARD_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex shrink-0 items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#1d0f20] transition-colors hover:bg-[#ffe6f0]"
+            className="inline-flex shrink-0 items-center justify-center ui-button bg-white px-5 py-2.5 text-sm font-semibold text-[#1d0f20] transition-colors hover:bg-[#ffe6f0]"
           >
             Open the project board<span className="sr-only"> (opens in a new tab)</span>
           </a>
@@ -254,7 +254,7 @@ export function ApiGapsView({ sync, evidence, teamPulls }: { sync: Sync; evidenc
             </summary>
             <nav aria-label="Capability areas" className="mt-3 flex flex-wrap gap-2">
               {curated.areas.map((area) => (
-                <a key={area.id} href={`#${area.id}`} className="rounded-md border border-white/12 px-2.5 py-1 text-sm text-white/75 transition-colors hover:border-[#ffd2e4]/60 hover:text-white">
+                <a key={area.id} href={`#${area.id}`} className="ui-button border border-white/12 px-2.5 py-1 text-sm text-white/75 transition-colors hover:border-[#ffd2e4]/60 hover:text-white">
                   {area.name}
                 </a>
               ))}

@@ -148,7 +148,7 @@ export function DocsSearch({ index, onNavigate }: { index: DocIndexEntry[]; onNa
         }}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         onKeyDown={onKeyDown}
-        className="docs-search-input h-10 w-full rounded-lg bg-lavender pr-10 pl-9 text-sm text-foreground placeholder:text-muted outline-none transition-colors focus:bg-lavender focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-search-cancel-button]:appearance-none"
+        className="docs-search-input h-10 w-full border border-line bg-lavender pr-10 pl-9 text-sm text-foreground placeholder:text-muted outline-none transition-colors focus:bg-lavender focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-search-cancel-button]:appearance-none"
       />
       <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
       <kbd
@@ -162,7 +162,7 @@ export function DocsSearch({ index, onNavigate }: { index: DocIndexEntry[]; onNa
           id={listId}
           role="listbox"
           aria-label="Results"
-          className="glass-enter absolute top-12 left-0 z-40 max-h-[65vh] w-full overflow-y-auto rounded-xl bg-lavender p-1.5 shadow-2xl ring-1 ring-line lg:w-[30rem]"
+          className="glass-enter absolute top-12 left-0 z-40 max-h-[65vh] w-full overflow-y-auto glass-panel border border-line p-1.5 lg:w-[30rem]"
         >
           {results.length ? (
             results.map((r, i) => (
@@ -176,7 +176,7 @@ export function DocsSearch({ index, onNavigate }: { index: DocIndexEntry[]; onNa
                   go(r);
                 }}
                 onMouseEnter={() => setActive(i)}
-                className={`cursor-pointer rounded-lg px-3 py-2 transition-colors ${i === active ? "bg-sky-surface" : ""}`}
+                className={`cursor-pointer border-s-2 px-3 py-2 transition-colors ${i === active ? "border-accent-ink bg-sky-surface" : "border-transparent"}`}
               >
                 <span className="block text-sm font-medium text-foreground">{r.title}</span>
                 <span className="mt-0.5 block text-xs text-muted">{r.context}</span>

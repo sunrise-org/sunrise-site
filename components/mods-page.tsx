@@ -12,11 +12,11 @@ export async function ModsPage({ locale }: { locale: Locale }) {
     <main>
       <section className="pt-28 pb-16 sm:pt-32 sm:pb-20">
         <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
-          <h1 className="sr-only">{t.srTitle}</h1>
+          <h1 className="page-intro font-display text-[clamp(2.1rem,5vw,3.8rem)] leading-tight font-semibold tracking-tight">{t.srTitle}</h1>
           {mods ? (
             <ModsList projects={mods.map(summarize)} ratings={ratings} t={t.list} numberLocale={NUMBER_LOCALE[locale]} />
           ) : (
-            <div className="rounded-2xl bg-surface px-6 py-10">
+            <div className="glass-panel border border-line px-6 py-10">
               <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">{t.unreachable.title}</h2>
               <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{t.unreachable.body}</p>
               <a href={OFFICIAL_MODS} className="mt-4 inline-flex text-sm font-medium text-accent-ink underline underline-offset-4 hover:text-foreground">
