@@ -10,7 +10,7 @@ export const TEAM: readonly TeamMember[] = [
 
 // The people who make this site, shown apart from the game's contributors.
 export const SITE_MAKERS = ["Xmilon", "UMCEKO"] as const;
-export const SITE_REPO = "sunrise-org/sunny";
+export const SITE_REPO = "sunrise-org/sunrise-site";
 
 export const profileUrl = (login: string) => `https://github.com/${login}`;
 export const avatarUrl = (login: string) => `/avatars/login-${login.toLowerCase()}.webp`;

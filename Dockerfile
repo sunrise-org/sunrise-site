@@ -1,4 +1,4 @@
-# The pages exactly as built: npm run build, then docker build -f frontend/site/Dockerfile frontend/site (CI builds from site-web.yml's own dist/).
+# The pages exactly as built: npm run build, then docker build . (CI builds from deploy.yml's own dist/).
 FROM caddy:2.11.9-alpine
 ENV XDG_CONFIG_HOME=/tmp/caddy/config XDG_DATA_HOME=/tmp/caddy/data
 COPY dist /srv/site

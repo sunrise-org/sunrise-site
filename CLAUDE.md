@@ -1,10 +1,10 @@
-# playsunrise.net (frontend/site)
+# playsunrise.net
 
 Read [README.md](README.md) first: how a page is made, the islands, live data, the Caddyfile, the rules the site keeps
-and the cutover. The server routes are the Rust service in `services/site`.
+and the deploy. The server routes are a separate Rust service, not in this repository.
 
 - A client component keeps `"use client"`; its props must be JSON. Never add an inline `<script>`: the CSP is `'self'`.
 - Change a page's look only on purpose: compare `scripts/screens.mjs` shots before and after.
-- The journal and roadmap feeds are gone (`services/site`, sunny#162); don't fetch `/data/*`.
+- The journal and roadmap feeds are gone; don't fetch `/data/*`.
 - Text goes in `messages/<lang>.json`; `es.json` must have every key.
 - Before a PR: `npm run lint && npm run typecheck && npm test && npm run build`, then `scripts/axe.mjs` on the built site.

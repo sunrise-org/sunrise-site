@@ -87,10 +87,12 @@ test("lone surrogates in any text are refused", () => {
   assert.equal(problem({ ...base, name: "ok \u{1f600}", description: "d", authors: ["A"], license: "MIT" }), null);
 });
 
-test("the ids the registry reserves are refused, and the list is the registry's", () => {
-  const rs = readFileSync(join(import.meta.dirname, "../../../services/registry/src/reserved.rs"), "utf8");
-  const listed = [...rs.match(/\[&str; \d+\] = \[([^\]]*)\]/)![1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual([...RESERVED_IDS].sort(), listed.sort());
+test("every page under /mods/ is a reserved id, and reserved ids are refused", () => {
+  const pages = readdirSync(join(import.meta.dirname, "../src/pages/mods"))
+    .filter((name) => !name.startsWith("[") && !name.startsWith("."))
+    .map((name) => name.split(".")[0]);
+  assert.ok(pages.includes("submit"), `the site's pages weren't found: ${pages}`);
+  assert.deepEqual(pages.filter((p) => !RESERVED_IDS.includes(p)), []);
   for (const id of RESERVED_IDS.filter((r) => /^[a-z0-9_]+$/.test(r))) assert.equal(problem({ id, name: "x", kind: "content" }), "reserved");
 });
 

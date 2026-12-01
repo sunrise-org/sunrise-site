@@ -113,7 +113,7 @@ export function checkModPage(dist) {
   return existsSync(`${dist}${MOD_PAGE}`) ? [] : [`${MOD_PAGE} isn't built; unbuilt mod pages would have nothing to show`];
 }
 
-// Paths the site service answers (services/site); the rest are files.
+// Paths the site service answers; the rest are files.
 export const SERVICE_PATHS = ["/api/*", "/staff/api/*"];
 
 const quote = (v) => `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;

@@ -2,12 +2,9 @@
 
 Sunrise's public site: [Astro](https://astro.build) prerenders every page to static files, React islands refresh the
 live parts in the browser, and Caddy serves the files. Every route the old Next.js server answered (`/api/revalidate`,
-perf captures, release views, the registry and staff passthroughs; the journal and roadmap feeds dropped, sunny#162) is
-the Rust `site` service in
-[`services/site`](../../services/site/README.md). Sunrise's site is made by Xmilon and Umut, with an original
+perf captures, release views, the registry and staff passthroughs; the journal and roadmap feeds dropped) is
+the Rust `site` service, which is deployed beside it and isn't part of this repository. Sunrise's site is made by Xmilon and Umut, with an original
 morning window scene, pixel animals and a layout built around Sunrise's docs and development.
-
-Until umceko runs the cutover below, playsunrise.net keeps deploying from `sunrise-org/sunrise-site`.
 
 ## Working on it
 
@@ -21,15 +18,15 @@ npm run lint && npm run typecheck && npm test
 ```
 
 To see the built site as production serves it, run Caddy on `dist/` with the generated Caddyfile and the site service
-beside it (`services/site/README.md` has the service's own command):
+beside it, at the address in `SITE_SERVICE`:
 
 ```sh
 docker run --rm --network host -v "$PWD/dist:/srv/site:ro" -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
   -e SITE_SERVICE=127.0.0.1:8080 caddy:2.11.9-alpine
 ```
 
-The image is those two, copied as they are: `npm run build`, then `docker build -f Dockerfile .` in this folder. CI
-builds the pages once in `site-web.yml`, tags them with `scripts/content-hash.mjs`, and `image.yml` builds the image
+The image is those two, copied as they are: `npm run build`, then `docker build .`. CI
+(`.github/workflows/deploy.yml`) builds the pages once, tags them with `scripts/content-hash.mjs`, and builds the image
 from that same `dist/` and Caddyfile, checking the hash before the build and again on the pushed image.
 
 Then, against that address:
@@ -51,6 +48,10 @@ form lists come from the game's releases (`nightly`'s `sdk.json` and the `sdk-<c
 built (`components/mod-sdks.ts`), because the page's CSP allows only the site itself.
 
 ## How the modding book stays current
+
+> [!NOTE]
+> The daily sync below still runs from the private repository the site moved out of, and its scripts still name
+> that repository's paths (`frontend/site/`); moving it here is a separate change.
 
 `content/docs/modding` is a copy of Sunrise's own book, `docs/modding/src` in sunrise-org/sunrise, rewritten by
 `scripts/sync-modding-docs.mjs` (its header says what the copy changes). Passing `--generated <dir>` imports the
@@ -155,7 +156,7 @@ scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), per
   releases list and its view counts, the header's new-release dot, the launcher download links, the mods list and its
   ratings. In the browser, `components/github-api.ts` and `mods-data.ts` read through the site
   service (`/api/github/…`, `/api/registry/index.json`, `/api/mods/ratings`), which caches and allowlists them and checks the index's signature.
-- Pages are rebuilt with each image, and every hour (`.github/workflows/site-web.yml`). A mod published after a build
+- Pages are rebuilt with each push to `main`, and every hour (`.github/workflows/deploy.yml`). A mod published after a build
   has no page or share card until the next one; the list and the launcher show it at once.
 
 ## Data
@@ -239,6 +240,6 @@ keeps its navigation and disclaimer visible, and groups the longer credits and l
 
 ## Licences
 
-The site's code is under [PolyForm Shield 1.0.0](../LICENSE), and the code that came from Horizon's site keeps Horizon's
-MIT licence ([LICENSES/MIT-Horizon.txt](../LICENSES/MIT-Horizon.txt)); see [LICENSING.md](../LICENSING.md). Every asset is
-listed in [LEGAL.md](../LEGAL.md).
+The site's code is under [PolyForm Shield 1.0.0](LICENSE), and the code that came from Horizon's site keeps Horizon's
+MIT licence ([LICENSES/MIT-Horizon.txt](LICENSES/MIT-Horizon.txt)); see [LICENSING.md](LICENSING.md). Every asset is
+listed in [LEGAL.md](LEGAL.md).

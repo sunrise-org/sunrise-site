@@ -6,7 +6,7 @@ Questions, ideas, bugs and feature requests go in [GitHub issues](https://github
 
 ## The repository
 
-[github.com/sunrise-org/sunrise](https://github.com/sunrise-org/sunrise) holds the game, plus the tools, tests and docs that build, check and release it. The [launcher](https://github.com/sunrise-org/sunrise-launcher) is a GPUI app in its own repository. [This website](https://github.com/sunrise-org/sunny) is built in a separate repository; its API pages come from the game's `docs/api/`.
+[github.com/sunrise-org/sunrise](https://github.com/sunrise-org/sunrise) holds the game, plus the tools, tests and docs that build, check and release it. The [launcher](https://github.com/sunrise-org/sunrise-launcher) is a GPUI app in its own repository. [This website](https://github.com/sunrise-org/sunrise-site) is built in a separate repository; its API pages come from the game's `docs/api/`.
 
 - `crates/` is the game, as Rust crates: the client, the server, the world and protocol code, the mod system, the design tokens and more.
 - `tools/` holds the parity harness drivers, the parity runner, the release tools and the self-check.

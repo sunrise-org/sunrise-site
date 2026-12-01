@@ -13,7 +13,7 @@ export const TEMPLATE_SOURCE = template.source;
 export const NATIVE_GAME = template.game;
 export const ID_PATTERN = /^[a-z0-9_]{1,64}$/;
 
-// Ids the registry reserves for the site's own pages (services/registry/src/reserved.rs; the test compares the two).
+// Ids the registry reserves for the site's own pages; keep in step with the registry's list (sunrise#2886).
 export const RESERVED_IDS = ["account", "edit", "generator", "index", "mine", "policy", "registry-page", "submit"];
 
 const FILES: Record<string, string> = template.files;
