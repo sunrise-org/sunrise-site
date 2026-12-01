@@ -1,0 +1,167 @@
+name: deploy
+
+# Dormant until the repository variable SITE_DEPLOY is `on` and the site-deploy environment holds the secrets.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  IMAGE: hub.umceko.com/sunrise/site-web
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'sunrise-org/sunrise-site'
+      && github.ref == 'refs/heads/main'
+      && (github.event_name != 'schedule' || vars.SITE_DEPLOY == 'on')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build the pages
+        run: npm ci --no-audit --no-fund && npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Their content hash is the image tag
+        id: tag
+        run: |
+          tag="c-$(node scripts/content-hash.mjs dist Caddyfile | cut -c1-32)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "pages hash $tag" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pages
+          path: |
+            dist/
+            Caddyfile
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: vars.SITE_DEPLOY == 'on'
+    runs-on: ubuntu-latest
+    environment: site-deploy
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: pages
+
+      - name: The downloaded pages are the ones the build hashed
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          got="c-$(node scripts/content-hash.mjs dist Caddyfile | cut -c1-32)"
+          [ "$got" = "$TAG" ] || { echo "::error::downloaded pages hash to $got, the build said $TAG"; exit 1; }
+
+      - name: Install yq
+        run: |
+          bin=$(mktemp -d "$RUNNER_TEMP/bin.XXXXXXXX")
+          curl -fsSL --retry 3 -o "$bin/yq" https://github.com/mikefarah/yq/releases/download/v4.54.3/yq_linux_amd64
+          echo "129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973  $bin/yq" | sha256sum -c -
+          chmod +x "$bin/yq"
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: sunrise-org/infra
+          ssh-key: ${{ secrets.INFRA_DEPLOY_KEY }}
+          path: infra
+
+      - name: Ship only pages that changed
+        id: ship
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          current="$(yq '.images[] | select(.name == strenv(IMAGE)) | .newTag' infra/apps/site/kustomization.yaml)"
+          [ -n "$current" ] || { echo "::error::infra's apps/site has no images entry named $IMAGE"; exit 1; }
+          if [ "$current" = "$TAG" ]; then
+            echo "the deployed pages ($current) are these; nothing to do"
+            exit 0
+          fi
+          echo "deployed $current, built $TAG"
+          echo 'deploy=true' >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        if: steps.ship.outputs.deploy == 'true'
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        if: steps.ship.outputs.deploy == 'true'
+        with:
+          registry: hub.umceko.com
+          username: ${{ secrets.HARBOR_USERNAME }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        if: steps.ship.outputs.deploy == 'true'
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          provenance: false
+          tags: ${{ env.IMAGE }}:${{ needs.build.outputs.tag }}
+
+      - name: The pushed image serves exactly the pages its tag names
+        if: steps.ship.outputs.deploy == 'true'
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          docker pull -q "$IMAGE:$TAG"
+          cid="$(docker create "$IMAGE:$TAG")"
+          mkdir shipped
+          docker cp "$cid:/srv/site" shipped/dist
+          docker cp "$cid:/etc/caddy/Caddyfile" shipped/Caddyfile
+          docker rm "$cid" >/dev/null
+          got="c-$(node scripts/content-hash.mjs shipped/dist shipped/Caddyfile | cut -c1-32)"
+          [ "$got" = "$TAG" ] || { echo "::error::the image serves pages hashing to $got, its tag says $TAG"; exit 1; }
+
+      - name: Bump the tag in infra; ArgoCD rolls it out
+        if: steps.ship.outputs.deploy == 'true'
+        working-directory: infra
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+          SHA: ${{ github.sha }}
+        run: |
+          file=apps/site/kustomization.yaml
+          git config user.name "sunrise-bot"
+          git config user.email "sunrise-bot@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git pull -q --rebase
+            yq -i '(.images[] | select(.name == strenv(IMAGE))).newTag = strenv(TAG)' "$file"
+            git diff --quiet && exit 0
+            git commit -qam "site-web: deploy ${TAG::24} (${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${SHA})"
+            git push -q && exit 0
+            git reset -q --hard origin/main
+          done
+          exit 1
