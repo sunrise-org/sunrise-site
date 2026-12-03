@@ -4,7 +4,6 @@ export type TeamMember = { login?: string; name: string; role?: string };
 export const TEAM: readonly TeamMember[] = [
   { login: "UMCEKO", name: "Umut" },
   { login: "Xmilon", name: "Xmilon" },
-  { login: "arismoko", name: "Ari" },
   { login: "reservedbytes", name: "Isloka" },
 ];
 
