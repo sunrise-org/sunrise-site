@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/image";
 import { avatarUrl, profileUrl, TEAM } from "@/components/team";
 
 const CHIP = "team-chip glass-panel inline-flex items-center gap-2.5 rounded-xl border border-line px-3 py-2 text-[15px] text-foreground";

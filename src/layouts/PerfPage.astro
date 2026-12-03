@@ -1,0 +1,11 @@
+---
+import Document, { type Props as DocumentProps } from "./Document.astro";
+
+type Props = Omit<DocumentProps, "root">;
+---
+
+<Document {...Astro.props} root={false}>
+  <script>
+    import "@/islands/perf";
+  </script>
+</Document>

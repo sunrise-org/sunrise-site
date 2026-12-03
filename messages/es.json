@@ -2,50 +2,66 @@
   "languageName": "Español",
   "meta": {
     "title": "Sunrise: Minecraft Rust Edition, Java 26.3 reescrito en Rust",
-    "description": "Minecraft: Java Edition 26.3 reescrito en Rust. Gratis, de código abierto y comprobado frente a vanilla. Descarga el launcher de Sunrise para Windows, macOS y Linux."
+    "description": "Minecraft: Java Edition 26.3 reescrito en Rust, gratis y con código público. Descarga el launcher, sigue su progreso frente a vanilla y crea mods con el SDK."
   },
   "common": {
-    "newTab": "(se abre en una pestaña nueva)"
+    "newTab": "(se abre en una pestaña nueva)",
+    "cats": {
+      "pet": "Acariciar al gato",
+      "wake": "Despertar al gato dormido",
+      "pop": "Explotar el globo del gato",
+      "reply": "¡Fss! Estaba durmiendo.",
+      "replyAwake": "¡MIAUU!"
+    },
+    "skip": "Saltar al contenido"
   },
   "header": {
     "nav": {
-      "about": "Qué es",
-      "team": "Equipo",
       "mods": "Mods",
-      "releases": "Versiones",
       "docs": "Docs",
-      "apiGaps": "Brechas de API",
-      "faq": "FAQ"
+      "development": "Desarrollo",
+      "releases": "Versiones",
+      "news": "Noticias",
+      "faq": "Preguntas"
     },
     "mainNav": "Principal",
     "download": "Descargar",
+    "discord": "Únete a nuestro Discord",
     "openMenu": "Abrir el menú",
     "closeMenu": "Cerrar el menú",
     "unseen": ", {n} nuevas",
-    "unseenMenu": "{n} nuevas"
+    "unseenMenu": "{n} nuevas",
+    "account": "Tu cuenta"
   },
   "footer": {
     "disclaimer": "No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft ni asociado con ellos.",
     "whoTitle": "Quién lo hace",
-    "who": "Sunrise lo hace su equipo: <members>Sunrise</members>, con <team>todas las personas que contribuyen</team>. Parte de <horizon>Horizon</horizon>, fundado por Ludovic Marie, y de los contribuidores de horizon-rust. Este sitio lo hacen <umut>Umut</umut> y <xmilon>Xmilon</xmilon>, lo aloja <umut>Umut</umut> y parte del sitio de Horizon, de <anthony>Anthony S</anthony>. Escríbenos en <github>GitHub</github>. Sunrise no contiene código, recursos ni datos de Minecraft, y este sitio no ofrece archivos del juego: necesitas tu propia copia legal de Minecraft: Java Edition. Minecraft es una marca de Mojang Synergies AB.",
+    "who": "Sunrise lo hace su equipo: <members>Sunrise</members>, con <team>todas las personas que contribuyen</team>. Parte de <horizon>Horizon</horizon>, fundado por Ludovic Marie, y de los contribuidores de horizon-rust. Este sitio lo hacen <umut>Umut</umut> y <xmilon>Xmilon</xmilon> y lo aloja <umut>Umut</umut>. Escríbenos en <github>GitHub</github>. Sunrise no contiene código, recursos ni datos de Minecraft, y este sitio no ofrece archivos del juego: necesitas tu propia copia legal de Minecraft: Java Edition. Minecraft es una marca de Mojang Synergies AB.",
     "licencesTitle": "Licencias",
-    "licences": "El código de Sunrise está bajo la <mit>licencia MIT</mit>, como el de Horizon. Las fuentes son Geist, Geist Mono y Sora, con Bricolage Grotesque en las tarjetas para compartir, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
+    "licences": "El código de Sunrise está bajo <polyform>PolyForm Shield 1.0.0</polyform>; el código que vino de Horizon conserva sus <mit>avisos MIT</mit>. Las fuentes son Inter, Geist y Geist Mono, con Bricolage Grotesque en las tarjetas para compartir, bajo la <ofl>SIL Open Font License</ofl>. Todos los recursos de este sitio figuran en LEGAL.md.",
     "privacyTitle": "Privacidad",
-    "privacy": "Este sitio no usa cookies para los visitantes y no tiene analíticas ni rastreadores. Abrir una versión guarda un hash con clave de tu dirección IP, y compartir una captura de rendimiento guarda el archivo que subes; las descargas vienen de GitHub, bajo la <github>declaración de privacidad de GitHub</github>. El launcher no envía nada salvo que lo permitas: <telemetry>qué puede enviar y cómo borrarlo</telemetry>.",
+    "privacy": "Este sitio no usa cookies para los visitantes, no muestra anuncios y no te rastrea entre sitios; Cloudflare Web Analytics cuenta las visitas de forma anónima y sin cookies. Abrir una versión guarda un hash con clave de tu dirección IP, y compartir una captura de rendimiento guarda el archivo que subes; las descargas vienen de GitHub, bajo la <github>declaración de privacidad de GitHub</github>. El launcher no envía nada salvo que lo permitas: <telemetry>qué puede enviar y cómo borrarlo</telemetry>.",
     "legal": {
       "privacy": "Política de privacidad"
     },
-    "linksLabel": "Más",
     "links": {
+      "about": "Qué es",
+      "team": "Equipo",
       "faq": "FAQ",
-      "apiGaps": "Brechas de API"
+      "development": "Desarrollo",
+      "moddingTeam": "Equipo de mods"
     },
-    "madeInRust": "Hecho en abierto, en Rust."
+    "motionPause": "Pausar animaciones",
+    "motionPlay": "Reanudar animaciones",
+    "start": "Para empezar",
+    "project": "El proyecto",
+    "details": "Créditos, licencias y privacidad",
+    "values": "Hecho para jugadores. Sin anuncios, tienda ni ingresos personales."
   },
   "notFound": {
-    "title": "No hay nada",
-    "titleAccent": "en esta dirección.",
-    "body": "La página se movió o nunca existió. Estos son los sitios que más se buscan.",
+    "title": "¿Te has perdido?",
+    "titleAccent": "Vuelve a entrar.",
+    "body": "Esta página se ha escapado. Los gatos te han guardado un rincón cálido: vuelve al inicio o encuentra el camino en la documentación.",
     "home": "Volver al inicio",
     "docs": "La documentación",
     "mods": "Mods"
@@ -55,20 +71,34 @@
       "writtenIn": "Escrito en <rust>Rust</rust>",
       "title": "El juego que conoces,",
       "titleAccent": "rehecho en Rust.",
-      "lead": "El cliente de Minecraft: Java Edition 26.3 y su lógica de juego, reescritos en Rust y comprobados frente al juego vanilla con pruebas diferenciales.",
+      "lead": "Minecraft: Java Edition 26.3, reconstruido en Rust por el equipo de Sunrise. Trae tu propia copia y siéntete como en casa.",
       "download": "Descargar el launcher",
       "github": "Ver en GitHub",
       "launcher": "Launcher {version}",
-      "downloadsTitle": "Descargas del launcher desde GitHub, todas las versiones, actualizaciones incluidas",
-      "downloads": "<n>{n}</n> descargas"
+      "promise": "Sin anuncios. Sin tienda. Sin ingresos personales.",
+      "install": {
+        "title": "Instalar",
+        "tabsLabel": "Tu sistema",
+        "tabs": {
+          "macos": "macOS",
+          "linux": "Linux",
+          "windows": "Windows"
+        },
+        "copy": "Copiar el comando",
+        "copied": "Copiado",
+        "manual": {
+          "macos": "Descargar .dmg",
+          "linux": "Descargar AppImage",
+          "windows": "Descargar .exe"
+        }
+      }
     },
     "about": {
       "eyebrow": "Qué es",
-      "title": "Mismas entradas, salidas idénticas.",
-      "fork": "Sunrise es un fork de la comunidad de <upstream>Horizon</upstream>, hecho para facilitar el desarrollo y publicar funciones que aún están en desarrollo.",
-      "lead": "Sunrise, a veces llamado Minecraft Rust Edition, rehace Minecraft: Java Edition 26.3 en Rust, subsistema a subsistema, y somete cada pieza a las mismas entradas que el juego vanilla hasta que las salidas son idénticas.",
-      "contributors": "Ver colaboradores",
-      "imageAlt": "Un molino de Minecraft sobre un campo de lavanda",
+      "title": "Rust por dentro.",
+      "titleAccent": "Vanilla por fuera.",
+      "fork": "Sunrise es un fork de <upstream>Horizon</upstream> con nueva dirección: ahora lo lleva su propio equipo, sobre el juego de Horizon. Sin anuncios, tienda ni ingresos personales: Sunrise está hecho para jugadores.",
+      "lead": "Sunrise es Minecraft: Java Edition 26.3 rehecho como un programa nativo en Rust. Por dentro, un motor nuevo; por fuera, el juego que ya conoces, comprobado pieza a pieza con las mismas entradas que vanilla hasta que las salidas coinciden.",
       "points": {
         "copy": {
           "title": "Tu propia copia",
@@ -79,19 +109,41 @@
           "body": "Linux, macOS en Apple Silicon o Intel, y Windows en x64 o ARM. Los mundos salen de una adaptación a Rust de los generadores vanilla, dibujados con los modelos de bloques, la iluminación, el cielo y la niebla de vanilla."
         },
         "open": {
-          "title": "Código abierto",
-          "body": "El código de Sunrise es MIT. No contiene código, recursos ni datos de Minecraft; esos pertenecen a Mojang y Microsoft bajo el EULA de Minecraft."
+          "title": "Código público",
+          "body": "El código de Sunrise es público bajo PolyForm Shield 1.0.0. No contiene código, recursos ni datos de Minecraft; esos pertenecen a Mojang y Microsoft bajo el EULA de Minecraft."
         }
       },
-      "credits": {
-        "title": "Créditos",
-        "built": "Sunrise se construye sobre <horizon>Horizon</horizon>, de los colaboradores de horizon-rust.",
-        "api": "La API de mods nativa sigue el diseño y la documentación de <neoforge>NeoForge</neoforge>, con agradecimiento.",
-        "modders": "<ari>Ari (arismoko)</ari>, <xmilon>Xmilon</xmilon> y <levzzz>levzzz</levzzz> construyen la API de mods, en <repo>arismoko/horizon</repo>.",
-        "profiler": "Perfilador: con la ayuda de <gigger>gigger</gigger>"
-      },
-      "team": {
-        "title": "Equipo"
+      "panelCaption": "Una prueba diferencial, ilustrada"
+    },
+    "modCode": {
+      "eyebrow": "Crea un mod",
+      "title": "Un hook,",
+      "titleAccent": "unas líneas de Rust.",
+      "lead": "Un mod de Sunrise es una carpeta mientras trabajas y un archivo .hmod cuando lo compartes: bloques, objetos y recetas como datos, y el comportamiento en Rust. Este saluda a cada jugador que entra.",
+      "point1": "Hooks tipados, inspirados en los eventos de NeoForge.",
+      "point2": "Los mods solo de datos no necesitan código.",
+      "point3": "Publícalo en la lista de mods, revisado antes de salir.",
+      "start": "Guía rápida de mods",
+      "browse": "Ver mods",
+      "caption": "De la guía: añade código a tu mod"
+    },
+    "roadmap": {
+      "eyebrow": "Hacia dónde va",
+      "title": "Publicado, en curso, después.",
+      "lead": "Sunrise publica lo que funciona y dice claramente lo que aún no. La página de Desarrollo enlaza al tablero de incidencias donde vive el estado de cada parte.",
+      "link": "Abrir Desarrollo",
+      "shipped": "Publicado",
+      "progress": "En curso",
+      "planned": "Previsto",
+      "items": {
+        "shipped": ["El launcher, en Windows, macOS y Linux", "Mods de contenido y mods nativos en Rust", "Un perfilador integrado que puedes compartir"],
+        "progress": [
+          "Paridad con vanilla en 26.3, primero redstone",
+          "La API de mods nativa",
+          "Mods de Forge con una capa de compatibilidad",
+          "Más de una versión del juego"
+        ],
+        "planned": ["Mods de Fabric, después de Forge"]
       }
     },
     "community": {
@@ -112,22 +164,6 @@
           "body": "Quién lo escribe, cómo se comprueban los cambios y por qué es seguro ejecutarlo."
         }
       }
-    },
-    "contributors": {
-      "eyebrow": "Colaboradores de Horizon",
-      "title": "Hecho por {n} personas.",
-      "claude": "…y<claude/>Claude también",
-      "titleFallback": "Hecho por sus colaboradores.",
-      "lead": "Todos los que tienen commits en Horizon, a través de {repo}, primero los que más.",
-      "all": "Todos los colaboradores en GitHub",
-      "oneCommit": "1 commit",
-      "commits": "{n} commits",
-      "webDeveloper": "Creador del sitio",
-      "onePull": "1 pull request a este sitio",
-      "pulls": "{n} pull requests a este sitio",
-      "siteTitle": "Este sitio",
-      "siteLead": "playsunrise.net lo hacen Xmilon y Umut, en {repo}, y parte del sitio de Horizon.",
-      "originalSite": "Hizo el sitio original de Horizon"
     },
     "parity": {
       "harnesses": "pruebas diferenciales cuando empezamos: cada una pasa las mismas entradas por Sunrise y por el cliente y el servidor vanilla, y compara lo que sale.",
@@ -204,15 +240,39 @@
       }
     }
   },
+  "development": {
+    "meta": {
+      "title": "Development · Sunrise",
+      "description": "Sunrise se desarrolla en abierto: sigue su progreso en el tablero de incidencias de GitHub, lee el repositorio fuente o mira qué le falta aún a la API nativa de mods."
+    },
+    "kicker": "Desarrollo",
+    "title": "Construido en abierto.",
+    "lead": "Sunrise se desarrolla en GitHub: su código, sus planes y su tablero de incidencias viven allí, y cada cambio llega a la vista de todos primero.",
+    "board": {
+      "title": "Tablero de incidencias",
+      "text": "Incidencias y pull requests abiertos en github.com/sunrise-org/sunrise — elige uno y envía un parche.",
+      "link": "Abrir las incidencias de Sunrise"
+    },
+    "repo": {
+      "title": "Repositorio fuente",
+      "text": "El juego y su launcher, en un solo repositorio.",
+      "link": "Ver el repositorio"
+    },
+    "gaps": {
+      "title": "Carencias de la API de mods",
+      "text": "Lo que a la API nativa de mods aún le falta, registrado en los documentos de diseño del repositorio del juego.",
+      "link": "Leer el documento de carencias de la API"
+    }
+  },
   "releases": {
     "meta": {
-      "title": "Descarga el launcher de Sunrise: versiones y nightlies",
-      "description": "Descarga el launcher de Sunrise para Windows, macOS y Linux. Cada versión del juego, del launcher y nightly, con sus notas y descargas, directamente desde GitHub."
+      "title": "Versiones de Sunrise: versiones estables, Nightlies, el launcher y el SDK de mods",
+      "description": "Cada versión de Sunrise, con sus notas y descargas, directamente desde GitHub: las versiones estables y las Nightlies del juego, el launcher y el SDK de mods."
     },
     "eyebrow": "Versiones",
     "title": "Cada versión,",
     "titleAccent": "tal como sale.",
-    "lead": "Sunrise, su launcher y las builds nightly, directamente desde GitHub. Abre una para leer sus notas; las que ya abriste quedan marcadas como vistas.",
+    "lead": "Las versiones estables y las Nightlies de Sunrise, su launcher y el SDK de mods, directamente desde GitHub. Abre una para leer sus notas; las que ya abriste quedan marcadas como vistas.",
     "browse": "Ver versiones",
     "allOnGitHub": "Todas las versiones en GitHub",
     "changelog": "Registro de cambios",
@@ -220,9 +280,10 @@
     "latestFallback": "Las versiones están en GitHub.",
     "unreachable": "Ahora mismo no se pudo contactar con GitHub. Todas las versiones están en <link>la página de versiones de GitHub</link>.",
     "kinds": {
-      "horizon": "Sunrise",
+      "stable": "Estable",
+      "nightly": "Nightly",
       "launcher": "Launcher",
-      "nightly": "Nightly"
+      "tools": "SDK de mods y herramientas"
     },
     "noNotes": "Esta versión no tiene notas.",
     "downloads": "Descargas",
@@ -230,9 +291,10 @@
     "list": {
       "tabs": {
         "all": "Todas",
-        "horizon": "Sunrise",
+        "stable": "Estable",
+        "nightly": "Nightly",
         "launcher": "Launcher",
-        "nightly": "Nightly"
+        "tools": "SDK de mods y herramientas"
       },
       "newCount": "{n} nuevas",
       "caughtUp": "Todo al día",
@@ -244,12 +306,116 @@
       "views": "{n} visitas"
     }
   },
+  "modGenerator": {
+    "title": "Generador de mods",
+    "description": "Rellena el formulario y descarga un proyecto listo para compilar con cargo sunrise-mod. Se crea en tu navegador; no se sube nada.",
+    "back": "Todos los mods",
+    "guide": "Lee la guía de inicio",
+    "link": "Crear un mod",
+    "name": "Nombre del mod",
+    "nameHint": "El nombre que ven los jugadores.",
+    "id": "Id del mod",
+    "idHint": "Letras minúsculas, dígitos y guiones bajos, hasta 64. Da nombre a la carpeta, el registro y los ajustes del mod.",
+    "descriptionLabel": "Descripción",
+    "descriptionHint": "Una línea para la pantalla de mods. Opcional.",
+    "authors": "Autores",
+    "authorsHint": "Separa los nombres con comas. Opcional.",
+    "license": "Licencia",
+    "licenseNone": "Sin especificar",
+    "kind": "Tipo",
+    "kinds": {
+      "content": {
+        "title": "Mod de contenido",
+        "body": "Bloques, objetos y efectos desde datos y recursos. Sin código."
+      },
+      "native": {
+        "title": "Mod nativo",
+        "body": "Código Rust que se ejecuta dentro del juego, junto a datos y recursos."
+      }
+    },
+    "game": "Versión del juego",
+    "sdk": "Compilación del SDK",
+    "sdkHint": "La compilación del juego para la que se hace el mod. Se escribe en el manifiesto como el commit completo.",
+    "nightly": "Nightly",
+    "nightlyDefault": "actual",
+    "sdkUnavailable": "No se pudo leer la lista de compilaciones del SDK al construir esta página. Crea un mod de contenido o sigue la guía para empezar un mod nativo desde la línea de comandos.",
+    "problems": {
+      "name": "Escribe un nombre sin comillas, barras invertidas ni caracteres de control.",
+      "id": "Usa de 1 a 64 letras minúsculas, dígitos o guiones bajos.",
+      "reserved": "Ese id está reservado para una página del sitio. Elige otro.",
+      "sunrise": "Elige una compilación del SDK.",
+      "text": "Quita los caracteres rotos (un sustituto suelto) de este texto."
+    },
+    "download": "Descargar proyecto",
+    "downloading": "Preparando…",
+    "next": {
+      "title": "Siguientes pasos",
+      "downloaded": "Tu proyecto {file} se ha descargado. Descomprímelo y después:",
+      "install": "Instala la herramienta de mods, si aún no lo has hecho.",
+      "installLink": "Cómo instalar la herramienta",
+      "enter": "Abre la carpeta del proyecto.",
+      "check": "Comprueba el mod. También descarga el SDK en .sunrise/.",
+      "build": "Compila el mod en un paquete .smod.",
+      "run": "Inicia el juego con el mod.",
+      "copy": "Copiar",
+      "copied": "Copiado"
+    }
+  },
+  "modRegistration": {
+    "title": "Registra un mod",
+    "description": "Registra un repositorio público de GitHub que administres. Registrar solo lo añade a la lista de repositorios cuyas versiones sigue el registro; no se lee nada de él. Tu mod aparece con su primera versión revisada.",
+    "back": "Todos los mods",
+    "guide": "Lee la guía de publicación",
+    "loading": "Comprobando tu inicio de sesión…",
+    "signInHint": "Inicia sesión con una cuenta de GitHub que tenga acceso de administrador al repositorio que quieres registrar.",
+    "signIn": "Inicia sesión con GitHub",
+    "signedIn": "Sesión iniciada como",
+    "signOut": "Cierra sesión",
+    "repository": "URL del repositorio de GitHub",
+    "register": "Registra el repositorio",
+    "authorizing": "Abriendo GitHub…",
+    "authorizationHint": "GitHub confirmará que esta cuenta administra el repositorio. No se lee nada del repositorio ni se suben archivos aquí.",
+    "pullRequest": "Ver solicitud de cambios",
+    "reviewHint": "Un registro que supera sus comprobaciones se incorpora solo. Tu mod aparece con su primera versión revisada.",
+    "states": {
+      "open": "Solicitud de registro abierta",
+      "merged": "Tu repositorio está registrado. Tu mod aparece en la página Descubrir con su primera versión revisada.",
+      "closed": "Esta solicitud de registro se cerró sin incorporarse."
+    },
+    "problems": {
+      "repository_url": "Escribe la URL de un repositorio de GitHub, como https://github.com/propietario/repositorio.",
+      "form_size": "La solicitud es demasiado grande para un registro.",
+      "session": "No se pudo comprobar tu sesión. Recarga la página e inicia sesión otra vez.",
+      "standing": "Esta cuenta no puede registrar un mod ahora.",
+      "rate": "Demasiadas solicitudes. Inténtalo más tarde.",
+      "busy": "El registro está comprobando otras solicitudes. Inténtalo en un minuto.",
+      "authorization": "No se completó la autorización de GitHub. Intenta registrar el mod otra vez.",
+      "wrong_account": "Autoriza con la misma cuenta de GitHub con la que iniciaste sesión.",
+      "repository_missing": "GitHub no encontró el repositorio o esta cuenta no pudo leerlo. Comprueba la URL y el acceso.",
+      "repository_private": "El repositorio debe ser público.",
+      "repository_admin": "GitHub no confirmó el acceso de administrador. Inicia sesión con una cuenta que administre el repositorio.",
+      "already_registered": "Este repositorio ya está registrado.",
+      "already_pending": "Este repositorio ya tiene una solicitud de registro abierta.",
+      "registry_changed": "El registro cambió durante la comprobación. Inténtalo otra vez.",
+      "write": "El registro no pudo abrir una solicitud para esta cuenta. Inténtalo más tarde.",
+      "github": "GitHub no respondió como se esperaba. Inténtalo más tarde.",
+      "registry": "El registro de mods no está disponible ahora. Inténtalo más tarde.",
+      "registration_missing": "Esta solicitud no pertenece a esta cuenta o no se pudo encontrar."
+    }
+  },
   "mods": {
     "meta": {
-      "title": "Mods, modpacks y paquetes de recursos, shaders y datos para Sunrise",
-      "description": "Mods, modpacks y paquetes de recursos, de shaders y de datos hechos para Sunrise. Cada uno se revisó antes de publicarse, y el launcher comprueba cada archivo antes de instalarlo."
+      "title": "Mods, modpacks y paquetes de shaders para Sunrise",
+      "description": "Mods, mods nativos, modpacks y paquetes de shaders hechos para Sunrise. Cada uno se revisó antes de publicarse, y el launcher comprueba cada archivo antes de instalarlo."
     },
     "srTitle": "Mods de Sunrise",
+    "live": {
+      "pageTitle": "{name}: {kind} para Sunrise",
+      "unreachable": {
+        "title": "El registro de mods no respondió",
+        "body": "La página de este mod lee el registro, al que no se pudo llegar ahora mismo. Vuelve a intentarlo en un momento, o <link>mira todos los mods</link>."
+      }
+    },
     "unreachable": {
       "title": "El registro no respondió",
       "body": "No se pudo cargar la lista de mods. Se volverá a intentar en un minuto, o puedes verla en el sitio oficial.",
@@ -261,35 +427,35 @@
       "policy": "Normas de mods",
       "make": "Crea un mod",
       "mine": "Tus mods",
-      "submit": "Envía el tuyo",
+      "submit": "Registra el tuyo",
+      "create": "Crear un mod",
       "kindGroup": "Tipo",
-      "orderGroup": "Orden",
       "all": "Todos",
       "kinds": {
         "mod": "Mods",
         "native-mod": "Mods nativos",
         "modpack": "Modpacks",
-        "resourcepack": "Paquetes de recursos",
-        "shader": "Paquetes de shaders",
-        "shaderpack": "Paquetes de shaders (carpeta shaders/)",
-        "datapack": "Paquetes de datos"
+        "shader": "Paquetes de shaders"
       },
       "kindNames": {
         "mod": "Mod",
         "native-mod": "Mod nativo",
         "modpack": "Modpack",
-        "resourcepack": "Paquete de recursos",
-        "shader": "Paquete de shaders",
-        "shaderpack": "Paquete de shaders (carpeta shaders/)",
-        "datapack": "Paquete de datos"
+        "shader": "Paquete de shaders"
+      },
+      "collections": {
+        "heading": "Colecciones",
+        "one": "1 mod",
+        "many": "{n} mods",
+        "partOf": "Parte de {name}"
       },
       "sorts": {
+        "updated": "Actualizados recientemente",
         "downloads": "Más descargados",
         "rating": "Mejor valorados",
         "name": "Nombre"
       },
       "category": "Categoría",
-      "everyCategory": "Todas las categorías",
       "categories": {
         "adventure": "Aventura",
         "decoration": "Decoración",
@@ -332,28 +498,7 @@
         "kitchen-sink": "Todo en uno",
         "lightweight": "Ligero",
         "multiplayer": "Multijugador",
-        "quests": "Misiones",
-        "8x": "8x",
-        "16x": "16x",
-        "32x": "32x",
-        "48x": "48x",
-        "64x": "64x",
-        "128x": "128x",
-        "256x": "256x",
-        "512x": "512x",
-        "audio": "Audio",
-        "blocks": "Bloques",
-        "core-shaders": "Shaders del núcleo",
-        "entities": "Entidades",
-        "environment": "Entorno",
-        "fonts": "Fuentes",
-        "gui": "Interfaz",
-        "items": "Objetos",
-        "locale": "Idioma",
-        "models": "Modelos",
-        "simplistic": "Simplista",
-        "themed": "Temático",
-        "tweaks": "Ajustes"
+        "quests": "Misiones"
       },
       "count": "{n} proyectos",
       "countOf": "{shown} de {n} proyectos",
@@ -368,10 +513,23 @@
       "stars": {
         "title": "{mean} de 5 con {n} valoraciones",
         "titleOne": "{mean} de 5 con {n} valoración",
-        "rated": "Valorado con {mean} de 5",
-        "github": "{n} estrellas en GitHub",
-        "githubOne": "{n} estrella en GitHub"
-      }
+        "rated": "Valorado con {mean} de 5"
+      },
+      "views": {
+        "group": "Vista",
+        "list": "Lista",
+        "grid": "Cuadrícula",
+        "gallery": "Galería"
+      },
+      "heroTitle": "Mods para Sunrise",
+      "heroBody": "Mods, mods nativos, packs y shaders. Una persona revisó cada uno antes de publicarlo.",
+      "creators": "Para creadores",
+      "filters": "Filtros",
+      "updatedOn": "Actualizado el {date}",
+      "sortLabel": "Orden",
+      "account": "Tu cuenta",
+      "by": "de {name}",
+      "ports": "{n} ports"
     }
   },
   "faq": {
@@ -386,11 +544,11 @@
     "items": [
       {
         "q": "¿Qué es Sunrise?",
-        "a": "Sunrise es una reconstrucción gratuita y de código abierto de Minecraft: Java Edition 26.3 en Rust. Funciona como un programa nativo y somete cada pieza del juego a las mismas entradas que el juego vanilla hasta que las salidas son idénticas. No es oficial: no está aprobado por Mojang ni Microsoft ni asociado con ellos."
+        "a": "Sunrise es una reconstrucción gratuita y con código público de Minecraft: Java Edition 26.3 en Rust. Funciona como un programa nativo y somete cada pieza del juego a las mismas entradas que el juego vanilla hasta que las salidas son idénticas. No es oficial: no está aprobado por Mojang ni Microsoft ni asociado con ellos."
       },
       {
         "q": "¿En qué se diferencia de Horizon?",
-        "a": "Sunrise es un fork de la comunidad de <horizon>Horizon</horizon>, que hacen los colaboradores de horizon-rust, y mantiene el juego de Horizon como base. El fork añade capas de compatibilidad que ejecutan mods de Java (primero Forge, después Fabric), compatibilidad con más de una versión del juego, un perfilador integrado, y ni anuncios ni telemetría: el launcher no envía nada salvo que lo permitas. Parte de esto sigue en desarrollo; <releases>Versiones</releases> lista lo que ya se ha publicado."
+        "a": "Sunrise es un fork de <horizon>Horizon</horizon> con nueva dirección: ahora lo lleva su propio equipo, sobre el juego de Horizon. Sunrise no tiene fines económicos: no hay anuncios ni nada que pagar, y no hay telemetría: el launcher no envía nada salvo que lo permitas. El fork añade capas de compatibilidad para ejecutar mods de Java (primero Forge, después Fabric), soporte para más de una versión del juego y un perfilador integrado. Parte de esto sigue en desarrollo; <apigaps>Desarrollo</apigaps> muestra en qué punto está cada parte."
       },
       {
         "q": "¿Necesito tener Minecraft?",
@@ -398,19 +556,23 @@
       },
       {
         "q": "¿Es seguro y dónde está el código?",
-        "a": "El código es abierto, con licencia MIT, y público: <source>{repo}</source>, rama {ref}. El launcher y el juego se descargan de las páginas de versiones de GitHub, donde puedes ver lo que instalas. Sunrise es un proyecto joven, así que trátalo como cualquier programa que no has escrito tú y descárgalo solo desde <releases>Versiones</releases>."
+        "a": "El código es público bajo PolyForm Shield 1.0.0: <source>{repo}</source>, rama {ref}. El launcher y el juego se descargan de las páginas de versiones de GitHub, donde puedes ver lo que instalas. Sunrise es un proyecto joven, así que trátalo como cualquier programa que no has escrito tú y descárgalo solo desde <releases>Versiones</releases>."
       },
       {
         "q": "¿Qué mods funcionan?",
-        "a": "Los mods de contenido y los mods nativos en Rust de la página <mods>Mods</mods> funcionan hoy. Ejecutar mods de Java está en desarrollo: la compatibilidad con Forge no está terminada y no todos los mods cargan todavía, y Fabric llegará después. Para la API de mods nativa, <apigaps>Brechas de API</apigaps> muestra qué está cubierto, qué es parcial y qué falta."
+        "a": "Los mods de contenido y los mods nativos en Rust de la página <mods>Mods</mods> funcionan hoy. Ejecutar mods de Java está en desarrollo: la compatibilidad con Forge no está terminada y no todos los mods cargan todavía, y Fabric llegará después. Para la API de mods nativa, <apigaps>Desarrollo</apigaps> muestra qué está cubierto, qué es parcial y qué falta."
+      },
+      {
+        "q": "¿Puedo hacer un fork de Sunrise?",
+        "a": "Sunrise usa la licencia <licence>PolyForm Shield 1.0.0</licence>. Permite usar y modificar el código para fines que no compitan con Sunrise; un fork que compita no está permitido. Puedes crear mods, paquetes de recursos, de shaders y modpacks, montar servidores o enviar un pull request dentro de esos términos. Empieza por <docs>crear un mod</docs>."
       },
       {
         "q": "¿Cómo informo de un fallo o colaboro?",
-        "a": "Abre una incidencia en <issues>{repo}</issues>: cuenta qué hiciste, qué esperabas y qué ocurrió, y adjunta el registro del juego si lo tienes. Para el trabajo de la API de mods, el <board>tablero del proyecto</board> sigue las brechas abiertas."
+        "a": "Abre una incidencia en <issues>{repo}</issues>: cuenta qué hiciste, qué esperabas y qué ocurrió, y adjunta el registro del juego si lo tienes. Para el trabajo de la API de mods, <board>las incidencias de Sunrise</board> siguen las brechas abiertas."
       },
       {
         "q": "¿Qué datos guarda este sitio?",
-        "a": "Casi ninguno: sin cookies para los visitantes, sin analíticas, sin rastreadores y sin anuncios. Los detalles están en la <privacy>página de privacidad</privacy>."
+        "a": "Casi ninguno: sin cookies para los visitantes, sin anuncios y sin rastreo entre sitios; solo recuentos de visitas anónimos y sin cookies con Cloudflare Web Analytics. Los detalles están en la <privacy>página de privacidad</privacy>."
       }
     ]
   }

@@ -4,34 +4,29 @@ When something breaks, Sunrise writes down what happened. Send us that and the b
 
 ## If the game crashes
 
-The launcher notices. It shows what went wrong, in one line, with buttons:
-
-- **Open report** opens the crash report.
-- **Copy report** copies it, so you can paste it where you report the bug.
-- **Open logs folder** opens the folder with the logs and crash reports.
-- **Report on Discord** takes you to our Discord server.
+The launcher notices. It shows what went wrong, in one line. If **Details…** appears, open it for the full message. The profile's game folder holds its logs and any crash report.
 
 ## Where the files are
 
-Everything is in the game folder, which is the same for every version you install:
+Everything is in the game folder of the profile that crashed. The default profile uses:
 
-- Linux: `~/.local/share/horizon`
-- macOS: `~/Library/Application Support/horizon`
-- Windows: `%APPDATA%\horizon`
+- Linux: `~/.local/share/sunrise/game` (or under `$XDG_DATA_HOME` if set)
+- macOS: `~/Library/Application Support/sunrise/game`
+- Windows: `%APPDATA%\sunrise\game`
 
 Inside it:
 
 - `logs/latest.log` is the log of the current or last run. Older runs are kept as `logs/<date>-<number>.log.gz`.
 - `crash-reports/crash-<date>_<time>-client.txt` is written when the game crashes. It holds the error, where it happened, your computer, your graphics card, your render settings, your resource packs and the last 50 lines of the log.
 
-The launcher's **Settings** page has a **Logs** row with an **Open** button. On the command line, `horizon-launcher logs --crash` prints the newest crash report and `horizon-launcher logs --lines 200` the end of the log.
+On the command line, `sunrise-launcher logs --crash` prints the newest crash report from the default game folder and `sunrise-launcher logs --lines 200` prints the end of its log.
 
 ## What to try first
 
-- **The game does not start, or crashes straight away.** Update the launcher and Sunrise, and your graphics drivers. On Windows, try **Graphics API: DirectX 12** (see [Settings](/docs/settings#graphics-api-on-windows)).
-- **"Not prepared" or "Minecraft 26.3 was not found".** Sign in with a Microsoft account that owns Java Edition and press Play: with no Minecraft installed, the launcher downloads 26.3 from Mojang for your account and prepares it. To use an install you already have, point the launcher at your Minecraft folder (**Choose…** next to Minecraft folder on the Play page), then choose **Prepare** again.
-- **Preparation says Java 25 is needed.** Update the launcher: it then uses the Java the Minecraft launcher downloaded for 26.3, or downloads it from Mojang. If it still can't (no internet, say), install a Java 25 JDK, for example Eclipse Temurin 25.
-- **Slow or stuttering.** Lower the render distance, turn LOD off, or pick the **Performance** preset. The performance overlay (Video, Advanced, Overlay) shows what is slow.
+- **The game does not start, or crashes straight away.** Update the launcher and Sunrise, and your graphics drivers. On Windows, try **Graphics API: DirectX 12** (see [Settings](/docs/settings#graphics-api)).
+- **"The game's files couldn't be prepared".** Sign in with a Microsoft account that owns Java Edition and press **Play**: with no Minecraft installed, the launcher downloads 26.3 from Mojang for your account and prepares it. To use an install you already have, point it at **Settings > Minecraft folder > Choose…** and try again.
+- **Preparation says Java 25 is needed.** The launcher uses the Java the Minecraft launcher downloaded for 26.3, or downloads it from Mojang. If it still can't (no internet, say), install a Java 25 JDK, for example Eclipse Temurin 25.
+- **Slow or stuttering.** Lower the render distance, turn LOD off, or pick the **Performance** preset. The performance overlay (**Options > Sunrise Settings > Extras**) shows what is slow.
 - **A resource pack broke something.** Switch it off, or take it out of its folder.
 
 ## Reporting a bug
@@ -41,7 +36,7 @@ Report it in **GitHub issues**: [github.com/sunrise-org/sunrise/issues](https://
 Include:
 
 - what you did and what you expected;
-- your Sunrise version (shown on the launcher's Play page) and the launcher's version;
+- the game build shown on Home and the launcher version shown in Settings;
 - your system and graphics card;
 - the crash report, or the end of `latest.log`, if there is one. Read it first: logs can hold your player name and server addresses, and lines of chat.
 

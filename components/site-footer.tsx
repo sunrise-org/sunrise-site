@@ -1,25 +1,16 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 import {
   GitHubIcon,
   SunriseMark,
-  MicrosoftIcon,
-  MojangIcon,
-  RustIcon,
 } from "@/components/icons";
-import { gameBlob } from "@/components/game-repo";
+import { gameBlob, GAME_LICENSE_URL, GAME_URL } from "@/components/game-repo";
 import { getMessages, LOCALES, rich, type Locale } from "@/components/i18n";
 import { localePath } from "@/components/i18n-text";
 import { LanguageSwitch } from "@/components/language-switch";
+import { MotionToggle } from "@/components/motion-toggle";
 import { GITHUB_URL, UPSTREAM_URL } from "@/components/links";
-import { ORIGINAL_SITE_MAKER, profileUrl, TEAM } from "@/components/team";
-
-const LEGAL = [{ href: "/privacy", key: "privacy" }] as const;
-
-const MORE = [
-  { href: "/faq", key: "faq" },
-  { href: "/api-gaps", key: "apiGaps" },
-] as const;
+import { profileUrl, TEAM } from "@/components/team";
 
 const LEGAL_LINK =
   "font-medium text-muted underline decoration-accent/40 underline-offset-4 transition-colors hover:text-foreground hover:decoration-accent/40";
@@ -50,11 +41,11 @@ function Out({
 }
 
 function Heading({ children }: { children: ReactNode }) {
-  return <h2 className="text-sm font-medium text-muted">{children}</h2>;
+  return <h2 className="text-sm font-semibold text-foreground">{children}</h2>;
 }
 
 export function SiteFooter({ locale }: { locale: Locale }) {
-  const { common, footer: t } = getMessages(locale);
+  const { common, header, footer: t } = getMessages(locale);
   const out = (href: string) =>
     function OutLink(chunks: string) {
       return (
@@ -76,106 +67,57 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     };
   return (
     <footer className="footer-horizon mt-auto">
-      <div className="mx-auto w-full max-w-6xl px-6 pt-14 pb-10 lg:px-10">
-        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between md:gap-16">
-          <Link
-            href={localePath(locale, "/")}
-            className="flex shrink-0 items-center gap-2 text-white"
-          >
-            <SunriseMark className="size-8" />
-            <span className="font-display text-[19px] font-semibold tracking-[-0.02em]">
-              Sunrise
-            </span>
-          </Link>
-          <div className="flex max-w-xl items-center gap-4 md:flex-row-reverse md:text-right">
-            <p className="text-[15px] leading-relaxed font-medium text-pretty text-white/80">
-              {t.disclaimer}
-            </p>
-            <span className="flex shrink-0 items-center gap-3 text-white/45">
-              <MojangIcon className="size-6" />
-              <MicrosoftIcon className="size-5" />
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-12 grid gap-10 text-sm leading-relaxed text-pretty text-muted md:grid-cols-3 md:gap-12">
-          <div>
-            <Heading>{t.whoTitle}</Heading>
-            <p className="mt-3">
-              {rich(t.who, {
-                members: () => new Intl.ListFormat(locale).format(TEAM.map(({ name }) => name)),
-                team: inner(localePath(locale, "/#about")),
-                horizon: out(UPSTREAM_URL),
-                umut: out(profileUrl("UMCEKO")),
-                xmilon: out(profileUrl("Xmilon")),
-                anthony: out(ORIGINAL_SITE_MAKER.url),
-                github: out(GITHUB_URL),
-              })}
-            </p>
-          </div>
-          <div>
-            <Heading>{t.licencesTitle}</Heading>
-            <p className="mt-3">
-              {rich(t.licences, {
-                mit: out(gameBlob("LICENSE")),
-                ofl: out("https://openfontlicense.org"),
-              })}
-            </p>
-          </div>
-          <div>
-            <Heading>{t.privacyTitle}</Heading>
-            <p className="mt-3">
-              {rich(t.privacy, {
-                github: out(GITHUB_PRIVACY_URL),
-                telemetry: out(gameBlob("docs/telemetry.md")),
-              })}
-            </p>
-            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-              {LEGAL.map(({ href, key }) => (
-                <Link key={href} href={href} className={LEGAL_LINK}>
-                  {t.legal[key]}
-                </Link>
-              ))}
-            </p>
-          </div>
-        </div>
-
-        <nav
-          aria-label={t.linksLabel}
-          className="mt-10 flex flex-wrap gap-x-5 gap-y-2 text-sm"
-        >
-          {MORE.map(({ href, key }) => (
-            <Link
-              key={href}
-              href={localePath(locale, href)}
-              className={LEGAL_LINK}
-            >
-              {t.links[key]}
+      <div className="footer-frame mx-auto max-w-6xl px-6 pt-10 pb-8 sm:pt-12 lg:px-10">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <Link href={localePath(locale, "/")} className="inline-flex items-center gap-2 text-foreground">
+              <SunriseMark className="size-8" /><span className="text-xl font-semibold">Sunrise</span>
             </Link>
-          ))}
-        </nav>
+            <p className="mt-4 max-w-xs text-base font-medium leading-relaxed text-accent-ink">{t.values}</p>
+          </div>
+          <nav aria-label={t.start}>
+            <Heading>{t.start}</Heading>
+            <ul className="mt-4 space-y-3 text-sm text-muted">
+              {[{href:"/download",text:header.download},{href:"/docs",text:header.nav.docs},{href:"/mods",text:header.nav.mods},{href:"/releases",text:header.nav.releases},{href:"/news",text:header.nav.news},{href:"/faq",text:header.nav.faq}].map(({href,text}) => (
+                <li key={href}><Link href={localePath(locale, href)} className="hover:text-foreground">{text}</Link></li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label={t.project}>
+            <Heading>{t.project}</Heading>
+            <ul className="mt-4 space-y-3 text-sm text-muted">
+              {[{href:"/#about",key:"about"},{href:"/team",key:"team"},{href:"/development",key:"development"},{href:"/modding-team",key:"moddingTeam"}].map(({href,key}) => (
+                <li key={key}><Link href={localePath(locale,href)} className="hover:text-foreground">{t.links[key as keyof typeof t.links]}</Link></li>
+              ))}
+              <li><a href={GITHUB_URL} className="inline-flex items-center gap-2 hover:text-foreground"><GitHubIcon className="size-4"/>GitHub</a></li>
+            </ul>
+          </nav>
+        </div>
 
-        <div className="mt-6 flex flex-col gap-4 border-t border-white/[0.08] pt-6 text-sm text-white/50 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2">
-            {t.madeInRust}
-            <RustIcon className="size-4" />
-          </p>
-          {/* One line on every width, so the language links add no height (horizon-site#29). */}
-          <div className="flex items-center gap-4">
-            <LanguageSwitch
-              languages={LOCALES.filter((l) => l !== locale).map((l) => ({
-                locale: l,
-                name: getMessages(l).languageName,
-              }))}
-              className="transition-colors hover:text-white"
-            />
-            <a
-              href={GITHUB_URL}
-              className="inline-flex items-center gap-2 transition-colors hover:text-white"
-            >
-              <GitHubIcon className="size-4" />
-              {GITHUB_URL.replace("https://github.com/", "")}
-            </a>
+        <details className="footer-details mt-10 border-y border-line/60 py-4">
+          <summary className="cursor-pointer text-sm font-medium text-muted hover:text-foreground">{t.details}</summary>
+          <div className="mt-6 grid gap-8 pb-4 text-sm leading-7 text-muted lg:grid-cols-2">
+            <section>
+              <Heading>{t.whoTitle}</Heading>
+              <p className="mt-3 max-w-[62ch]">{rich(t.who, {
+                members: () => new Intl.ListFormat(locale).format(TEAM.map(({name})=>name)),
+                team: inner(localePath(locale,"/team")), horizon: out(UPSTREAM_URL),
+                umut: out(profileUrl("UMCEKO")), xmilon: out(profileUrl("Xmilon")), github: out(GITHUB_URL),
+              })}</p>
+            </section>
+            <div className="space-y-6">
+              <section><Heading>{t.licencesTitle}</Heading><p className="mt-3 max-w-[62ch]">{rich(t.licences,{polyform:out(GAME_LICENSE_URL),mit:out(`${GAME_URL}/blob/main/LICENSES/MIT-Horizon.txt`),ofl:out("https://openfontlicense.org")})}</p></section>
+              <section><Heading>{t.privacyTitle}</Heading><p className="mt-3 max-w-[62ch]">{rich(t.privacy,{github:out(GITHUB_PRIVACY_URL),telemetry:out(gameBlob("docs/telemetry.md"))})}</p></section>
+            </div>
+          </div>
+        </details>
+
+        <p className="mt-6 max-w-[72ch] text-[13px] leading-relaxed text-muted">{t.disclaimer}</p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 text-sm text-muted">
+          <Link href={localePath(locale,"/privacy")} className={LEGAL_LINK}>{t.legal.privacy}</Link>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <MotionToggle pause={t.motionPause} play={t.motionPlay} className="inline-flex min-h-11 items-center gap-1.5 hover:text-foreground"/>
+            <LanguageSwitch languages={LOCALES.filter(l=>l!==locale).map(l=>({locale:l,name:getMessages(l).languageName}))} className="inline-flex min-h-11 items-center hover:text-foreground"/>
           </div>
         </div>
       </div>

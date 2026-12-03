@@ -1,11 +1,12 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
+import { getCollection } from "astro:content";
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
-import { cacheLife, cacheTag } from "next/cache";
-import { rawGameUrl, TAGS } from "@/components/github-fresh";
+import { rawGameUrl } from "@/components/github-fresh";
 import { gameBlob } from "@/components/game-repo";
 import { inline, markdown, plainText, type DocHeading } from "@/components/docs-markdown";
 import { book, type Book, type BookSource } from "@/components/modding-docs";
+import { cached } from "@/lib/cache";
 
 const CONTENT = join(process.cwd(), "content", "docs");
 const PUBLIC = join(process.cwd(), "public");
@@ -34,18 +35,33 @@ export type DocIndexEntry = { path: string; title: string; group: string; lede: 
 const API_TITLES: Record<string, string> = {
   api: "Sunrise APIs",
   "api/stability": "API stability and versioning",
-  "api/mod-index": "The registry index and .hpack",
+  "api/mod-index": "The registry index and .spack",
   "api/server": "Server API",
   "api/server-reference": "Server reference",
+  "api/engine-command": "sunrise-server engine-command",
   "api/agent-control": "Agent control API",
   "api/launcher": "Launcher API",
+  "api/launch": "Launch API",
+  "api/launch-guide": "Running Sunrise from another launcher",
+  "api/launch-reference": "Launch API reference",
+  "api/prepare-extras": "sunrise-prepare needs, missing-extras and extras",
+  "api/release-file": "sunrise-release.json",
+  "api/port-pack": "sunrise-port-pack --json",
   "api/data-formats": "Data formats",
   "api/shaders": "Shader API",
+  "api/shaders-reference": "Shader API reference (0.1)",
+  "api/shaders-reference-0.2": "Shader API reference (0.2)",
+};
+
+const GENERATED_BOOK_SOURCES: Record<string, string> = {
+  "reference/api-reference.md": "crates/sunrise-mod-api-gen/src/api_reference.rs",
+  "reference/hook-notes.md": "crates/sunrise-mod-api-gen/src/notes.rs",
+  "reference/neoforge-counterparts.md": "crates/sunrise-mod-api-gen/src/counterparts.rs",
 };
 
 const isApi = (slug: string) => slug === "api" || slug.startsWith("api/");
 const apiSource = (slug: string) => `docs/api/${slug === "api" ? "README" : slug.slice(4)}.md`;
-export const docPath = (slug: string) => (slug === "index" ? "/docs" : `/docs/${slug}`);
+const docPath = (slug: string) => (slug === "index" ? "/docs" : `/docs/${slug}`);
 
 function webpSize(file: Buffer) {
   if (file.toString("ascii", 0, 4) !== "RIFF" || file.toString("ascii", 8, 12) !== "WEBP") return null;
@@ -97,59 +113,57 @@ async function parityNumbers() {
   }
 }
 
+// Every Markdown file under content/docs, by its path without .md: the content collection in src/content.config.ts.
+const markdownFiles = cached("markdownFiles", async () => new Map((await getCollection("docs")).map((entry) => [entry.id, entry.body ?? ""])));
+
 // The modding book: a copy of the game's docs/modding/src at one commit (scripts/sync-modding-docs.mjs).
-async function getBook(): Promise<{ book: Book; source: BookSource }> {
-  "use cache";
-  const root = join(CONTENT, "modding");
-  const names = (await readdir(root, { recursive: true })).filter((f) => f.endsWith(".md"));
-  const files = await Promise.all(names.map(async (f) => [f.replaceAll("\\", "/"), await readFile(join(root, f), "utf8")]));
-  const source: BookSource = JSON.parse(await readFile(join(root, "source.json"), "utf8"));
+async function getBookUncached(): Promise<{ book: Book; source: BookSource }> {
+  const files = [...(await markdownFiles())].filter(([id]) => id.startsWith("modding/")).map(([id, text]) => [`${id.slice("modding/".length)}.md`, text]);
+  const source: BookSource = JSON.parse(await readFile(join(CONTENT, "modding", "source.json"), "utf8"));
   return { book: book(Object.fromEntries(files), source), source };
 }
+const getBook = cached("getBook", getBookUncached);
 
-export async function getDocsNav(): Promise<DocGroup[]> {
-  "use cache";
-  // A book entry with `parts` lifts those parts of the book into an ordinary group named `group` (the how-to guides,
-  // high in Modding); a book entry without them lists the rest of the book as Modding's reference.
-  type BookEntry = { book: string; section: string; parts?: string[]; group?: string };
+async function getDocsNavUncached(): Promise<DocGroup[]> {
+  type BookEntry = { book: string; section: string };
   const nav: (Omit<DocGroup, "book"> | BookEntry)[] = JSON.parse(await readFile(join(CONTENT, "nav.json"), "utf8"));
   const { book } = await getBook();
-  const lifted = new Set(nav.flatMap((g) => ("book" in g ? (g.parts ?? []) : [])));
   return nav.flatMap((g) => {
     if (!("book" in g)) return [g];
-    if (g.parts) {
-      const pages = book.groups.filter((b) => g.parts!.includes(b.group)).flatMap((b) => b.pages);
-      return [{ group: g.group ?? g.parts.join(", "), section: g.section, pages, parents: book.parents }];
-    }
-    // The book's parts are named in the book's own words; the prefix keeps them apart from the guides' groups.
-    return book.groups
-      .filter((b) => !lifted.has(b.group))
-      .map((b) => ({ ...b, group: `Book: ${b.group === "Modding book" ? "Introduction" : b.group}`, section: g.section, parents: book.parents, book: true }));
+    return book.groups.map((b) => ({
+      ...b,
+      group: b.group === "Modding book" ? "Introduction" : b.group,
+      section: g.section,
+      parents: book.parents,
+      book: true,
+    }));
   });
 }
+export const getDocsNav = cached("getDocsNav", getDocsNavUncached);
 
-export async function getDocs(): Promise<Doc[]> {
-  "use cache";
-  cacheTag(TAGS.main);
+async function getDocsUncached(): Promise<Doc[]> {
   const nav = await getDocsNav();
   const { book, source: bookSource } = await getBook();
   const slugs = new Set(nav.flatMap((g) => g.pages));
   const { harnesses } = await parityNumbers();
-  let failed = false;
   const docs = await Promise.all(
     nav.flatMap(({ group, section, pages }) =>
       pages.map(async (slug): Promise<Doc> => {
         const api = isApi(slug);
         const page = book.pages.get(slug);
-        const source = api ? apiSource(slug) : page ? `${bookSource.path}/${page.file}` : `docs/${slug}.md`;
+        const generatedSource = page ? GENERATED_BOOK_SOURCES[page.file] : undefined;
+        const source = api
+          ? apiSource(slug)
+          : page
+            ? (generatedSource ?? `${bookSource.path}/${page.file}`)
+            : `docs/${slug}.md`;
         const sourceUrl = api ? gameBlob(source) : page ? `https://github.com/${bookSource.repo}/blob/${bookSource.commit}/${source}` : null;
         const path = docPath(slug);
         let text: string;
         try {
-          text = api ? await repoFile(source) : (page?.text ?? (await readFile(join(CONTENT, `${slug}.md`), "utf8")));
+          text = api ? await repoFile(source) : (page?.text ?? (await markdownFiles()).get(slug) ?? (await Promise.reject(new Error(`content/docs/${slug}.md is missing`))));
         } catch (error) {
           console.error(`Couldn't load ${source}:`, error);
-          failed = true;
           const title = API_TITLES[slug] ?? slug;
           const link = gameBlob(source);
           return {
@@ -196,10 +210,9 @@ export async function getDocs(): Promise<Doc[]> {
       }),
     ),
   );
-  if (failed) cacheLife("minutes");
-  else cacheLife("hours");
   return docs;
 }
+export const getDocs = cached("getDocs", getDocsUncached);
 
 export async function getDoc(slug: string) {
   const docs = await getDocs();

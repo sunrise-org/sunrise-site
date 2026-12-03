@@ -1,0 +1,1411 @@
+@import "tailwindcss";
+
+/* The faces next/font loaded, now bundled from @fontsource (src/layouts/Page.astro). */
+:root {
+  --font-geist-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-geist-mono: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+/* The prerender's client components and their server-rendered parts (islands/): boxes of their own would change the layout. */
+sunrise-island,
+sunrise-slot {
+  display: contents;
+}
+
+:root {
+  /* Morning: a warm charcoal room, cream light, peach and amber from the sun, blue in the distance. */
+  --background: #2c2427;
+  --foreground: #fbf1e6;
+  --muted: #d2c1b6;
+  --surface: #362c2f;
+  --sky-surface: #3b3134;
+  --lavender: #43373a;
+  --line: #57484b;
+  --accent: #f4b98c;
+  --accent-ink: #f7c9a2;
+  --brand: #b4552f;
+  --brand-hover: #c4623a;
+  --neon: #f2a65e;
+  --warning-ink: #f5cd8b;
+  --warm-ink: #f5be9d;
+  --danger-ink: #ffb6b0;
+  --success-ink: #9ae2ba;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-sky-surface: var(--sky-surface);
+  --color-lavender: var(--lavender);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-neon: var(--neon);
+  --color-warning-ink: var(--warning-ink);
+  --color-warm-ink: var(--warm-ink);
+  --color-danger-ink: var(--danger-ink);
+  --color-success-ink: var(--success-ink);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-inter);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The browser paints a translucent select's open list on white, so give it the site's dark surface. */
+select option,
+select optgroup {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+.text-accent {
+  background: linear-gradient(90deg, #fbe2c4, #f7c9a2 52%, #e9935e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glass-panel {
+  --glass-glint: linear-gradient(135deg, rgb(255 214 180 / 0.1), rgb(242 166 94 / 0.05) 45%, transparent 72%);
+  /* Pointer light: --mx/--my come from components/pointer-glow.tsx; it shows on hover only. */
+  --glass-light: radial-gradient(22rem circle at var(--mx, 50%) var(--my, -30%), rgb(244 185 140 / var(--light, 0)), transparent 62%);
+  background: var(--glass-light), var(--glass-glint), var(--glass-tint, var(--surface));
+  box-shadow: inset 0 1px 0 rgb(255 228 205 / 0.12), 0 10px 32px rgb(14 9 8 / 0.24);
+}
+
+.glass-sky {
+  --glass-tint: var(--sky-surface);
+}
+
+.glass-chrome {
+  --glass-tint: var(--background);
+  --glass-opacity: 83%;
+}
+
+.glass-chrome[data-scrolled] {
+  --glass-opacity: 91%;
+}
+
+.glass-chrome[data-menu-open] {
+  --glass-opacity: 100%;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel {
+    background: var(--glass-light), var(--glass-glint), color-mix(in srgb, var(--glass-tint, var(--surface)) var(--glass-opacity, 58%), transparent);
+  }
+
+  .glass-panel:not(.soft-press, .rise) {
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+  }
+
+  /* Cards without a backdrop blur are more solid, so the background cats never show through their text. */
+  .glass-panel.soft-press { --glass-opacity: 76%; }
+}
+
+.glass-panel.soft-press:hover {
+  --light: 0.16;
+  border-color: color-mix(in srgb, var(--line) 45%, var(--accent-ink));
+  box-shadow: inset 0 1px 0 rgb(255 228 205 / 0.16), 0 14px 40px -12px rgb(242 166 94 / 0.32);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .soft-press {
+    transition: translate 260ms cubic-bezier(0.22, 0.9, 0.3, 1.24), scale 180ms ease-out, border-color 220ms ease, background-color 180ms ease, color 180ms ease, box-shadow 320ms ease, --light 320ms ease;
+  }
+
+  .soft-press:active {
+    scale: 0.985;
+  }
+
+  .fast-renderer .glass-enter {
+    animation: glass-arrive 380ms cubic-bezier(0.22, 0.9, 0.3, 1.14) both;
+  }
+
+  @keyframes glass-arrive {
+    from { opacity: 0; translate: 0 5px; }
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .soft-press:hover:not(:active) {
+    translate: 0 -3px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Entrance animations start their content hidden, so they play only where an earlier visit found hardware WebGL
+   (<html class="fast-renderer">, public/renderer.js; Isloka, 2026-11-23). Anywhere else, a first visit or a browser
+   drawing without the GPU, the text, buttons and links are there at once and the scene behind them is the still. */
+.fast-renderer .rise {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms) backwards;
+}
+
+@supports (animation-timeline: view()) {
+  .fast-renderer .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 30%;
+  }
+}
+
+.release-list[data-filter="stable"] > :not([data-kind="stable"]),
+.release-list[data-filter="nightly"] > :not([data-kind="nightly"]),
+.release-list[data-filter="launcher"] > :not([data-kind="launcher"]),
+.release-list[data-filter="tools"] > :not([data-kind="tools"]) {
+  display: none;
+}
+
+.release-notes {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.release-notes > * + * {
+  margin-top: 0.8em;
+}
+
+.release-notes :is(h1, h2, h3, h4) {
+  margin-top: 1.5em;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.release-notes :is(h1, h2) {
+  font-size: 1.125rem;
+}
+
+.release-notes > :first-child {
+  margin-top: 0;
+}
+
+.release-notes ul {
+  padding-left: 1.25em;
+  list-style: disc;
+}
+
+.release-notes ol {
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
+.release-notes li + li {
+  margin-top: 0.35em;
+}
+
+.release-notes li::marker {
+  color: var(--muted);
+}
+
+.release-notes a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-ink) 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.release-notes a:hover {
+  color: var(--accent-ink);
+}
+
+.release-notes strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.release-notes code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--lavender);
+  color: var(--foreground);
+  font-size: 0.875em;
+}
+
+.release-notes pre {
+  overflow-x: auto;
+  padding: 1em;
+  border-radius: 10px;
+  background: var(--lavender);
+}
+
+.release-notes pre code {
+  padding: 0;
+  background: none;
+}
+
+.release-notes blockquote {
+  padding-left: 1em;
+  border-left: 2px solid var(--line);
+}
+
+.release-notes img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.release-notes table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.release-notes :is(th, td) {
+  padding: 0.4em 0.7em;
+  border: 1px solid var(--line);
+}
+
+.release-notes hr {
+  border-color: var(--line);
+}
+
+.docs-lede a,
+.docs-prose a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-ink) 35%, transparent);
+  text-underline-offset: 3px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.docs-lede a:hover,
+.docs-prose a:hover {
+  color: var(--accent-ink);
+  text-decoration-color: color-mix(in srgb, var(--accent-ink) 70%, transparent);
+}
+
+.docs-lede code,
+.docs-prose :not(pre) > code {
+  padding: 0.12em 0.38em;
+  border-radius: 5px;
+  background: var(--lavender);
+  color: var(--foreground);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+}
+
+.docs-prose {
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.docs-prose > * + * {
+  margin-top: 1.1em;
+}
+
+.docs-prose :is(h2, h3, h4) {
+  color: var(--foreground);
+  scroll-margin-top: 7rem;
+}
+
+.docs-prose h2 {
+  margin-top: 2.6em;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.docs-prose h3 {
+  margin-top: 2em;
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.docs-prose h4 {
+  margin-top: 1.6em;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.docs-prose > :first-child {
+  margin-top: 0;
+}
+
+.docs-prose :is(h2, h3) + * {
+  margin-top: 0.7em;
+}
+
+.docs-prose .heading-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.docs-prose .heading-link::after {
+  content: "#";
+  margin-left: 0.4em;
+  color: var(--accent);
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.docs-prose .heading-link:hover::after,
+.docs-prose .heading-link:focus-visible::after,
+.docs-prose :target > .heading-link::after {
+  opacity: 1;
+}
+
+.docs-prose strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.docs-prose ul {
+  padding-left: 1.3em;
+  list-style: disc;
+}
+
+.docs-prose ol {
+  padding-left: 1.45em;
+  list-style: decimal;
+}
+
+.docs-prose li + li,
+.docs-prose li > :is(ul, ol) {
+  margin-top: 0.45em;
+}
+
+.docs-prose li::marker {
+  color: var(--muted);
+}
+
+.docs-prose blockquote {
+  padding: 0.9em 1.15em;
+  border-radius: 12px;
+  background: var(--sky-surface);
+  color: var(--muted);
+}
+
+.docs-prose blockquote > * + * {
+  margin-top: 0.6em;
+}
+
+.docs-prose .code-block,
+.docs-prose .table-wrap {
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.docs-prose .code-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid var(--line);
+  border-radius: 11px 11px 0 0;
+  background: linear-gradient(120deg, rgb(255 190 160 / 0.08), transparent 65%), var(--lavender);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.docs-prose .code-toolbar span {
+  margin-inline-end: auto;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.docs-prose .code-toolbar button {
+  min-height: 32px;
+  padding-inline: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--foreground);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.docs-prose .code-toolbar button:hover,
+.docs-prose .code-toolbar button[aria-pressed="true"] {
+  background: var(--sky-surface);
+  color: var(--accent-ink);
+}
+
+.docs-prose :is(pre, .table-wrap, .code-toolbar button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.docs-prose pre {
+  overflow-x: auto;
+  padding: 1em 1.15em;
+  border-radius: 0 0 11px 11px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  scrollbar-width: thin;
+}
+
+.docs-prose .code-wrapped pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.docs-prose .table-wrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.docs-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.docs-prose th {
+  color: var(--foreground);
+  background: var(--lavender);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.docs-prose :is(th, td) {
+  padding: 0.7em 1em;
+  vertical-align: top;
+}
+
+.docs-prose tbody tr:nth-child(even) {
+  background: var(--sky-surface);
+}
+
+.docs-prose td:first-child code {
+  white-space: nowrap;
+}
+
+.docs-prose figure {
+  margin-top: 1.8em;
+  margin-bottom: 1.8em;
+}
+
+.docs-prose figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.docs-prose figcaption {
+  margin-top: 0.75em;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.docs-prose hr {
+  border: 0;
+  height: 0;
+  margin: 2.5em 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .rise {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* /api-gaps: short classes, because its 77 rows would repeat long utility strings in the page and its payload */
+.ag-link {
+  @apply text-accent-ink underline decoration-accent-ink/40 underline-offset-4 transition-colors hover:text-white;
+}
+.ag-src {
+  @apply font-mono text-[13px] text-accent-ink underline decoration-accent-ink/40 underline-offset-4 transition-colors hover:text-white;
+}
+.ag-row {
+  @apply grid gap-x-6 gap-y-2 border-t border-white/10 px-5 py-4 first:border-t-0 sm:grid-cols-[1fr_auto];
+}
+.ag-title {
+  @apply text-[15px] leading-snug font-semibold text-white;
+}
+.ag-note {
+  @apply mt-1 max-w-[72ch] text-[15px] text-white/70;
+}
+.ag-tags {
+  @apply flex flex-wrap items-start gap-2 sm:justify-end;
+}
+.ag-wide {
+  @apply sm:col-span-2;
+}
+.ag-sum {
+  @apply cursor-pointer list-none marker:hidden [&::-webkit-details-marker]:hidden;
+}
+.ag-more {
+  @apply text-sm text-white/60 sm:col-span-2;
+}
+.ag-chev {
+  @apply mr-2 inline-block text-white/40 transition-transform group-open:rotate-90;
+}
+.ag-list {
+  @apply mt-2 list-disc space-y-1 pl-6 marker:text-white/30;
+}
+.ag-chip {
+  @apply inline-flex items-center gap-1.5 rounded-md bg-white/[0.06] px-2 py-0.5 text-xs;
+}
+.ag-badge {
+  @apply inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset;
+}
+.ag-covered {
+  @apply bg-emerald-400/15 text-emerald-200 ring-emerald-300/25;
+}
+.ag-partial {
+  @apply bg-amber-400/15 text-amber-200 ring-amber-300/25;
+}
+.ag-missing {
+  @apply bg-rose-400/15 text-rose-200 ring-rose-300/25;
+}
+.ag-na {
+  @apply bg-white/10 text-white/70 ring-white/15;
+}
+
+:focus-visible { outline-color: var(--accent); }
+
+/* ── Docs: the menu, the page and its motion ─────────────────────────────── */
+
+/* A bar under the header that fills as the page scrolls; browsers without scroll timelines show nothing. */
+.docs-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .docs-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      height: 2px;
+      background: linear-gradient(90deg, var(--brand), var(--accent) 55%, var(--accent-ink));
+      transform-origin: 0 50%;
+      animation: docs-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes docs-progress {
+      from { transform: scaleX(0); }
+    }
+  }
+}
+
+.docs-nav-panel {
+  --glass-opacity: 62%;
+}
+
+.docs-nav-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  overscroll-behavior: contain;
+  /* Fade the list out at both ends instead of cutting it. */
+  mask-image: linear-gradient(to bottom, transparent, #000 10px, #000 calc(100% - 18px), transparent);
+  padding-block: 8px 12px;
+}
+
+.docs-search-input {
+  border: 1px solid transparent;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.docs-search-input:focus {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* The parts of the docs: a pill slides under the chosen one. */
+.docs-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--background) 70%, transparent);
+  isolation: isolate;
+}
+
+.docs-tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--tabs));
+  border-radius: 8px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 70%, transparent), color-mix(in srgb, var(--brand) 38%, var(--sky-surface)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 4px 16px rgb(242 166 94 / 0.3);
+  translate: calc(var(--tab) * 100%) 0;
+}
+
+.docs-tab {
+  min-height: 32px;
+  padding-inline: 4px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: color 160ms ease;
+}
+
+.docs-tab:hover,
+.docs-tab[aria-pressed="true"] {
+  color: var(--foreground);
+}
+
+.docs-tab:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* A group or a page's chapters: closed content has no height. */
+.docs-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.docs-fold[data-open] {
+  grid-template-rows: 1fr;
+}
+
+.docs-nav-rail {
+  border-left: 1px solid var(--line);
+}
+
+.docs-nav-link {
+  position: relative;
+  display: block;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  color: var(--muted);
+  line-height: 1.35;
+  outline: none;
+  text-wrap: pretty;
+}
+
+.docs-nav-link::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.45rem;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(var(--accent), var(--accent-ink));
+  scale: 1 0;
+}
+
+.docs-nav-link:hover {
+  background: color-mix(in srgb, var(--lavender) 70%, transparent);
+  color: var(--foreground);
+}
+
+.docs-nav-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.docs-nav-link[aria-current="page"] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 34%, transparent), color-mix(in srgb, var(--brand) 8%, transparent));
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.docs-nav-link[aria-current="page"]::before {
+  scale: 1 1;
+}
+
+/* On this page: a rail with a marker that slides to the heading in view. */
+.docs-toc {
+  border-left: 1px solid var(--line);
+}
+
+.docs-toc-mark {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--accent), var(--accent-ink));
+  list-style: none;
+}
+
+
+
+.docs-pager:hover .docs-pager-arrow {
+  color: var(--accent-ink);
+}
+
+/* Callouts: a quote, such as one that opens with a bold label ("Legacy.", "Early."). */
+.docs-prose blockquote {
+  position: relative;
+  padding: 0.95em 1.15em 0.95em 1.4em;
+  border: 1px solid color-mix(in srgb, var(--accent-ink) 22%, var(--line));
+  border-radius: 12px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--accent-ink) 9%, transparent), transparent 70%), var(--sky-surface);
+  overflow: hidden;
+}
+
+.docs-prose blockquote::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(var(--accent), var(--accent-ink));
+}
+
+/* Reading width: about 75 characters a line; code and tables may use the whole column. */
+.docs-prose > :is(p, ul, ol, blockquote, h2, h3, h4) {
+  max-width: 44rem;
+}
+
+.docs-prose h2 {
+  margin-top: 2.9em;
+  padding-top: 1.1em;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.docs-prose > h2:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.docs-prose li > :is(.code-block, p, .table-wrap) {
+  margin-top: 0.8em;
+}
+
+.docs-prose li > p:first-child {
+  margin-top: 0;
+}
+
+.docs-prose ol > li::marker {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.docs-prose .code-block {
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgb(14 9 8 / 0.26);
+  transition: border-color 220ms ease, box-shadow 320ms ease;
+}
+
+.docs-prose .code-block:hover {
+  border-color: color-mix(in srgb, var(--line) 45%, var(--accent-ink));
+  box-shadow: 0 14px 40px -14px rgb(242 166 94 / 0.3);
+}
+
+.docs-prose .code-toolbar span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.55em;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 1px;
+}
+
+.docs-prose .code-toolbar button {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.docs-prose .code-toolbar button[data-done] {
+  border-color: var(--success-ink);
+  color: var(--success-ink);
+}
+
+.docs-prose pre {
+  background: color-mix(in srgb, var(--background) 55%, var(--surface));
+  color: #f4e8de;
+  tab-size: 4;
+}
+
+.tok-comment { color: #a8968e; font-style: italic; }
+.tok-string { color: #a8e6c1; }
+.tok-keyword { color: #f2a65e; }
+.tok-fn { color: #9fd4ff; }
+.tok-type { color: #f5cd8b; }
+.tok-attr { color: #f5be9d; }
+.tok-number { color: #ffb6b0; }
+
+.docs-prose tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.docs-prose tbody tr:hover {
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+}
+
+.docs-prose th {
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .docs-prose :target {
+    animation: docs-target 1.6s ease-out;
+  }
+
+  @keyframes docs-target {
+    from { background: color-mix(in srgb, var(--brand) 38%, transparent); box-shadow: 0 0 0 8px color-mix(in srgb, var(--brand) 38%, transparent); }
+    to { background: transparent; box-shadow: 0 0 0 8px transparent; }
+  }
+
+  .docs-tabs::before {
+    transition: translate 320ms cubic-bezier(0.22, 0.9, 0.3, 1.12);
+  }
+
+  .docs-fold {
+    transition: grid-template-rows 260ms cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+
+  .docs-nav-link {
+    transition: background-color 160ms ease, color 160ms ease, padding-left 200ms cubic-bezier(0.22, 0.9, 0.3, 1.2);
+  }
+
+  .docs-nav-link::before {
+    transition: scale 260ms cubic-bezier(0.22, 0.9, 0.3, 1.3);
+  }
+
+  .docs-nav-link:hover,
+  .docs-nav-link[aria-current="page"] {
+    padding-left: 0.9rem;
+  }
+
+  .docs-nav-section[data-switched] {
+    animation: docs-swap 260ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  }
+
+  @keyframes docs-swap {
+    from { opacity: 0; translate: 10px 0; }
+  }
+
+  .docs-toc-mark {
+    transition: translate 240ms cubic-bezier(0.22, 0.9, 0.3, 1.1), height 240ms ease;
+  }
+
+  .docs-pager-arrow {
+    transition: translate 240ms cubic-bezier(0.22, 0.9, 0.3, 1.3), color 160ms ease;
+  }
+
+  .docs-pager:hover .docs-pager-next { translate: 5px 0; }
+  .docs-pager:hover .docs-pager-prev { translate: -5px 0; }
+
+  .docs-source svg:last-child {
+    transition: translate 200ms ease;
+  }
+
+  .docs-source:hover svg:last-child {
+    translate: 2px -2px;
+  }
+
+  .docs-prose .code-toolbar button[data-done] {
+    animation: docs-pop 320ms cubic-bezier(0.22, 0.9, 0.3, 1.5);
+  }
+
+  @keyframes docs-pop {
+    40% { scale: 1.08; }
+  }
+
+  /* Blocks further down the page ease in as they scroll into view, where the browser can tie motion to scrolling. */
+  @supports (animation-timeline: view()) {
+    .docs-prose > :is(.code-block, .table-wrap, blockquote, figure) {
+      animation: docs-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    @keyframes docs-reveal {
+      from { opacity: 0.25; translate: 0 14px; scale: 0.985; }
+    }
+  }
+}
+
+/* ── Dawn: the sky behind every page, the hover light and the few glowing lines ── */
+
+@property --light {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* The original sunrise landscape is already textured and softened in the image asset. */
+.dawn {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #2c292b;
+}
+
+.dawn > * { position: absolute; inset: 0; }
+.dawn > picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+.dawn > .dawn-cats {
+  inset: auto clamp(-48px, -3vw, -24px) 11% auto;
+  width: clamp(300px, 27vw, 430px);
+  aspect-ratio: 5 / 2;
+  filter: blur(2px);
+}
+.dawn-cats :is(img,canvas) { display: block; width: 100%; height: 100%; }
+.dawn-cats canvas { position: absolute; inset: 0; opacity: 0; }
+.dawn-cats canvas[data-ready] { opacity: 1; }
+.dawn-cats:has(canvas[data-ready]) > img { opacity: 0; }
+.dawn-grass { transform-origin: center bottom; }
+@media (prefers-reduced-motion: no-preference) {
+  .dawn-sun { animation: sunrise-arrive 45s ease-out both; }
+  .dawn-grass { animation: meadow-wind 12s ease-in-out infinite; }
+  @keyframes sunrise-arrive { from { transform: translateY(22px); opacity: .8; } to { transform: translateY(-10px); opacity: 1; } }
+  @keyframes meadow-wind { 0%,100% { transform: skewX(-.65deg) translateX(-.2%); } 50% { transform: skewX(.65deg) translateX(.2%); } }
+}
+.dawn-shade {
+  /* A darker band behind the reading column keeps text readable; the sun and the cats stay bright at the edges. */
+  background:
+    linear-gradient(90deg, transparent 3%, #1e181c8c 20%, #1e181c8c 80%, transparent 97%),
+    linear-gradient(180deg, #241d2273, #241d2299 50%, #1e1c2047);
+}
+@media (max-width: 48rem) {
+  .dawn-shade {
+    background:
+      linear-gradient(180deg, #1e181c40 0%, #1e181c8c 32%, #1e181c8c 80%, transparent 96%),
+      linear-gradient(180deg, #241d2273, #241d2299 50%, #1e1c2047);
+  }
+}
+
+.fade-y {
+  mask-image: linear-gradient(transparent, #000 14%, #000 68%, transparent);
+}
+
+/* Text links: the underline fills in gold from the left. */
+.docs-lede a,
+.docs-prose a:not(.heading-link),
+.release-notes a,
+.sun-link {
+  text-decoration: none;
+  background:
+    linear-gradient(90deg, var(--accent), var(--accent-ink)) 0 100% / 0% 1.5px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 35%, transparent), color-mix(in srgb, currentColor 35%, transparent)) 0 100% / 100% 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-bottom: 1px;
+}
+
+:is(.docs-lede a, .docs-prose a:not(.heading-link), .release-notes a, .sun-link):hover {
+  color: #fbe2c4;
+  background-size: 100% 1.5px, 100% 1px;
+}
+
+/* The header's links: a short sunrise bar grows under the one pointed at, and stays under the current page. */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-ink), var(--accent), transparent);
+  opacity: 0;
+  scale: 0.2 1;
+}
+
+.nav-link:hover::after,
+.nav-link[aria-current="page"]::after {
+  opacity: 1;
+  scale: 1 1;
+}
+
+.nav-link[aria-current="page"]::after {
+  box-shadow: 0 0 8px rgb(242 166 94 / 0.6);
+}
+
+/* Main buttons: a warm glow and one pass of light across. */
+.sun-button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: linear-gradient(135deg, var(--brand), #c86a3c 60%, #e08e52);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 6px 22px -8px rgb(242 166 94 / 0.55);
+}
+
+.sun-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  translate: -110% 0;
+}
+
+.sun-button:hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 10px 32px -8px rgb(242 166 94 / 0.8), 0 0 0 1px rgb(250 215 180 / 0.35);
+}
+
+/* Avatars in the team lists: a ring that lights on hover. */
+.team-chip img {
+  box-shadow: 0 0 0 1.5px rgb(247 201 162 / 0.25);
+}
+
+.team-chip:hover img {
+  box-shadow: 0 0 0 2px var(--accent-ink), 0 0 18px rgb(242 166 94 / 0.55);
+}
+
+.docs-nav-link[aria-current="page"]::before {
+  box-shadow: 0 0 10px var(--neon);
+}
+
+:focus-visible {
+  outline-color: var(--neon);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-link::after {
+    transition: scale 320ms cubic-bezier(0.22, 0.9, 0.3, 1.2), opacity 200ms ease;
+  }
+
+  :is(.docs-lede a, .docs-prose a:not(.heading-link), .release-notes a, .sun-link) {
+    transition: background-size 380ms cubic-bezier(0.22, 0.9, 0.3, 1), color 200ms ease;
+  }
+
+  .sun-button {
+    transition: box-shadow 300ms ease, translate 260ms cubic-bezier(0.22, 0.9, 0.3, 1.24), scale 180ms ease-out;
+  }
+
+  .sun-button:hover::after {
+    translate: 110% 0;
+    transition: translate 750ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  .team-chip img {
+    transition: box-shadow 260ms ease, scale 300ms cubic-bezier(0.22, 0.9, 0.3, 1.4);
+  }
+
+  .team-chip:hover img {
+    scale: 1.08;
+  }
+}
+
+/* The footer rises out of the page: no edge, the night deepens into it and a dawn glow breathes along its top. */
+.footer-horizon {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--background) 40%, transparent), color-mix(in srgb, var(--background) 90%, transparent) 4rem);
+}
+
+.footer-frame {
+  width: calc(100% - clamp(1.5rem, 4vw, 4rem));
+  margin-block: 1.5rem 1rem;
+  border: 1px solid #ad7f5b78;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #8f604313, transparent 45%), #302725b8;
+  box-shadow: inset 0 0 0 5px #513d3180, inset 0 0 0 6px #d49b6b24, 0 16px 40px -24px #140e0dcc;
+}
+
+.footer-horizon::before,
+.footer-horizon::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* The dusk above the footer, so the page dissolves into it. */
+.footer-horizon::before {
+  inset: -10rem 0 100%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--background) 40%, transparent));
+}
+
+/* The glow: a sun just under the footer's top, warm in the middle, pink at the sides. */
+.footer-horizon::after {
+  top: -7rem;
+  left: 50%;
+  width: min(72rem, 130%);
+  height: 15rem;
+  translate: -50% 0;
+  background:
+    radial-gradient(28% 40% at 50% 55%, rgb(255 200 150 / 0.2), transparent 70%),
+    radial-gradient(50% 50% at 50% 55%, rgb(242 150 90 / 0.16), transparent 72%);
+  filter: blur(24px);
+  opacity: 0.85;
+  /* Its own layer: the blur is drawn once, and the animation only moves and fades it. */
+  will-change: translate, scale, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer-horizon::after {
+    animation: footer-glow 14s ease-in-out infinite alternate;
+  }
+
+  @keyframes footer-glow {
+    0% { opacity: 0.6; scale: 0.92 1; translate: -54% 0; }
+    50% { opacity: 1; scale: 1.06 1.1; }
+    100% { opacity: 0.7; scale: 0.96 1; translate: -46% 0; }
+  }
+}
+
+/* Reading surface: the page's text sits on its own glass sheet, so the sky never runs through a paragraph. */
+.docs-body {
+  padding: clamp(1.15rem, 3.2vw, 2.75rem);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgb(255 225 200 / 0.04), transparent 40%), color-mix(in srgb, var(--background) 74%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgb(255 228 205 / 0.08), 0 28px 70px -34px rgb(0 0 0 / 0.7);
+}
+
+/* Breathing room: blocks are set apart from the text around them, and lines and list items open up. */
+.docs-prose {
+  line-height: 1.75;
+}
+
+.docs-prose > * + * {
+  margin-top: 1.25em;
+}
+
+.docs-prose > :is(.code-block, .table-wrap, figure, blockquote) {
+  margin-block: 1.9em;
+}
+
+.docs-prose li + li,
+.docs-prose li > :is(ul, ol) {
+  margin-top: 0.6em;
+}
+
+.docs-prose h3 {
+  margin-top: 2.4em;
+}
+
+.docs-prose :not(pre) > code {
+  padding: 0.08em 0.4em;
+  border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  background: color-mix(in srgb, var(--lavender) 75%, transparent);
+}
+
+.room-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 20 / 11;
+  align-self: end;
+  border-radius: 3px;
+  box-shadow: 0 16px 30px -16px #140e0db3;
+}
+
+/* The frame overlays the art so the canvas and its cat hit areas keep the same coordinates. */
+.room-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border: clamp(6px, 1vw, 10px) solid;
+  border-color: #a57751 #604331 #4b3529 #886041;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #251d19, inset 0 0 0 3px #cc95633b, 0 0 0 1px #32241f, 0 1px 0 2px #c293643b;
+}
+
+.room-scene :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.room-scene canvas { position: absolute; inset: 0; opacity: 0; }
+.room-scene canvas[data-ready] { opacity: 1; }
+.cozy-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 20rem;
+}
+
+@media (max-width: 48rem) {
+  .cozy-heading { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cozy-heading .room-scene { max-width: 30rem; justify-self: end; margin-top: 1rem; }
+  .dawn > .dawn-cats { left: -12px; right: auto; width: min(82vw, 320px); bottom: 3%; transform: scaleX(-1); filter: blur(1px); }
+}
+
+.window-scene { container-type: size; }
+
+.window-scene :is(img, canvas) {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 0;
+  /* The curtain starts at 162/384 of the art: leave 32rem for the intro and gutter. */
+  width: min(100%, 160cqh, calc((100% - 32rem) * 384 / 222));
+  height: auto;
+  aspect-ratio: 8 / 5;
+  image-rendering: pixelated;
+}
+
+@media (min-width: 56.001rem) {
+  .font-display { letter-spacing: -0.025em; }
+}
+
+.window-scene canvas { opacity: 0; }
+.window-scene canvas[data-ready] { opacity: 1; }
+
+@media (max-width: 56rem) {
+  .window-scene :is(img, canvas) {
+    top: auto;
+    bottom: 0;
+    transform: none;
+    width: min(100%, 28rem);
+    aspect-ratio: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="paused"]) :is(.window-scene, .room-scene) canvas { transition: opacity 150ms; }
+}
+
+/* The footer's "Pause animations": every CSS animation holds where it is. */
+:root[data-motion="paused"] *,
+:root[data-motion="paused"] *::before,
+:root[data-motion="paused"] *::after {
+  animation-play-state: paused !important;
+}
+
+/* Small visitors live on real card edges; they never take space from the text. */
+#cat-visitors { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: clip; }
+.cat-visitor { position: absolute; pointer-events: none; z-index: 4; }
+.cat-visitor-button { display: block; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.cat-visitor-button:focus-visible, .window-cat-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.cat-visitor--peek { top: -47px; right: 1.25rem; width: 48px; height: 48px; overflow: hidden; }
+.cat-visitor--peek .cat-visitor-button { width: 48px; height: 48px; }
+.cat-visitor--walk { top: -51px; left: 0; width: 100%; height: 54px; overflow: hidden; }
+.cat-visitor--walk .cat-visitor-button { width: 72px; height: 54px; }
+.cat-visitor--fall { width: 72px; height: 54px; transform-origin: 50% 70%; }
+.cat-sprite { display: block; image-rendering: pixelated; background-repeat: no-repeat; pointer-events: none; }
+.cat-sprite--peek { width: 48px; height: 48px; background-size: 384px 48px; animation: cat-peek-frames 2s steps(8) infinite; }
+.cat-sprite--walk { width: 72px; height: 54px; background-size: 576px 54px; animation: cat-walk-frames 800ms steps(8) infinite; }
+.cat-sprite--hang { width: 72px; height: 54px; background-size: 72px 54px; }
+@keyframes cat-peek-frames { to { background-position-x: -384px; } }
+@keyframes cat-walk-frames { to { background-position-x: -576px; } }
+.cat-visitor[data-hold="true"] *, .cat-visitor[data-petted] * { animation-play-state: paused !important; }
+.cat-visitor--balloon { position: absolute; right: clamp(12px, 3vw, 48px); bottom: 14px; width: 90px; height: 160px; }
+.cat-balloon-button { position: absolute; top: 0; left: 19px; width: 52px; height: 68px; }
+.cat-visitor--balloon .cat-sprite { position: absolute; top: 106px; left: -10px; }
+.cat-balloon { position: absolute; inset: 0; border: 1px solid #efb391; border-radius: 50% 50% 46% 46%; background: radial-gradient(ellipse at 30% 25%, #ffc39b, #d96d48 55%, #a94736); box-shadow: inset -5px -5px 0 #a9473626; }
+.cat-balloon::after { content: ""; position: absolute; bottom: -5px; left: 21px; border-inline: 4px solid transparent; border-bottom: 6px solid #d96d48; }
+.cat-balloon-string { position: absolute; top: 70px; left: 45px; height: 62px; width: 1px; background: #e4c7a5; transform: rotate(-4deg); transform-origin: top; }
+.cat-visitor[data-popped] .cat-balloon, .cat-visitor[data-popped] .cat-balloon-string { visibility: hidden; }
+.cat-visitor[data-popped]::after { content: "!"; position: absolute; bottom: 33px; left: 55px; color: var(--accent-ink); font-weight: 600; }
+.window-cat-hit { position: absolute; z-index: 3; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; }
+.cat-reply { position: absolute; bottom: calc(100% - 8px); left: 50%; transform: translateX(-50%); display: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px 12px 12px 2px; background: var(--surface); color: var(--foreground); font-size: 13px; white-space: nowrap; }
+.window-cat-hit[data-reacting] .cat-reply { display: block; }
+@media (prefers-reduced-motion: reduce) { .cat-visitor { display: none; } }
+
+/* Native document transitions preserve the header and docs navigation. */
+.site-header { view-transition-name: site-header; }
+.docs-page > article { view-transition-name: docs-article; }
+.docs-nav-panel { view-transition-name: docs-sidebar; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  /* The old page stays put under the new one, so nothing dark ever shows between them. */
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) { animation: page-arrive 220ms ease-out both; }
+  ::view-transition-old(docs-article) { animation: page-leave 100ms ease-out both; }
+  ::view-transition-new(docs-article) { animation: docs-arrive 200ms ease-out both; }
+  ::view-transition-group(site-header), ::view-transition-group(docs-sidebar) { animation-duration: 0s; }
+  ::view-transition-old(docs-article):only-child, ::view-transition-old(docs-sidebar):only-child { animation: none; opacity: 0; }
+  @keyframes page-leave { to { opacity: 0; } }
+  @keyframes page-arrive { from { opacity: 0; } }
+  @keyframes docs-arrive { from { opacity: 0; transform: translateY(7px); } }
+}
+:root[data-motion="paused"]::view-transition-group(*),
+:root[data-motion="paused"]::view-transition-old(*),
+:root[data-motion="paused"]::view-transition-new(*) { animation: none !important; }
+.site-header { max-width: 72rem; margin-inline: auto; border-radius: 20px; background: #362c2ff2; box-shadow: 0 5px 24px #1b13152b; }
+.site-header[data-retracted] { transform: translateY(calc(-100% - 24px)); }
+.site-header:has(:focus-visible) { transform: translateY(0); }
+.site-header .nav-link { border-radius: 999px; padding: 8px 12px; }
+.site-header .nav-link[aria-current="page"] { background: #f4b98c15; color: var(--accent-ink); }
+.site-header .nav-link::after { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="paused"]) .site-header { transition: transform 220ms ease, background-color 160ms ease; }
+}
+@media (max-width: 48rem) {
+  .glass-panel, .docs-body { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .site-header { background: #362c2f; }
+  .footer-horizon::after { animation: none; filter: none; }
+}
+
+/* A browser drawing without the GPU (<html class="slow-renderer">, components/renderer.ts): a software compositor
+   redraws the full-window meadow, the backdrop blurs and the footer glow every frame, and the entrance animations
+   wait on those frames. Text shows at once, the scenery holds still and the blurs go, as on phones. */
+.slow-renderer :is(.rise, .reveal, .glass-enter, .dawn-sun, .dawn-grass),
+.slow-renderer .footer-horizon::after {
+  animation: none;
+}
+.slow-renderer :is(.glass-panel, .docs-body) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.slow-renderer .site-header { background: #362c2f; }
+.slow-renderer .footer-horizon::after { filter: none; will-change: auto; }
+.slow-renderer .cat-visitor { display: none; }
+.slow-renderer::view-transition-group(*),
+.slow-renderer::view-transition-old(*),
+.slow-renderer::view-transition-new(*) { animation: none !important; }
+.skip-link { position: fixed; z-index: 100; left: 1rem; top: 1rem; padding: 12px 18px; border-radius: 10px; background: var(--foreground); color: var(--background); font-weight: 600; transform: translateY(-160%); }
+.skip-link:focus { transform: translateY(0); }
+#cat-visitors { z-index: 40; }
+
+/* The phone menu unfolds from the header, its rows following one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="paused"]) .mobile-menu { animation: menu-open 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: top center; }
+  :root:not([data-motion="paused"]) .mobile-menu li { animation: menu-row 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  :root:not([data-motion="paused"]) .mobile-menu li:nth-child(2) { animation-delay: 30ms; }
+  :root:not([data-motion="paused"]) .mobile-menu li:nth-child(3) { animation-delay: 60ms; }
+  :root:not([data-motion="paused"]) .mobile-menu li:nth-child(4) { animation-delay: 90ms; }
+  :root:not([data-motion="paused"]) .mobile-menu li:nth-child(5) { animation-delay: 120ms; }
+  :root:not([data-motion="paused"]) .mobile-menu li:nth-child(6) { animation-delay: 150ms; }
+  :root:not([data-motion="paused"]) .mobile-menu li:nth-child(n+7) { animation-delay: 180ms; }
+  @keyframes menu-open { from { opacity: 0; transform: translateY(-8px) scaleY(0.96); } }
+  @keyframes menu-row { from { opacity: 0; transform: translateY(-6px); } }
+}
+
+/* The Releases count: shown from the first frame by public/unseen.js, kept current by the header. */
+.unseen-badge { display: none; }
+:root[data-unseen] .unseen-badge { display: inline-flex; counter-reset: unseen var(--unseen); }
+:root[data-unseen] .unseen-badge::after { content: counter(unseen); }
+:root[data-unseen="9+"] .unseen-badge::after { content: "9+"; }
+

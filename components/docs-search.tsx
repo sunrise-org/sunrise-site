@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { DocIndexEntry, DocSection } from "@/components/docs-data";
 import { SearchIcon } from "@/components/icons";

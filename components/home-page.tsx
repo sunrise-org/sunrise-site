@@ -1,10 +1,11 @@
 import { About } from "@/components/about";
 import { Community } from "@/components/community";
-import { Contributors } from "@/components/contributors";
 import { getReleases } from "@/components/github-releases";
 import { Hero } from "@/components/hero";
+import { HomeRoadmap } from "@/components/home-roadmap";
 import { getMessages, type Locale } from "@/components/i18n";
 import { JsonLd } from "@/components/json-ld";
+import { ModCode } from "@/components/mod-code";
 import { DOWNLOAD_URL, GITHUB_URL, UPSTREAM_URL } from "@/components/links";
 import { Parity } from "@/components/parity";
 import {
@@ -31,10 +32,10 @@ const SCREENSHOTS = [
 export async function HomePage({ locale }: { locale: Locale }) {
   const { meta } = getMessages(locale);
   const releases = await getReleases();
-  const game = releases?.find((r) => r.kind === "horizon");
+  const game = releases?.find((r) => r.kind === "stable");
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <JsonLd
         data={{
           "@graph": [
@@ -74,7 +75,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               screenshot: SCREENSHOTS,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               isAccessibleForFree: true,
-              license: "https://opensource.org/license/mit",
+              license: { "@type": "CreativeWork", name: "PolyForm Shield 1.0.0", identifier: "PolyForm-Shield-1.0.0", url: "https://polyformproject.org/licenses/shield/1.0.0/" },
               author: AUTHOR,
               isBasedOn: {
                 "@type": "SoftwareApplication",
@@ -89,8 +90,9 @@ export async function HomePage({ locale }: { locale: Locale }) {
       />
       <Hero locale={locale} />
       <About locale={locale} />
+      <ModCode locale={locale} />
+      <HomeRoadmap locale={locale} />
       <Community locale={locale} />
-      <Contributors locale={locale} />
       <Parity locale={locale} />
     </main>
   );

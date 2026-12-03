@@ -33,7 +33,7 @@ export type Application = {
   revoked?: { at: Stamp; result?: { error?: string } } | null;
   result?: { granted?: boolean; dmSent?: boolean; error?: string } | null;
   githubManual?: boolean;
-  contributor?: { login: string; verified?: boolean; merged?: number | null; prs?: { url: string; title: string; number: number }[] } | null;
+  contributor?: { login: string; verified?: boolean } | null;
   questions?: { id: string; label: string }[];
   answers?: Record<string, string>;
   audit?: { at: Stamp; by: string; action: string; choice?: Choice; note?: string }[];
@@ -42,7 +42,6 @@ export type Application = {
 
 export type Column = "todo" | "doing" | "done";
 export type Card = { id: string; title: string; column: Column; owner?: string | null; note?: string; link?: string; updatedAt?: Stamp };
-export type WorkCard = { kind?: string; number?: number | string; title: string; url?: string | null; people?: ({ name?: string; login?: string } | null)[] };
 export type TeamItem = {
   id: string;
   title: string;
@@ -70,13 +69,11 @@ export type Decision = {
 export type Overview = {
   people: People;
   cards: Record<Column, Card[]>;
-  board?: { columns?: { name: string; cards?: WorkCard[] }[] } | null;
   roadmap: { areas?: { id: string; name: string }[]; team?: TeamItem[]; public?: PublicItem[]; available?: boolean };
   decisions?: Decision[];
 };
 
-// Which dashboards this browser last signed in to, so the hub can show their tabs without asking Kira on every visit.
-// Only a hint for links: every dashboard checks the session itself.
+// Which dashboards this browser last signed in to: only a hint for the hub's tabs, every dashboard checks the session.
 const STAFF_HINT = "hub:staff";
 const hintListeners = new Set<() => void>();
 

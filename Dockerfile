@@ -1,25 +1,8 @@
-FROM node:24-bookworm-slim AS build
-WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
-COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
-ARG GITHUB_TOKEN
-ARG SITE_URL
-ENV SITE_URL=$SITE_URL
-RUN npm run build
-
-FROM node:24-bookworm-slim
-WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 HOSTNAME=0.0.0.0
-COPY --from=build --chown=node:node /app/.next/standalone ./
-COPY --from=build --chown=node:node /app/.next/static ./.next/static
-COPY --from=build --chown=node:node /app/public ./public
-COPY --from=build --chown=node:node /app/content ./content
-COPY --from=build --chown=node:node /app/assets ./assets
-COPY --from=build --chown=node:node /app/scripts/perf-validate.mjs ./scripts/perf-validate.mjs
-COPY --from=build --chown=node:node /app/lib/perf/generated/horizon_perf.js ./lib/perf/generated/horizon_perf.js
-RUN mkdir -p .data && chown node:node .data
-USER node
+# The pages exactly as built: npm run build, then docker build . (CI builds from deploy.yml's own dist/).
+FROM caddy:2.11.9-alpine
+ENV XDG_CONFIG_HOME=/tmp/caddy/config XDG_DATA_HOME=/tmp/caddy/data
+COPY dist /srv/site
+COPY Caddyfile /etc/caddy/Caddyfile
+USER 1000:1000
 EXPOSE 8080
-CMD ["node", "server.js"]
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

@@ -1,0 +1,15 @@
+---
+import Page from "@/src/layouts/Page.astro";
+import * as route from "@/routes/docs-index";
+import { routeElement, routeMetadata } from "@/lib/route";
+import { renderPage } from "@/lib/render";
+import "@/styles/docs.css";
+import { createElement } from "react";
+import DocsLayout from "@/routes/docs-layout";
+
+const params = {};
+const metadata = await routeMetadata(route, params);
+const body = await renderPage(createElement(DocsLayout, { children: routeElement(route, params) }), Astro.url.pathname, "en");
+---
+
+<Page locale="en" metadata={metadata} body={body} />

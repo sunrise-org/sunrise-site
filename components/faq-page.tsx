@@ -1,14 +1,14 @@
-import Link from "next/link";
+import Link from "@/components/link";
+import { RoomScene } from "@/components/room-scene";
 import type { ReactNode } from "react";
-import { GAME_REF, GAME_REPO, GAME_URL } from "@/components/game-repo";
+import { GAME_REF, GAME_REPO, GAME_URL, ISSUES_URL } from "@/components/game-repo";
 import { getMessages, rich, type Locale } from "@/components/i18n";
 import { format, localePath } from "@/components/i18n-text";
 import { JsonLd } from "@/components/json-ld";
 import { UPSTREAM_URL } from "@/components/links";
 import { absolute } from "@/components/site";
-import { BOARD_URL } from "@/lib/api-gaps/links";
 
-const LINK = "sun-link text-[#ffd2e4]";
+const LINK = "sun-link text-[#fbe2c4]";
 
 const plain = (text: string) => text.replace(/<\/?\w+>/g, "");
 
@@ -35,7 +35,7 @@ export function FaqPage({ locale }: { locale: Locale }) {
   const items = t.items.map((item) => ({ q: item.q, a: format(item.a, values) }));
 
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <JsonLd
         data={{
           "@type": "FAQPage",
@@ -48,31 +48,40 @@ export function FaqPage({ locale }: { locale: Locale }) {
           })),
         }}
       />
-      <article className="mx-auto w-full max-w-3xl px-6 pt-32 pb-20 text-[16px] leading-relaxed text-pretty text-white/70 sm:pt-40 sm:pb-28 lg:px-10">
-        <p className="text-sm font-medium text-white/60">{t.kicker}</p>
-        <h1 className="mt-4 font-display text-[clamp(2.25rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-white">
-          <span className="block">{t.titleA}</span>
-          <span className="text-accent block pb-1">{t.titleB}</span>
-        </h1>
-        <p className="mt-6 text-lg text-white/70">{t.lead}</p>
+      <article className="mx-auto w-full max-w-6xl px-6 pt-32 pb-20 text-[16px] leading-relaxed text-pretty text-white/70 sm:pt-40 sm:pb-28 lg:px-10">
+        <div className="cozy-heading">
+          <div>
+            <p className="text-sm font-medium text-white/60">{t.kicker}</p>
+            <h1 className="mt-4 font-display text-[clamp(2.25rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-white">
+              <span className="block">{t.titleA}</span>
+              <span className="text-accent block pb-1">{t.titleB}</span>
+            </h1>
+            <p className="mt-6 text-lg text-white/70">{t.lead}</p>
+          </div>
+          <RoomScene kind="faq" locale={locale} />
+        </div>
 
-        {items.map((item) => (
-          <section key={item.q} className="glass-panel soft-press mt-6 rounded-2xl border border-line/60 px-6 py-6 first-of-type:mt-12 sm:px-8 sm:py-7">
-            <h2 className="font-display text-[1.45rem] leading-tight font-semibold tracking-[-0.02em] text-white">{item.q}</h2>
-            <p className="mt-4">
-              {rich(item.a, {
-                horizon: out(UPSTREAM_URL),
-                releases: inSite("/releases"),
-                source: out(`${GAME_URL}/tree/${GAME_REF}`),
-                mods: inSite("/mods"),
-                apigaps: inSite("/api-gaps"),
-                issues: out(`${GAME_URL}/issues`),
-                board: out(BOARD_URL),
-                privacy: inSite("/privacy"),
-              })}
-            </p>
-          </section>
-        ))}
+        <div className="mx-auto mt-10 max-w-3xl">
+          {items.map((item) => (
+            <section key={item.q} className="glass-panel soft-press relative mt-6 rounded-2xl border border-line/60 px-6 py-6 sm:px-8 sm:py-7">
+              <h2 className="font-display text-[1.45rem] leading-tight font-semibold tracking-[-0.02em] text-white">{item.q}</h2>
+              <p className="mt-4">
+                {rich(item.a, {
+                  horizon: out(UPSTREAM_URL),
+                  releases: inSite("/releases"),
+                  source: out(`${GAME_URL}/tree/${GAME_REF}`),
+                  mods: inSite("/mods"),
+                  apigaps: inSite("/development"),
+                  issues: out(`${GAME_URL}/issues`),
+                  board: out(ISSUES_URL),
+                  privacy: inSite("/privacy"),
+                  licence: out("https://polyformproject.org/licenses/shield/1.0.0"),
+                  docs: inSite("/docs/modding"),
+                })}
+              </p>
+            </section>
+          ))}
+        </div>
       </article>
     </main>
   );

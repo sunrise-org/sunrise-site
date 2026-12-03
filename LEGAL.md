@@ -23,11 +23,15 @@ cookies. The only requests to other hosts are the browser's calls to `api.github
 | File | Source | Licence |
 | --- | --- | --- |
 | Geist and Geist Mono (body text and code, `app/layout.tsx`) | Geist by The Geist Project Authors (github.com/vercel/geist-font), through `next/font/google` | SIL Open Font License 1.1 |
-| Sora (headings, `components/site-shell.tsx`) | Sora by The Sora Project Authors (github.com/sora-xor/sora-font), through `next/font/google` | SIL Open Font License 1.1 |
+| Fraunces (previous display face) | Fraunces by The Fraunces Project Authors (github.com/undercasetype/Fraunces), through `@fontsource-variable/fraunces` | SIL Open Font License 1.1 |
+| Inter (headings and body text, `site/src/layouts/Document.astro`) | Inter by The Inter Project Authors (github.com/rsms/inter), through `@fontsource-variable/inter` | SIL Open Font License 1.1 |
 | `assets/fonts/BricolageGrotesque-Medium.ttf`, `BricolageGrotesque-SemiBold.ttf` (share cards, `components/og-card.tsx`) | Bricolage Grotesque 1.001, as published on Google Fonts | SIL Open Font License 1.1, shipped as `assets/fonts/OFL-BricolageGrotesque.txt` |
 
 The fonts are self-hosted: `next/font` downloads them when the site is built and serves them from playsunrise.net, so
 browsers fetch nothing from a font service.
+
+Team profile pictures in `site/dist/avatars/*.webp` are resized copies of the team's public GitHub profiles.
+They link to those profiles; rights remain with their owners.
 
 ## Icons and the social preview
 
@@ -35,6 +39,8 @@ browsers fetch nothing from a font service.
 | --- | --- | --- |
 | `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png`, `cdn.playsunrise.net/site/icon-192.png`, `cdn.playsunrise.net/site/icon-512.png`, `cdn.playsunrise.net/site/perf/sunrise-64.png` | Sunrise's mark (sun and three sparks over an indigo ground bar), drawn on a 16×16 pixel grid by the Sunrise project | The Sunrise project's original work |
 | `public/og.png` | Rendered by `scripts/shots.mjs` from `public/og.html`: the mark, a headline and the faint wordmark, in Geist | MIT for the layout; the fonts as listed here |
+| `site/art/*.ts`, `site/public/art/*.png` | Sunrise's morning window, cats, crab, reading room, desk, workbench and room furnishings, drawn in code by the Sunrise project; the PNGs are rendered from it by `site/scripts/window-stills.mjs` | The Sunrise project's original work |
+| `site/art/dawn-landscape.ts`, `site/public/art/dawn-*.webp` | Original Sunrise landscape with a rising sun, layered ridges, trees, meadow and the Siamese/tabby pair; rendered from code by `site/scripts/dawn-stills.mjs` | The Sunrise project's original work |
 
 No Minecraft logo or wordmark appears anywhere on the site, in images or as text styling.
 GitHub and Discord appear only as plain text links, without their logos.
@@ -83,13 +89,6 @@ They show only Horizon's own interface (MIT) and a default player head.
 The parity table is generated from Horizon's README, and the patch notes
 come from Horizon's GitHub releases: Horizon's own text, MIT. The documentation
 (`docs/*.md` in this folder, served under `/docs`) is Horizon's own text, MIT.
-
-## Contributors
-
-The Contributors block lists the GitHub accounts that have committed to Horizon: login,
-commit count and profile link, from GitHub's API. Their avatars are not stored in this repository;
-the visitor's browser loads them from `avatars.githubusercontent.com`, each one the picture its
-owner chose for their GitHub account. Bots are left out.
 
 ## Performance viewer
 

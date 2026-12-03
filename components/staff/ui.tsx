@@ -2,19 +2,18 @@
 
 import { Component, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { safeLink } from "@/components/staff/api";
+import { areaClass, button, cardClass, inputClass, linkClass, primaryClass } from "@/components/ui-classes";
 
-export const FIELD =
-  "w-full rounded-lg bg-lavender px-3.5 text-[15px] text-foreground placeholder:text-muted outline-none transition-colors focus:bg-lavender focus-visible:ring-2 focus-visible:ring-accent";
-export const INPUT = `${FIELD} h-10`;
-export const AREA = `${FIELD} py-2.5 leading-relaxed`;
-const BASE = "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50";
-export const PRIMARY = `${BASE} h-10 bg-sky-surface px-4 text-sm text-foreground hover:bg-accent/25`;
+export const INPUT = inputClass;
+export const AREA = areaClass;
+const BASE = button;
+export const PRIMARY = primaryClass;
 export const PRIMARY_SM = `${BASE} h-8 bg-sky-surface px-3 text-[13px] text-foreground hover:bg-accent/25`;
 export const SECONDARY = `${BASE} h-10 bg-lavender px-4 text-sm text-foreground hover:bg-sky-surface`;
 export const SECONDARY_SM = `${BASE} h-8 bg-lavender px-3 text-[13px] text-foreground hover:bg-sky-surface`;
 export const GHOST_SM = `${BASE} h-8 px-2.5 text-[13px] text-muted hover:bg-lavender hover:text-foreground`;
-export const CARD = "rounded-2xl bg-surface p-5 sm:p-6";
-export const LINK = "text-accent-ink underline decoration-accent/40 underline-offset-4 transition-colors hover:text-foreground";
+export const CARD = cardClass;
+export const LINK = linkClass;
 export const BADGE = "inline-flex items-center rounded-md bg-lavender px-2 py-0.5 text-xs font-medium text-muted";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {

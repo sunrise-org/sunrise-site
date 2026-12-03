@@ -3,15 +3,13 @@
   {"group": "Community", "section": "Overview", "pages": ["faq", "contributing"]},
   {"group": "Get started", "section": "Play", "pages": ["install", "settings", "multiplayer"]},
   {"group": "Mods and packs", "section": "Play", "pages": ["mods", "modpacks"]},
-  {"group": "Servers and tools", "section": "Play", "pages": ["hosting", "performance", "agents"]},
+  {"group": "Servers and tools", "section": "Play", "pages": ["hosting", "performance"]},
   {"group": "Help", "section": "Play", "pages": ["troubleshooting"]},
-  {"group": "Start here", "section": "Modding", "pages": ["make-a-mod", "how-mods-work"]},
-  {"group": "Tutorials", "section": "Modding", "pages": ["build-your-first-block", "mod-code"]},
-  {"group": "Recipes", "section": "Modding", "pages": ["recipes", "recipes-blocks", "recipes-block-entities", "recipes-items", "recipes-entities", "recipes-crafting", "recipes-loot", "recipes-tags", "recipes-worldgen", "recipes-events", "recipes-commands", "recipes-menus", "recipes-sounds-particles", "recipes-networking", "recipes-saved-data"]},
-  {"book": "modding", "section": "Modding", "parts": ["How-to"], "group": "How to do it"},
-  {"group": "Ship it", "section": "Modding", "pages": ["test-a-mod", "publish-a-mod"]},
-  {"group": "Reference", "section": "Modding", "pages": ["mod-manifest", "mod-data", "what-changed"]},
   {"book": "modding", "section": "Modding"},
+  {"group": "Ship it", "section": "Modding", "pages": ["publish-a-mod"]},
   {"group": "Overview", "section": "API", "pages": ["apis", "api", "api/stability"]},
-  {"group": "Reference", "section": "API", "pages": ["api/mod-index", "api/server", "api/server-reference", "api/agent-control", "api/launcher", "api/data-formats", "api/shaders"]}
+  {"group": "Servers and automation", "section": "API", "pages": ["api/server", "api/server-reference", "api/engine-command", "api/agent-control"]},
+  {"group": "Launch and installation", "section": "API", "pages": ["api/launcher", "api/launch", "api/launch-guide", "api/launch-reference", "api/prepare-extras", "api/release-file"]},
+  {"group": "Packs and data", "section": "API", "pages": ["api/mod-index", "api/port-pack", "api/data-formats"]},
+  {"group": "Shaders", "section": "API", "pages": ["api/shaders", "api/shaders-reference", "api/shaders-reference-0.2"]}
 ]

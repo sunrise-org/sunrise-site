@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
+import { GAME_URL } from "@/components/game-repo";
 import { useState, type FormEvent } from "react";
-import { api, left, safeGithubUrl, when, type Application, type Choice, type Dashboard, type People } from "@/components/staff/api";
+import { api, left, when, type Application, type Choice, type Dashboard, type People } from "@/components/staff/api";
 import { AREA, BADGE, Empty, Field, GHOST_SM, Guard, LINK, Lines, PRIMARY, SECONDARY, Status } from "@/components/staff/ui";
 
 export const ROLE: Record<string, string> = { mod: "Mod", support: "Support", team: "Sunrise Team" };
@@ -13,9 +14,9 @@ const ACTION: Record<string, string> = {
   "ballot-changed": "changed their vote",
   recused: "recused themselves",
   extended: "not enough votes: 48 more hours",
-  stalled: "still not enough votes: sent to Ludovic",
-  "to-owner": "too few active voters: sent to Ludovic",
-  passed: "the vote passed: Ludovic's 12-hour veto window opened",
+  stalled: "still not enough votes: sent to the owners",
+  "to-owner": "too few active voters: sent to the owners",
+  passed: "the vote passed: a 12-hour window opened before it takes effect",
   veto: "vetoed it",
   accepted: "accepted",
   declined: "declined",
@@ -25,20 +26,20 @@ const ACTION: Record<string, string> = {
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const person = (people: People, id: string) => (id === "vote" ? "The vote" : people[id] || "A former member");
 
-export function standing(a: Application, now = Date.now()) {
+function standing(a: Application, now = Date.now()) {
   const v = a.vote;
   if (a.status === "open") {
     const votes = v.needed > 0 ? `${v.cast} of ${v.quorum} votes needed` : `${plural(v.cast, "vote")}, enough`;
     return `${votes} · closes in ${left(v.closesAt, now)}${v.extended ? " (extended once)" : ""}`;
   }
-  if (a.status === "veto-window") return `Passed · goes through in ${left(a.veto?.until ?? now, now)} unless Ludovic vetoes it`;
-  if (a.status === "stalled") return "Not enough votes, even after 48 more hours · Ludovic decides";
-  if (a.status === "owner") return "Too few active voters · Ludovic decides";
+  if (a.status === "veto-window") return `Passed · goes through in ${left(a.veto?.until ?? now, now)} unless it is vetoed`;
+  if (a.status === "stalled") return "Not enough votes, even after 48 more hours · the owners decide";
+  if (a.status === "owner") return "Too few active voters · the owners decide";
   if (a.status === "accepted") return `Accepted ${when(a.decidedAt)}${a.revoked ? ` · role taken back ${when(a.revoked.at)}` : ""}`;
   return `Declined ${when(a.decidedAt)}`;
 }
 
-export function yourPart(a: Application) {
+function yourPart(a: Application) {
   const v = a.vote;
   if (a.owner && a.status === "veto-window") return "Approve it now, veto it, or let it go through.";
   if (a.owner && (a.status === "stalled" || a.status === "owner")) return "Your decision: accept or decline.";
@@ -60,37 +61,17 @@ export async function ownerAct(dashboard: Dashboard, id: string, action: string,
   return true;
 }
 
-function Prs({ prs }: { prs?: { url: string; title: string; number: number }[] }) {
-  return (
-    <>
-      {(prs ?? []).map((p, i) => {
-        const href = safeGithubUrl(p.url);
-        return (
-          <span key={`${p.number}-${i}`}>
-            {i > 0 && " · "}
-            {href ? (
-              <a href={href} title={p.title} rel="noreferrer" className={LINK}>
-                #{p.number}
-              </a>
-            ) : (
-              `#${p.number}`
-            )}
-          </span>
-        );
-      })}
-    </>
-  );
-}
-
 function Contributor({ c }: { c: Application["contributor"] }) {
   if (!c) return null;
   if (!c.verified) return <span className={BADGE}>GitHub: {c.login} (not verified)</span>;
   return (
     <span className={`${BADGE} bg-[#8be0b4]/15 text-success-ink`}>
-      Contributor · {c.merged == null ? "pull requests unknown" : plural(c.merged, "merged PR")}
+      Contributor
     </span>
   );
 }
+
+const prsUrl = (login: string) => `${GAME_URL}/pulls?q=is%3Apr+author%3A${encodeURIComponent(login)}`;
 
 function Ballot({ a, dashboard, onDone }: { a: Application; dashboard: Dashboard; onDone: () => Promise<void> }) {
   const [status, setStatus] = useState("");
@@ -196,11 +177,6 @@ function More({ a, people, dashboard, onDone }: { a: Application; people: People
         ) : a.status === "open" ? (
           <p className="text-muted">{a.owner ? "Who voted what shows here when the vote closes." : "The others' votes show here once you vote (or when the vote closes)."}</p>
         ) : null}
-        {(a.contributor?.prs?.length ?? 0) > 3 && (
-          <p>
-            More pull requests: <Prs prs={a.contributor?.prs?.slice(3)} />
-          </p>
-        )}
         {!a.contributor && <p className="text-muted">No GitHub account linked on Discord.</p>}
         {v.canVote && (
           <p className="flex flex-wrap items-center gap-2">
@@ -235,7 +211,7 @@ function ApplicationCard({ a, people, dashboard, onDone }: { a: Application; peo
   const tally = a.vote.tally || a.tally;
   const r = a.result;
   const notes: string[] = [];
-  if (a.githubManual && ["veto-window", "accepted"].includes(a.status)) notes.push("Accepting gives only the Discord role: GitHub organisation access is Ludovic's to give, by hand.");
+  if (a.githubManual && ["veto-window", "accepted"].includes(a.status)) notes.push("Accepting gives only the Discord role: GitHub organisation access is given separately.");
   if (r && a.status === "accepted" && !r.granted) notes.push(`The role was not given${r.error ? `: ${r.error}` : ""}.`);
   if (r && r.dmSent === false) notes.push(`The DM was not sent${r.error ? `: ${r.error}` : ""}.`);
   if (a.revoked?.result?.error) notes.push(`Taking the role back: ${a.revoked.result.error}.`);
@@ -246,10 +222,10 @@ function ApplicationCard({ a, people, dashboard, onDone }: { a: Application; peo
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <span className={BADGE}>{ROLE[a.role] ?? a.role}</span>
           <Contributor c={a.contributor} />
-          {a.contributor?.verified && a.contributor.prs?.length ? (
-            <span className="text-muted">
-              <Prs prs={a.contributor.prs.slice(0, 3)} />
-            </span>
+          {a.contributor?.verified && a.contributor.login ? (
+            <a href={prsUrl(a.contributor.login)} rel="noreferrer" className={LINK}>
+              Their pull requests on GitHub
+            </a>
           ) : null}
         </p>
       </header>
@@ -317,7 +293,7 @@ export function Applications({ apps, people, dashboard, onDone }: { apps: Applic
           </Guard>
         ))
       ) : (
-        <Empty>No application waiting. New ones appear here when someone sends the form from /apply.</Empty>
+        <Empty>No application waiting.</Empty>
       )}
       {done.length > 0 && (
         <details className="pt-2">

@@ -1,10 +1,8 @@
 # Host a server
 
-`horizon-server` runs a Minecraft: Java Edition 26.3 server with Sunrise's own game as the engine. It is one native program: no Java, one settings file, a web panel and backups. Vanilla 26.3 clients and Sunrise clients can join it.
+`sunrise-server` runs a Minecraft: Java Edition 26.3 server with Sunrise's own game as the engine. It is one native program: no Java, one settings file, a web panel and backups. Vanilla 26.3 clients and Sunrise clients can join it.
 
-There are two ways to run one. The launcher's **Servers** page does everything with buttons and no commands. The command line is for a VPS or a headless machine. Both run the same program and keep the same folder.
-
-> The **Servers** page is in the launcher since version 0.15. The launcher updates itself, so open it once to get it.
+There are two ways to run one. The launcher's **Host** page does everything with buttons and no commands. The command line is for a VPS or a headless machine. Both run the same program and keep the same folder.
 
 ## Before you start
 
@@ -12,9 +10,9 @@ There are two ways to run one. The launcher's **Servers** page does everything w
 - **Servers check Minecraft accounts by default**, as vanilla's do: every player signs in with a Microsoft account, Sunrise and vanilla players alike. A server that doesn't (offline mode) lets anyone who can reach it join under any name. Keep such a server on your network or a VPN such as Tailscale, and use a whitelist ("Friends only" in the launcher).
 - Nothing of Mojang's is downloaded or shipped with the server.
 
-## From the launcher: the Servers page
+## From the launcher: the Host page
 
-**Servers** is in the launcher's top navigation, between **Modpacks** and **Patch notes**. The **Play** page also has a **Host a server** button that leads there.
+Choose **Servers** in the launcher's navigation, then **Host**.
 
 ### Create a server
 
@@ -37,8 +35,8 @@ Everything has a default, so ticking the EULA and choosing **Create** makes a fr
 Open the server with **Open** on its row. At the top, a line says whether it is Stopped, Starting, Running, Restarting, Stopping or Updating, with how long it has been up. Then:
 
 - **Start** and **Stop**, and **Restart**.
-- **Open the web panel** and **Open the folder**.
-- Four tiles: **Players online**, **TPS** (20 is full speed), **MSPT** (how long a tick takes) and **RAM**.
+- **Web panel** and **Open folder**.
+- Four tiles: **Players**, **TPS** (20 is full speed), **Tick time** and **Memory**.
 - Four tabs: **Overview**, **Players**, **Settings** and **Backups**.
 
 The **Overview** tab has the server's console, with a command line: type a command and press Enter. If the game crashes, the launcher restarts it by itself and says so ("The game crashed N times and was restarted by itself").
@@ -90,67 +88,72 @@ On Linux (x86-64) and macOS (Apple Silicon or Intel):
 curl -fsSL https://raw.githubusercontent.com/sunrise-org/sunrise/main/packaging/server/install.sh | sh
 ```
 
-On Windows (x64), in PowerShell:
+On Windows (x64 or ARM64), in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/sunrise-org/sunrise/main/packaging/server/install.ps1 | iex
 ```
 
-The script downloads the latest release from GitHub, checks it against the SHA-256 GitHub publishes, and never asks for sudo or administrator rights. It puts `horizon-server` and `horizon-prepare` in `~/.local/bin` (on Windows, in your PATH). Other systems, such as Linux on ARM, build from source.
+The script downloads the current Nightly from GitHub, or the release you name with `--version <tag>` (on Windows, `-Version <tag>`). A stable release's tag puts the server on that stable line, and its updates then follow it. The script checks the download against the release's signature, refuses it if anything doesn't match, and never asks for sudo or administrator rights. It puts `sunrise-server` and `sunrise-prepare` in `~/.local/bin` (on Windows, in your PATH). Other systems, such as Linux on ARM, build from source.
 
 ### 2. Prepare the game files
 
 You need Minecraft 26.3 played once, Java 25 (a JDK) and the 26.3 `server.jar`, which is the `downloads.server.url` in your launcher's `versions/26.3/26.3.json`. Then:
 
 ```sh
-horizon-prepare --prepare --server-jar /path/to/server.jar
+sunrise-prepare --prepare --server-jar /path/to/server.jar
 ```
 
-**On a machine with no Minecraft**, prepare on your own computer (with the launcher or `horizon-prepare`) and copy the prepared `26.3` folder to the server, into `~/.local/share/horizon/game-files/horizon-client/26.3`.
+Add `--minecraft-dir PATH` if your launcher keeps the game somewhere else. The prepared files go in a `game-files` folder, which updates keep.
+
+**On a machine with no Minecraft**, prepare on your own computer (with the launcher or `sunrise-prepare`) and copy the prepared `26.3` folder to the server. Then run `sunrise-server import-resources FOLDER`, which checks the folder and its version and puts it in place.
 
 ### 3. First run
 
 ```sh
 mkdir my-server && cd my-server
-horizon-server init
-horizon-server start
-horizon-server status
+sunrise-server init
+sunrise-server start
+sunrise-server status
 ```
 
 `init` asks whether you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA), the world's name and seed, the port, whether to use a whitelist and who to add, and whether to make the first player an operator. It writes `server.toml`. Every question has a flag, so it also runs from a script.
 
-Players join at your computer's address and the port, 25565 by default. `horizon-server run` runs in the foreground with the console on your terminal instead.
+Players join at your computer's address and the port, 25565 by default. `sunrise-server run` runs in the foreground with the console on your terminal instead.
 
 ### 4. The everyday commands
 
 ```text
-horizon-server run                       in the foreground, with the console
-horizon-server start | stop | restart    in the background
-horizon-server status                    up or not, TPS, MSPT, players, RAM
-horizon-server cmd COMMAND...            one console command, and its answer
-horizon-server logs [-f] [-n N]          the log; -f follows it
-horizon-server op NAME | deop NAME
-horizon-server whitelist add|remove NAME
-horizon-server backup | backups | restore BACKUP
-horizon-server panel                     a one-time login link for the web panel
-horizon-server service install           start it with the computer
-horizon-server update [--check]          install the newest release and restart on it
-horizon-server rollback                  back to the release before
+sunrise-server run                       in the foreground, with the console
+sunrise-server start | stop | restart    in the background
+sunrise-server status                    up or not, TPS, MSPT, players, RAM
+sunrise-server console                   attach to a running server; Ctrl-D detaches
+sunrise-server cmd COMMAND...            one console command, and its answer
+sunrise-server logs [-f] [-n N]          the log; -f follows it
+sunrise-server players                   who is online, the operators, the whitelist and the bans
+sunrise-server op NAME | deop NAME
+sunrise-server whitelist add|remove NAME
+sunrise-server kick | ban NAME [REASON]
+sunrise-server pardon NAME
+sunrise-server backup | backups | restore BACKUP
+sunrise-server panel                     a one-time login link for the web panel
+sunrise-server service install           start it with the computer
+sunrise-server update [--check]          install the newest release and restart on it
+sunrise-server rollback                  back to the release before
 ```
 
-Settings are in `server.toml`: the message of the day, port, most players, online mode, whitelist, view distance, game mode, difficulty, backups and the panel. Changes apply at the next restart. A vanilla server folder works as it is: run `horizon-server init` in it, and the world, `ops.json` and the whitelist keep vanilla's names and formats.
+Settings are in `server.toml`: the message of the day, port, most players, online mode, whitelist, view distance, game mode, difficulty, backups and the panel. Changes apply at the next restart. A vanilla server folder works as it is: run `sunrise-server init` in it, and the world, `ops.json` and the whitelist keep vanilla's names and formats.
 
-The server restarts the game by itself if it crashes. **Updates** never happen on their own: it tells you a new release is out, and `horizon-server update` backs up the world, switches, and goes back by itself if the new game does not start.
+The server restarts the game by itself if it crashes. **Updates** never happen on their own: it tells you a new build is out, and `sunrise-server update` backs up the world, switches, and goes back by itself if the new game does not start. A server on a stable release updates to the newest release of its line, never to a Nightly. Any other server updates to the current Nightly.
 
 ### The web panel
 
-`horizon-server panel` prints a login link that works once, for ten minutes. The panel shows live TPS, MSPT, RAM and CPU for the last ten minutes, the players (with a kick button), the console, the backups, and Restart and Stop. It listens on this computer only. To reach it from elsewhere, put your Tailscale address in `[panel] bind`, or forward the port over SSH. Never put it on the open internet.
+`sunrise-server panel` prints a login link that works once, for ten minutes. The panel shows live TPS, MSPT, RAM and CPU for the last ten minutes, the players (with a kick button), the console, the backups, and Restart and Stop. It listens on this computer only. To reach it from elsewhere, put your Tailscale address in `[panel] bind`, or forward the port over SSH. Never put it on the open internet.
 
 ### What does not work yet
 
 - No Docker image is published. You can build one from the repository.
 - Settings in `server.toml` apply at the next restart, not live.
-- `console` (attach to a server running in the background) and `ban` and `pardon` as their own commands are coming. In the meantime, `horizon-server cmd ban NAME` works.
 
 The full reference, with every option, is [docs/hosting.md](https://github.com/sunrise-org/sunrise/blob/main/docs/hosting.md) in the repository, and [docs/server.md](https://github.com/sunrise-org/sunrise/blob/main/docs/server.md) explains the design.
 

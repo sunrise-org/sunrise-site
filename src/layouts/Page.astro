@@ -1,0 +1,14 @@
+---
+import Document, { type Props as DocumentProps } from "./Document.astro";
+
+type Props = DocumentProps;
+---
+
+<Document {...Astro.props}>
+  <script>
+    import "@/art/window-start";
+  </script>
+  <script>
+    import "@/islands/site";
+  </script>
+</Document>

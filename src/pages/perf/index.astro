@@ -1,0 +1,11 @@
+---
+import { createElement } from "react";
+import PerfPage from "@/src/layouts/PerfPage.astro";
+import PerfViewer from "@/perf/viewer";
+import { metadata } from "@/routes/perf";
+import { renderPage } from "@/lib/render";
+
+const body = await renderPage(createElement(PerfViewer), "/perf");
+---
+
+<PerfPage metadata={metadata} body={body} />

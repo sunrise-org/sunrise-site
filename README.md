@@ -1,123 +1,245 @@
-# Sunrise's website
+# playsunrise.net
 
-This site runs at **https://playsunrise.net** on the umceko cluster, in namespace `sunrise`. Sunrise is a community fork of
-[Horizon](https://github.com/horizon-rust/horizon) (upstream site: https://playhorizon.dev). The game, the launcher and their developer docs are in
-[sunrise-org/horizon](https://github.com/sunrise-org/horizon), branch `release/sunrise`; this repository is only the site.
-
-The site is a Next.js 16 app (App Router with Cache Components, React 19, Tailwind CSS 4), designed and developed by
-Anthony S of [DezerX](https://dezerx.com) for Horizon, and carried on here.
+Sunrise's public site: [Astro](https://astro.build) prerenders every page to static files, React islands refresh the
+live parts in the browser, and Caddy serves the files. Every route the old Next.js server answered (`/api/revalidate`,
+perf captures, release views, the registry and staff passthroughs; the journal and roadmap feeds dropped) is
+the Rust `site` service, which is deployed beside it and isn't part of this repository. Sunrise's site is made by Xmilon and Umut, with an original
+morning window scene, pixel animals and a layout built around Sunrise's docs and development.
 
 ## Working on it
 
-You need Node 22 or newer.
+Node 24 or newer.
 
 ```sh
-git clone https://github.com/sunrise-org/horizon-site && cd horizon-site
 npm ci
-npm run dev                      # http://localhost:3000
-npm run build && npm start       # the production build
-npm run lint
+GITHUB_TOKEN=$(gh auth token) npm run build   # dist/ and the Caddyfile; the token only lifts GitHub's rate limit
+npm run dev                                    # http://localhost:4321, without the site service's routes
+npm run lint && npm run typecheck && npm test
 ```
 
-- Changes land through pull requests to `main`. The `perf` workflow runs the unit tests, type checking, lint, production build and a real S3 upload test. Cluster deployment uses `Dockerfile` and `deploy/`; see [docs/perf.md](docs/perf.md).
+To see the built site as production serves it, run Caddy on `dist/` with the generated Caddyfile and the site service
+beside it, at the address in `SITE_SERVICE`:
 
-## Performance captures
+```sh
+docker run --rm --network host -v "$PWD/dist:/srv/site:ro" -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
+  -e SITE_SERVICE=127.0.0.1:8080 caddy:2.11.9-alpine
+```
 
-The site includes the `/perf` viewer, capture sharing and upload API. See [docs/perf.md](docs/perf.md) for its build, reader bundle and deployment in the umceko cluster's `sunrise` namespace.
+The image is those two, copied as they are: `npm run build`, then `docker build .`. CI
+(`.github/workflows/deploy.yml`) builds the pages once, tags them with `scripts/content-hash.mjs`, and builds the image
+from that same `dist/` and Caddyfile, checking the hash before the build and again on the pushed image.
+
+Then, against that address:
+
+```sh
+node scripts/axe.mjs http://127.0.0.1:8080                      # axe, script errors, CSP refusals, unhydrated islands, other hosts
+node scripts/screens.mjs http://127.0.0.1:8080 screens astro     # the main pages, desktop and phone
+node scripts/compare-heads.mjs http://127.0.0.1:8080 https://playsunrise.net   # link-preview tags against another deployment
+```
+
+## The mod generator
+
+`/mods/generator` makes the project `cargo sunrise-mod new` writes, as a zip built in the browser
+(`components/mod-template.ts`, `components/zip.ts`). The template text is `content/mod-template/template.json`, copied from
+the tool's crate by `node scripts/sync-mod-template.mjs <checkout> <commit>`; re-run it when the tool's template changes.
+`components/mod-template.test.ts` compares the zip with the real tool's output byte for byte (one content and one native
+mod) when `SUNRISE_MOD_TOOL` names a `cargo-sunrise-mod` built from that commit or newer. The SDK builds the native
+form lists come from the game's releases (`nightly`'s `sdk.json` and the `sdk-<commit>` releases), read when the site is
+built (`components/mod-sdks.ts`), because the page's CSP allows only the site itself.
+
+## How the modding book stays current
+
+> [!NOTE]
+> The daily sync below still runs from the private repository the site moved out of, and its scripts still name
+> that repository's paths (`frontend/site/`); moving it here is a separate change.
+
+`content/docs/modding` is a copy of Sunrise's own book, `docs/modding/src` in sunrise-org/sunrise, rewritten by
+`scripts/sync-modding-docs.mjs` (its header says what the copy changes). Passing `--generated <dir>` imports the
+generated reference chapters (`API reference`, `Hook notes`, `NeoForge counterparts`) and `sdk-tables.json` exported
+by `tools/modding_export_generated.py --out <dir>` in Sunrise. The daily `.github/workflows/docs-sync.yml`
+keeps it current through one reviewed PR on the fixed branch `docs/sync-modding-book`; it never merges.
+
+- **Which commit.** `scripts/docs-sync-plan.mjs` takes the newest published `sdk-<sha>` release whose tag points at
+  that full commit and for which a published Nightly's tag points at the same commit, in a fresh clone of
+  sunrise-org/sunrise (never another repository). It also writes the PR body.
+- **build job** (CI pool, read-only token, no environment, no App key): syncs the book, commits the candidate on the
+  run's own commit of main, checks it (`scripts/docs-sync-scope.mjs`, below) and its routes and links
+  (`scripts/docs-sync-check.mjs`: every old page and book redirect keeps a page or a redirect, every player doc link
+  into the book reaches a page, directly or through a redirect, and the sync adds no link to a missing page or anchor), uploads it as a git bundle, and only then runs npm: lint, typecheck,
+  tests and build.
+- **publish job** (deploy runner, `docs-sync` environment): checks out the run's commit of main, verifies the
+  bundled candidate with that commit's `scripts/docs-sync-scope.mjs`, and only then mints a token from the docs App
+  (a separate App installed on sunny only, never the `sunrise-sunny` deploy App). Every action in the workflow is
+  pinned to a full commit SHA. The token
+  goes to two commands only: the push, which uses a lease and names its one ref, and `scripts/docs-sync-pr.mjs`. That
+  script updates a PR only when the PR's head is sunny's own `docs/sync-modding-book` at the pushed commit and its
+  base is `main`; a PR it opens must come back at the pushed commit, with a valid number. The job runs no npm and no
+  fetched code.
+- **The scope check** runs on the exact candidate commit against the trusted base. The candidate must have that base
+  as its only parent, plain commit headers, the bot's identity and the planned message. It reads git's
+  NUL-delimited, rename-free output, so a move shows both sides. Every side must sit under
+  `frontend/site/content/docs/modding/` or `frontend/site/public/media/docs/modding/`, matched exactly, case
+  included. The paths must be plain ASCII names, every file a regular non-executable file (no symlinks, gitlinks or
+  executables), no two paths may collide case-insensitively, and media the commit adds or changes must be a raster
+  image whose bytes match its type. SVG is refused: the sync keeps the SVGs already reviewed into main and fails on a
+  new or changed one, which then needs a hand-synced, reviewed PR (`--accept-svg <name>` names the SVG a person
+  reviewed). `redirects.json` must parse as the book's redirects. Any git error fails the run.
+- **The book's redirects.** The game's `docs/modding/redirects.json` maps each address its book removed or renamed to
+  the page that replaced it, and the game's CI makes the PR that removes a page add its entry. The sync checks it
+  against the pages and copies it to `content/docs/modding/redirects.json` (`{}` for a book without one); the build
+  serves it next to `scripts/doc-redirects.json` and fails if the two send one address to different places.
+
+Both jobs run only for `schedule` or `workflow_dispatch` on `refs/heads/main` while main is protected. A first step
+checks this case-sensitively.
+
+**Owner setup** (once, by an organization and repository admin). The shared `sunny-deploy` environment, its approval
+rules and the `sunrise-sunny` App stay as they are:
+
+1. Create a new GitHub App for the sync, installed on **sunrise-org/sunny only**, with repository permissions
+   `Contents: write` and `Pull requests: write` and nothing else.
+2. Create an environment **`docs-sync`** with no required reviewers. Under deployment branches and tags, choose
+   *Selected branches and tags* and add only `main`; leave admin bypass off. Put the docs App's key there as the
+   secret `DOCS_SYNC_APP_PRIVATE_KEY` and its App id as the variable `DOCS_SYNC_APP_ID`; nothing else.
+3. Add repository variables `DOCS_SYNC_APP_SLUG` (the App's slug) and `DOCS_SYNC_BOT_ID` (its bot account's user id,
+   `gh api /users/<slug>[bot] --jq .id`). The commits carry that identity; the run checks the minted token's App
+   against the slug.
+4. Add a branch ruleset for `docs/sync-modding-book`: restrict updates, deletions and force pushes, with only the
+   docs App as a bypass actor, so nobody else can move the branch.
+5. Keep `main` protected (the jobs refuse to run otherwise), with the docs App on no bypass list for `main` or tags.
+6. Keep the publish runner (`SUNNY_DEPLOY_RUNNER`, default `sunny-deploy`) and its working copy out of reach of
+   untrusted jobs: no pull-request, fork or CI-pool workflow may run on it.
+
+`source.json` records the commit the copy is from. Before syncing, `docs-sync.yml` runs
+`scripts/docs-sync-generated.mjs` against the canonical `sunrise-org/sunrise` clone to read the exact
+target commit's snapshot from `modding-book-generated` (published per `sdk-<sha>` by Sunrise's
+`sdk-publish.yml`, under the same `sunrise-org/sunrise` `contents: write` trust boundary as `main` and
+the SDK releases) and passes `--generated <dir>` to `scripts/sync-modding-docs.mjs`. If no exact
+snapshot exists for the target commit yet, the sync skips cleanly rather than dropping already-published
+generated chapters. `sync-modding-docs.mjs` uses `sdk-tables.json` for the SDK tables and copies the
+generated reference chapters (`reference/api-reference.md`, `reference/hook-notes.md`,
+`reference/neoforge-counterparts.md`) when present.
 
 ## Layout
 
 ```
-app/                    the routes: /, /hub, /mods, /mods/<id>, /mods/submit, /mods/mine, /mods/policy, /releases, /download,
-                        /stats, /docs, /docs/<page>, /privacy, /apply, /api-gaps, and the staff's
-                        pages inside the hub: /hub/team, /hub/mod, /hub/sign-in, /hub/setup, /hub/staff-help
-                        (the old /staff/* addresses redirect there; /hub/mod has a Cases tab: Kira's numbered mod
-                        cases and appeals), and /hub/appeal: the appeal form for people banned from the Discord
-                        server or the official Minecraft server (the link Kira DMs, or Discord sign-in; Kira's
-                        appeal/* routes behind the same proxy; timeouts and quarantines are appealed on Discord)
-app/api/                the registry and players proxies, release view counts, and an account's registry
-                        submissions (/api/mod-submissions, read from sunrise-org/horizon-mods' pull requests for /mods/mine)
-app/staff/api/          the staff dashboards' proxy to Kira's service
-app/data/               /data/roadmap.json and /data/journal.json, which Kira reads
-app/sitemap.ts, robots.ts, manifest.ts, opengraph-image.tsx, llms.txt/, og/docs/
-                        search and sharing: sitemap, robots, share cards, the summary for AI search
-components/             every section, page part and data loader
-components/site.ts      the canonical address (SITE_URL), titles, descriptions and pageMetadata()
-content/docs/           the player docs (*.md) and their navigation (nav.json)
-vendor/horizon-site/    the previous site's hub code, pointed at Sunrise's repository; it builds /data/journal.json
-public/                 images and icons
-Dockerfile, railway.json   the Railway service
+src/pages/          Astro routes: one small file per page, which renders a module from routes/
+src/layouts/        Document.astro (<html>, <head> from the page's metadata), Page.astro and PerfPage.astro (their client script)
+src/content.config.ts   the docs collection: content/docs/**/*.md as written
+routes/             the Next.js pages as they were (metadata, generateStaticParams, the page component), and routes/files/ (sitemap, robots, manifest)
+components/         every section, page part and data loader, as on the Next.js site
+perf/               the perf viewer (/perf and /perf/c/<id>)
+lib/                helpers: head.ts (metadata to <head> tags in Next.js's order), render.ts, live.ts, cache.ts, navigation.ts
+islands/            how client components become islands (below)
+content/docs/       the player docs and the modding book copy, with nav.json
+messages/           the site's text, en and es
+styles/             globals.css (Tailwind 4), docs.css
+public/             images, icons, the perf reader's wasm and fonts
+scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), perf-assets.mjs, the docs sync
 ```
 
-The `/docs/api/*` pages come from `docs/api/` in the game's repository, read from GitHub.
+## How a page is made
 
-## Where the data comes from
+- Each `src/pages/*.astro` file calls its `routes/` module for the page's metadata and component, and `lib/render.ts`
+  prerenders the component with React's `prerender` (every Suspense boundary inline, so no inline scripts) inside the
+  header and footer. `lib/head.ts` writes the `<head>` tags in the order Next.js wrote them, so link previews read the
+  same tags; `scripts/compare-heads.mjs` checks that against a deployment.
+- **Client components keep their `"use client"` line.** During the server render, `islands/vite-plugin.mjs` wraps each
+  of their component exports (`islands/server.tsx`): one used outside another client component is prerendered as a
+  root of its own inside `<sunrise-island>`, with its props as JSON. Server-rendered children travel as
+  `<sunrise-slot>` HTML. `islands/client.tsx`, the page's one external script, hydrates each island with the same
+  props and `useId` prefix. The perf viewer's islands load only on its pages (`PerfPage.astro`), with its CSS.
+  The perf viewer, the staff dashboards and the mod forms are such islands (Astro's own `client:*`
+  directives would leave inline scripts, which the CSP refuses).
+- Props must be JSON (Dates are fine); a function or a Map passed from a server component to a client component fails
+  the build with the prop's name.
+- **Live data.** `lib/live.ts`'s `useLive` renders the prerendered value, then what the site service has now: the
+  releases list and its view counts, the header's new-release dot, the launcher download links, the mods list and its
+  ratings. In the browser, `components/github-api.ts` and `mods-data.ts` read through the site
+  service (`/api/github/…`, `/api/registry/index.json`, `/api/mods/ratings`), which caches and allowlists them and checks the index's signature.
+- Pages are rebuilt with each push to `main`, and every hour (`.github/workflows/deploy.yml`). A mod published after a build
+  has no page or share card until the next one; the list and the launcher show it at once.
 
-- **GitHub's API**: releases, contributors, the roadmap's issues and pull requests. Cached for about 15 minutes.
-  `GITHUB_TOKEN` lifts the rate limit.
-- **Contributor credits**: the homepage counts commits in `arismoko/horizon`, including inherited Horizon history,
-  and links to that fork's contributor graph. Website-maker PR counts stay on `sunrise-org/horizon-site`.
-  Both use the `hours` cache profile: after an hour, the next visit triggers a background refresh.
-- **Fresh within a minute**: every GitHub loader carries a cache tag (`components/github-fresh.ts`: the game's branch,
-  its issues and pull requests, its releases, horizon-mods' main). Kira gets GitHub's organization webhook and calls
-  `POST /api/revalidate` (`Authorization: Bearer $REVALIDATE_SECRET`, body `{"tags": [...]}`) for what changed; the
-  tagged data expires at once and Kira loads the main pages again. Files of a branch are read at its current
-  commit (`rawGameUrl`), because raw.githubusercontent.com keeps a branch's files for five minutes. Without the call,
-  each loader's own `cacheLife` applies, as before.
-- **Through Kira**: `components/github-api.ts` sends the REST reads to `GITHUB_PROXY_URL` (Kira's allowlisted proxy),
-  so revalidating on every change doesn't run into the 60 requests an hour this host gets without a token.
-- **The game's branch**: `GAME_REPO` (`sunrise-org/sunrise`) at `GAME_REF` (`release/sunrise`), both in
-  `components/game-repo.ts` and overridable by the environment: `README.md` (parity numbers), `roadmap/roadmap.json` (the hub),
-  `docs/api/*.md`, `docs/telemetry.md` and `LICENSE`. A file missing on that branch shows the page's fallback, never a build error.
-- **The mod registry**: the index at sunrise-org.github.io/horizon-mods, ratings and submissions through
-  `REGISTRY_UPSTREAM`.
-- **The official server's market**: `/hub/market` reads Kira's `/smp/market.json` (the page the SMP mod writes on the server, read by Kira once a minute) through `/api/market`.
-- **Telemetry**: the Players page reads `telemetry.playsunrise.net` (or `TELEMETRY_URL`) through this site's server.
+## Data
 
-## Kira's feeds
+At build time the loaders read GitHub (`GITHUB_TOKEN`, a read-only token, lifts the limit), the mod registry's index
+(`MODS_INDEX_URL` points a build elsewhere) and the game's branch (`GAME_REPO`, `GAME_REF`, defaulting to `sunrise-org/sunrise` at `main`; README parity numbers,
+`docs/api/*.md`). `lib/cache.ts` reads each once per build. A source that fails shows its page's fallback, as before.
 
-`/data/roadmap.json` is the game repository's `roadmap/roadmap.json` as it is. `/data/journal.json` is built by
-`journalJson()` in `vendor/horizon-site/hub.js`, the previous site's code, from the same GitHub requests the previous
-build made. Kira posts each entry id once, so the ids must not change: leave `vendor/` and
-`components/journal-feed.ts` alone unless Kira is changed with them. When GitHub does not answer, both feeds answer
-503 instead of a partial feed.
+Team profile pictures are fetched from GitHub during the build, resized to 96px WebP files and served
+from `/avatars/`. The static preview needs no API for the pictures already built.
 
-## Environment
+## Background artwork
 
-Railway service variables:
+`art/dawn-landscape.ts` draws separate sky, rising sun, terrain and meadow layers.
+Run `node --experimental-strip-types scripts/dawn-stills.mjs` after changing it. This writes separate desktop and
+phone WebP compositions in `public/art/`; `DawnBackdrop` chooses them with picture sources. Texture and softening
+are baked into the scenery. CSS moves the sun and grass; `art/dawn-cats.ts` keeps the seated cats looking left
+toward the sunrise, with ear, tail and head movements in a 100×40 canvas capped at 12fps. It follows the pause,
+reduced-motion and tab-visibility controls; the tiny cat layer is softened separately.
 
-| Variable | What it does |
-| --- | --- |
-| `GITHUB_TOKEN` | Lifts GitHub's rate limit at build and at run time |
-| `REVALIDATE_SECRET` | The bearer token Kira sends to `POST /api/revalidate` (1Password `Site revalidate secret`; the same value is Kira's `KIRA_SITE_REVALIDATE_SECRET`). Without it the route answers 404 |
-| `GITHUB_PROXY_URL` | `https://mcp.playsunrise.net/github/proxy`: GitHub's REST API read through Kira (its GitHub App and ETag cache, with `REVALIDATE_SECRET` as the bearer), since this service has no GitHub token; when Kira doesn't answer, reads go to api.github.com directly |
-| `REGISTRY_UPSTREAM` | The registry's submission service; `/api/mods/*` is proxied to it |
-| `STAFF_UPSTREAM`, `STAFF_PROXY_KEY` | Kira's staff service and the key both sides hold; `/staff/api/*` is proxied to it |
-| `RELEASE_VIEWS_SALT` | Salt for the hashed release views. Without it the server keeps one in `.data/` |
-| `TELEMETRY_URL` | Optional, defaults to `https://telemetry.playsunrise.net` |
-| `KIRA_URL` | Optional, Kira's address for `/api/market`; defaults to `https://kira-production-500e.up.railway.app` |
-| `SITE_URL` | Optional, defaults to `https://playsunrise.net`; used for canonical links, the sitemap and share cards |
-| `GAME_REPO`, `GAME_REF` | Optional, default `sunrise-org/sunrise` and `release/sunrise`: the game's repository and branch the site reads (for development) |
+## Caddy
 
-Release view counts live in `.data/`, which is reset by every deploy unless a volume is mounted at `/app/.data`.
+`scripts/caddyfile.mjs` writes the Caddyfile from `dist/` at build time:
+
+- **CSP:** hash-based. Pages carry no inline script (the build checks every HTML file and hashes any it finds), so
+  `script-src` is `'self'` plus `https://static.cloudflareinsights.com/beacon.min.js/`, the versioned path Cloudflare
+  Web Analytics' edge-injected beacon loads from (a plain `src` tag with SRI, so it needs no hash); it reports to this
+  site's own `/cdn-cgi/rum`, so `connect-src` stays `'self'`. `style-src` keeps `'unsafe-inline'` for React's style
+  attributes. Images may come from `cdn.playsunrise.net`; avatars and the mod registry's icons and screenshots come through `/api/image`. The perf pages add
+  `'wasm-unsafe-eval'` and `connect-src` to 127.0.0.1 and localhost (`horizon-perf open`). Astro 7's own CSP option
+  (stable since 6.0) writes a `<meta>` tag, which can't set `frame-ancestors`, and hashes inline scripts the site no
+  longer has, so it isn't used.
+- next.config.ts's redirects (308), and 308s for the 156 docs URLs sunrise-site main renamed or retired
+  (`scripts/doc-redirects.json`), and the modding book's own (`content/docs/modding/redirects.json`); the build fails if
+  one would hide a page or lands on none, or if two send one address to different places; its private headers for the staff pages and `/apply`, and its
+  frame headers for the mod forms; no trailing slashes.
+- `/api/*`, `/staff/api/*` and `/data/*` go to the site service (`SITE_SERVICE`), with
+  bodies over 80 MB refused first.
+- `/perf/c/<id>` serves `perf/c.html`, which reads the id from the address; `/opengraph-image`, `/og/docs/<slug>` and
+  `/mods/<slug>/opengraph-image` serve the prerendered PNGs.
+- A `/mods/<slug>` with no built page (a mod listed since the last build) serves `mods/registry-page.html`, which reads
+  the registry in the browser and shows the mod, or the 404 page's text if the registry doesn't have it either; it is
+  sent with `X-Robots-Tag: noindex`, and the next build prerenders the real page.
 
 ## Rules the site keeps
 
-- The disclaimer, "Not an official Minecraft product. Not approved by or associated with
-  Mojang or Microsoft.", is under the headline, in the phone menu, the footer and the 404 page.
-- No Minecraft logo or wordmark; "Minecraft" appears only descriptively ("for Minecraft:
-  Java Edition 26.3"). No game files are offered or linked.
-- Parity is worded as what the harnesses compare, never as a percentage or a "100% parity" claim (decided
-  2026-11-09); the parity section's numbers are where the project started.
-- No cookies, analytics, trackers or third-party fonts and scripts.
+- The disclaimer, "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.", is
+  under the headline, in the phone menu, the footer and the 404 page.
+- No Minecraft logo or wordmark; "Minecraft" appears only descriptively. No game files are offered or linked.
+- Parity is worded as what the harnesses compare, never as a percentage.
+- No cookies, ads, tracking across sites, third-party fonts or scripts of our own: the fonts are bundled
+  (`@fontsource-variable`), Astro's telemetry is off in every script, and pages load nothing from another host but the
+  CDN's images and Cloudflare Web Analytics' beacon, which Cloudflare injects at the edge (cookieless, anonymous visit
+  counts; the privacy page says what it collects).
 - Motion stops under `prefers-reduced-motion`; nothing hijacks the scroll.
+- The site has one (dark) colour scheme; `scripts/axe.mjs` runs with the browser set to dark and to light.
 
-## Discord
+## Text and translations
 
-The invite is one constant, `DISCORD_URL` in `components/links.ts`. While it is empty, every Discord link and button is hidden.
+The header's, footer's and translated pages' text lives in `messages/<lang>.json` (`en.json` is the reference; `es.json`
+must have every key, `tsc` checks it), read through `components/i18n.ts`. Spanish pages are `src/pages/es/*.astro`
+rendering the same component with `locale="es"`; a page joins a language through `TRANSLATED_PATHS`
+(`components/i18n-text.ts`), which drives the header, the footer's language links, hreflang and the sitemap.
+Machine translations start unreviewed: `npm run i18n:unreviewed -- es` lists them.
+
+## Room artwork
+
+The window and page rooms are drawn in `art/`. `Page.astro` starts their canvases with a bundled script before the
+React islands hydrate. Static PNGs use the same first frame and sizing; regenerate them after an art change with
+`node --experimental-strip-types scripts/window-stills.mjs`. The rooms follow the footer's pause switch and reduced
+motion. The reading area stays clear; card-edge cats are occasional visitors rather than permanent furniture.
+
+The shared canvas clock stops on pause, reduced motion, background tabs and offscreen canvases. It paints at 24fps on
+desktop and 12fps on phones. Roaming cats use small pre-rendered sprite sheets and compositor transforms, one visitor
+at a time. The balloon appears once per browser tab session. Clicking it pops it and lands the cat; the homepage cats
+react to being woken. Regenerate their sheets with the same still generator.
+
+The floating header retracts on downward scroll and returns upward; keyboard focus and the mobile menu keep it
+visible. Docs use native document View Transitions, with ordinary navigation on browsers without support. The footer
+keeps its navigation and disclaimer visible, and groups the longer credits and legal text under a native disclosure.
 
 ## Licences
 
-The site is [PolyForm Shield 1.0.0](LICENSE), as the game is. The code that came from Horizon's site keeps Horizon's MIT
-licence ([LICENSES/MIT-Horizon.txt](LICENSES/MIT-Horizon.txt)); Shield covers Sunrise's own changes and additions.
-Every asset is listed in [LEGAL.md](LEGAL.md).
+The site's code is under [PolyForm Shield 1.0.0](LICENSE), and the code that came from Horizon's site keeps Horizon's
+MIT licence ([LICENSES/MIT-Horizon.txt](LICENSES/MIT-Horizon.txt)); see [LICENSING.md](LICENSING.md). Every asset is
+listed in [LEGAL.md](LEGAL.md).

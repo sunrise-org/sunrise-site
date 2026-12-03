@@ -1,93 +1,52 @@
 # Publish a mod
 
-Take your `.hmod` from your computer to the mod registry, where players find it at [playsunrise.net/mods](/mods) and on the launcher's Mods page. A person reviews every project before it is published.
+Register a public GitHub repository once, then publish each version from that repository. Only signed, reviewed releases appear on Discover.
 
-## Step 1: Get the file ready
+## 1. Prepare the repository
 
-1. **Set a new version.** Change `version` in [`horizon-mod.toml`](/docs/mod-manifest). Each published version needs a new one, and a published file never changes.
-2. **Build it:**
+1. Put your mod in a public GitHub repository where you have admin access. Commit its `sunrise-mod.toml` and, for a native mod, its source and lockfile.
+2. Add `page.toml` beside the manifest. It needs a summary of at least 25 characters, a Markdown description of at least 125 characters and at least one PNG or JPEG screenshot under `page/`, each at most 5 MiB. You can use up to eight categories from the [registry's categories](https://github.com/sunrise-org/sunrise-mods/blob/main/registry/categories.toml) for your mod kind. For example:
 
-   ```sh
-   cargo horizon-mod build
+   ```toml
+   summary = "Shows recipes and uses for every item."
+   description = """
+   Browse recipes and see where each ingredient is used. Open your inventory and
+   select an item to find its recipes without leaving the game.
+   """
+   categories = ["utility"]
+
+   [[screenshots]]
+   path = "page/recipes.png"
+   caption = "The recipe view"
    ```
 
-   This writes `target/horizon-mod/<id>.hmod`, whatever the mod holds. Add `--wasm` for a sandboxed build.
+   Optional `name`, `authors`, `homepage` and `issues` fields override the manifest's values.
+3. In the package folder, run `cargo sunrise-mod release setup`. Commit the generated GitHub Actions workflow and push it to the default branch, along with the manifest, page and screenshots. If the repository holds several mods, run setup in each package folder.
 
-3. **Rename it** to `<id>-<version>.hmod`, such as `ruby-1.0.0.hmod`. The form reads the id and version from the name.
-4. **Check it:**
+## 2. Register
 
-   ```sh
-   cargo horizon-mod check ruby-1.0.0.hmod
-   ```
+Open [Submit a mod](/mods/submit), sign in with GitHub and enter the repository URL. Select **Register repository** and authorize the same GitHub account. GitHub confirms that the account administers a public repository, and nothing else is checked: the registry reads no file in your repository. A registration that passes its checks is merged on its own, and a repository that is already registered, or has an open registration, is told so.
 
-   It must pass. See [Test a mod](/docs/test-a-mod#check-1-the-file).
+You can also register by opening a [Register a repository](https://github.com/sunrise-org/sunrise-mods/issues/new?template=register.yml) issue on sunrise-org/sunrise-mods, from a GitHub account that administers the repository. Without a browser, for example from an agent, open it with the [GitHub CLI](https://cli.github.com/). `gh issue create --template` cannot fill an issue form's fields, so write the body with the form's heading:
 
-5. **Publish the source.** Put it in a public repository, under a licence players may use: MIT, Apache-2.0, GPL and so on, as an [SPDX](https://spdx.org/licenses/) name. Reviewers read it, and the file must be built from it.
+```sh
+gh issue create -R sunrise-org/sunrise-mods \
+  --title "Register <owner>/<repository>" \
+  --body "### Repository
 
-> [!TIP] Shader packs
-> A shader pack in Sunrise's own format is packed with `horizon-shader pack <folder>`, which writes `<id>-<version>.hshader` ([the format](/docs/api/shaders)). The rest of this page is the same.
+https://github.com/<owner>/<repository>"
+```
 
-## What the registry accepts today
+Only the **Repository** heading is read. If the registry is busy or GitHub is slow, the registration may not go through, and nothing asks again for you: try again later.
 
-- **A mod with data only:** yes, through the form below.
-- **A mod with Rust code:** not through the form yet. Its code-mod kind is still the old `.hnmod` bundle, which Sunrise doesn't load ([older mod systems](/docs/what-changed)).
+Registering lists nothing: it only adds the repository to the ones the registry watches for releases. Your project appears on Discover once its first release is reviewed and merged, and that is when its ID, kind, page, screenshots and release workflow are checked.
 
-Until the form takes a `.hmod` with code, publish a code mod as a release of your own GitHub repository, and say in its README which game build it pins. Players install a native mod from there with **Add from GitHub** ([Install from GitHub](/docs/modding/how-to/native-mods/install-from-github)).
+## 3. Release
 
-## Step 2: Sign it (optional, recommended)
+Run `cargo sunrise-mod release <version>` in the package folder. It pushes a version tag (`v<version>` at the root, or `<id>/v<version>` for a subfolder). The shared GitHub Actions workflow builds and signs the package and its page using a GitHub artifact attestation. You do not need a signing key or a binary upload. A native mod ships as signed source; the launcher builds it for the player's game.
 
-A signature proves a file is yours. Once your project has a public key, every later version must be signed with it, so nobody else can publish an update in your name, even with your GitHub account.
-
-Sunrise uses [minisign](https://jedisct1.github.io/minisign/).
-
-1. **Install minisign:** `brew install minisign` on macOS, `scoop install minisign` on Windows, or your Linux distribution's package.
-2. **Make a key pair, once:**
-
-   ```sh
-   minisign -G -p horizon-mods.pub -s horizon-mods.key
-   ```
-
-   Your public key is the last line of `horizon-mods.pub`. It starts with `RW`.
-
-3. **Sign each file you publish, and check it:**
-
-   ```sh
-   minisign -S -s horizon-mods.key -m ruby-1.0.0.hmod
-   cargo horizon-mod check ruby-1.0.0.hmod --key "RW…your public key…" --signature ruby-1.0.0.hmod.minisig
-   ```
-
-   The report then says "signature verified".
-
-> [!WARNING] Keep the secret key safe
-> Keep `horizon-mods.key` and its password private and backed up. If you lose it, the project's key can only be changed by hand, through the registry's maintainers.
-
-## Step 3: Fill in the form
-
-Open [playsunrise.net/mods/submit](/mods/submit) and sign in with GitHub. The page reads only your public profile.
-
-- **The file:** the kind (mod or shader pack), the file, its id and version, the Minecraft version (26.3) and what changed.
-- **Its page:** the name, a one-line summary, a description in Markdown, the authors, the licence, the source address, 1 to 3 categories and, for a new project, a square PNG icon of 64 to 1024 pixels and at most 256 KiB.
-- **Signature:** your public key, for a new project, and the file's `.minisig`.
-
-Press **Submit for review**. It checks the file again and opens a pull request in [sunrise-org/horizon-mods](https://github.com/sunrise-org/horizon-mods) that adds `mods/<id>.toml`, with you as the project's owner. The repository's checks run `cargo horizon-mod check` again and post the report.
-
-## Step 4: Review
-
-- A reviewer reads the pull request, your source and the report.
-- Questions come as comments on the pull request. Answer them there.
-- If the file must change, submit a new version from the form.
-- Code is read line by line, since it runs with the player's rights. Say in the description what the mod does and what it doesn't.
-
-When the pull request is merged, the file becomes a release of horizon-mods within minutes. Your project gets a page at `playsunrise.net/mods/<id>` with its source, licence and SHA-256, and shows in the launcher.
-
-## Updates
-
-- Use the same form with a new version.
-- An update that changes only the version file merges once its checks pass. A change to the project's page waits for review.
-- If the project has a key, the new file must be signed with it.
-
-Without the form, you can open the pull request by hand: the [horizon-mods README](https://github.com/sunrise-org/horizon-mods) says how. The registry's file formats are in [the mod index reference](/docs/api/mod-index).
+The registry bot checks the release and opens a pull request. A reviewer checks the release before it is listed. Use the same release command for the next version; you do not need to register again.
 
 ## Reports and takedowns
 
-Anyone can report a project from its page, with **Report it**. A project that does harm is taken down: the launcher then refuses its files and turns installed copies off, telling players why.
+Anyone can report a project from its page with **Report it**.

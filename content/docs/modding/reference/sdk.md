@@ -6,7 +6,7 @@ commit sha. People see builds by their Nightly names: `nightly-2026-11-13 (afe47
 no Nightly shipped.
 
 - A mod author's project holds the small part of it: the API crates, with their generated code already written out,
-  in `.horizon/sdk/`. `cargo horizon-mod` fetches and verifies it there
+  in `.sunrise/sdk/`. `cargo sunrise-mod` fetches and verifies it there
   ([In a mod project](sdk/03-in-a-project.md)); no clone of the game and no generator run.
 - The launcher fetches the compiled part a build needs on the player's computer, after the same checks
   ([What the launcher does](../how-to/native-mods/04-what-the-launcher-does.md)).

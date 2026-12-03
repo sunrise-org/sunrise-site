@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/lib/navigation";
 import { Suspense } from "react";
 import { switchPath, type Locale } from "@/components/i18n-text";
 

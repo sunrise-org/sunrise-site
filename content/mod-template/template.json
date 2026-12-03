@@ -1,0 +1,25 @@
+{
+  "source": {
+    "repo": "sunrise-org/sunrise",
+    "commit": "70d397565afce50f2a6a859c8a138cd0b9270a8d"
+  },
+  "game": "26.3",
+  "files": {
+    "content/block.json": "{\n  \"template\": \"minecraft:amethyst_block\",\n  \"properties\": { \"hardness\": 2.0, \"light\": 7 }\n}\n",
+    "content/blockstate.json": "{\n  \"variants\": {\n    \"\": { \"model\": \"{id}:block/glowing_amethyst\" }\n  }\n}\n",
+    "content/item.json": "{\n  \"model\": { \"type\": \"minecraft:model\", \"model\": \"{id}:block/glowing_amethyst\" }\n}\n",
+    "content/lang.json": "{\n  \"block.{id}.glowing_amethyst\": \"Glowing Amethyst\"\n}\n",
+    "content/loot.json": "{\n  \"type\": \"minecraft:block\",\n  \"pools\": [\n    {\n      \"condition\": { \"type\": \"minecraft:survives_explosion\" },\n      \"entries\": [{ \"type\": \"minecraft:item\", \"name\": \"{id}:glowing_amethyst\" }],\n      \"rolls\": 1\n    }\n  ],\n  \"random_sequence\": \"{id}:blocks/glowing_amethyst\"\n}\n",
+    "content/model.json": "{\n  \"parent\": \"minecraft:block/cube_all\",\n  \"textures\": { \"all\": \"minecraft:block/amethyst_block\" }\n}\n",
+    "content/pickaxe.json": "{\n  \"values\": [\"{id}:glowing_amethyst\"]\n}\n",
+    "content/recipe.json": "{\n  \"type\": \"minecraft:crafting_shapeless\",\n  \"category\": \"building\",\n  \"ingredients\": [\"minecraft:amethyst_block\", \"minecraft:glowstone_dust\"],\n  \"result\": { \"id\": \"{id}:glowing_amethyst\" }\n}\n",
+    "content/sunrise-mod.toml": "id = \"{id}\"\nname = {name}\nversion = \"0.1.0\"\ndescription = \"\"\nauthors = []\n# A content mod: blocks, items and mob effects from data/ and assets/, no code.\nside = \"both\"\n",
+    "gitignore": "/target\n/.sunrise\n",
+    "native/api.toml": "[package]\nname = \"mod-{id}\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\n# The pinned SDK's API crate, fetched into .sunrise/sdk/ by any `cargo sunrise-mod` command. Any other\n# registry dependency is pinned in Cargo.lock by `cargo sunrise-mod build`.\nsunrise-mod-api = { path = \".sunrise/sdk/api/crates/sunrise-mod-api\" }\n",
+    "native/lib.rs": "//! The native mod: `cargo sunrise-mod build` compiles this crate against the pinned game, which calls `hooks()`.\n//! Each method of `Hooks` is one moment in the game; implement the ones the mod needs\n//! (docs/modding/src/start/writing-hooks.md). Need a moment no hook covers? See\n//! docs/modding/src/concepts/native-route.md.\nuse mod_api::{self, Hooks, PlayerLoggedInEvent, ServerHost, Text};\n\n#[derive(Default)]\nstruct Mod;\n\n#[mod_api::sunrise_mod]\nimpl Hooks for Mod {\n    /// A player joined the server (NeoForge's `PlayerLoggedInEvent`): greet them.\n    fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {\n        if let Some(player) = host.player(event.player) {\n            let _ = player.tell(host, Text::literal(greeting(event.name)));\n        }\n    }\n}\n\nfn greeting(player: &str) -> String {\n    format!(\"{id} says hello, {player}!\")\n}\n\n// `cargo test` runs this without the game: keep the logic a hook uses in plain functions.\n#[cfg(test)]\nmod tests {\n    #[test]\n    fn greets_the_player_by_name() {\n        assert_eq!(super::greeting(\"Alex\"), \"{id} says hello, Alex!\");\n    }\n}\n",
+    "native/README.md": "# {name}\n\nBuild and check this native mod with `cargo sunrise-mod build` and `cargo sunrise-mod check`.\n\n## Releases\n\nFollow [Releasing](https://github.com/sunrise-org/sunrise/blob/main/docs/modding/src/how-to/publish.md#releasing)\nto register the repository and publish a version. `cargo sunrise-mod release patch` pushes the tag;\nthe generated `.github/workflows/sunrise-release.yml` calls Sunrise's shared workflow to build and\nattest the source package. Commit `Cargo.lock` before releasing to keep the release's dependencies pinned.\n",
+    "native/sunrise-mod.toml": "id = \"{id}\"\nname = {name}\nversion = \"0.1.0\"\ndescription = \"\"\nauthors = []\n# A native mod: Rust in src/, compiled by `cargo sunrise-mod build` against the game build [native] pins, beside data/ and assets/.\nside = \"both\"\n",
+    "page.toml": "# Before releasing, write a summary of at least 25 characters and a description\n# of at least 125 characters. Add at least one [[screenshots]] entry.\nsummary = \"Short summary\"\ndescription = \"Long description\"\n\n# Optional: choose up to eight categories from the Sunrise mod registry.\n# categories = [\"utility\"]\n\n# [[screenshots]]\n# path = \"page/screenshot.png\"\n# caption = \"What the screenshot shows\"\n",
+    "sunrise-release.yml": "# Written by `cargo sunrise-mod release`, which rewrites it: edits here are replaced.\nname: Sunrise release\non:\n  push:\n    tags: ['v*']\npermissions: {}\njobs:\n  release:\n    permissions:\n      contents: write\n      id-token: write\n      attestations: write\n    uses: sunrise-org/sunrise-mods/.github/workflows/release.yml@release-v1\n    with:\n      path: .\n"
+  }
+}

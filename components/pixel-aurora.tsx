@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { animatePixels } from "@/art/animate.ts";
 
-const RAMP = ["#170c19", "#1e0e20", "#281126", "#34142c", "#421631", "#541a36", "#6a1f3b", "#83263f", "#9e3044", "#bb3d48"];
+const RAMP = ["#2c2427", "#1e0e20", "#281126", "#34142c", "#421631", "#541a36", "#6a1f3b", "#83263f", "#9e3044", "#bb3d48"];
 
 const BAYER = [
   0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30,
@@ -169,16 +170,11 @@ export function PixelAurora({ className = "", moonTop = 32 }: { className?: stri
     const ctx = canvas?.getContext("2d");
     if (!canvas || !parent || !ctx) return;
 
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let field: Field | null = null;
-    let time = 20;
-    let last = 0;
-    let raf = 0;
-    let visible = false;
 
-    const draw = () => {
+    const draw = (time: number) => {
       if (!field) return;
-      paint(field, time);
+      paint(field, 20 + time / 1000);
       ctx.putImageData(field.image, 0, 0);
       canvas.dataset.ready = "";
     };
@@ -191,40 +187,13 @@ export function PixelAurora({ className = "", moonTop = 32 }: { className?: stri
       canvas.height = field.h;
       canvas.style.width = `${field.w * field.px}px`;
       canvas.style.height = `${field.h * field.px}px`;
-      draw();
     };
 
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      if (now - last < 31) return;
-      time += last ? Math.min(now - last, 100) / 1000 : 0;
-      last = now;
-      draw();
-    };
-
-    const start = () => {
-      if (!raf && !still && visible) raf = requestAnimationFrame(tick);
-    };
-    const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      last = 0;
-    };
-
-    const resizeObserver = new ResizeObserver(resize);
+    resize();
+    const clock = animatePixels(canvas, draw);
+    const resizeObserver = new ResizeObserver(() => { resize(); clock.paint(); });
     resizeObserver.observe(parent);
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) start();
-      else stop();
-    });
-    visibilityObserver.observe(parent);
-
-    return () => {
-      stop();
-      resizeObserver.disconnect();
-      visibilityObserver.disconnect();
-    };
+    return () => { clock?.stop(); resizeObserver.disconnect(); };
   }, [moonTop]);
 
   return (

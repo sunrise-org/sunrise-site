@@ -1,9 +1,8 @@
-import Image from "next/image";
-import { GitHubIcon } from "@/components/icons";
+import Image from "@/components/image";
 import { format } from "@/components/i18n-text";
-import { count, type Rating } from "@/components/mods-logic";
+import { type Rating } from "@/components/mods-logic";
 
-const INKS = ["#ff8fc4", "#8be0b4", "#f2c46b", "#f07a6a"];
+const INKS = ["#f2a65e", "#8be0b4", "#f2c46b", "#f07a6a"];
 
 function hash(text: string) {
   let h = 2166136261;
@@ -44,7 +43,7 @@ export function ModIcon({ id, icon, size = 48, className = "" }: { id: string; i
         width={size}
         height={size}
         unoptimized
-        className={`shrink-0 rounded-xl bg-lavender object-cover [image-rendering:pixelated] ${className}`}
+        className={`shrink-0 rounded-xl object-cover [image-rendering:pixelated] ${className}`}
         style={{ width: size, height: size }}
       />
     );
@@ -66,14 +65,12 @@ export function ModIcon({ id, icon, size = 48, className = "" }: { id: string; i
   );
 }
 
-/** The words of Stars and GitHubStars; pages that aren't translated use English. */
-export type StarsText = { title: string; titleOne: string; rated: string; github: string; githubOne: string };
+/** The words of Stars; pages that aren't translated use English. */
+export type StarsText = { title: string; titleOne: string; rated: string };
 const STARS_EN: StarsText = {
   title: "{mean} out of 5 from {n} ratings",
   titleOne: "{mean} out of 5 from {n} rating",
   rated: "Rated {mean} out of 5",
-  github: "{n} stars on GitHub",
-  githubOne: "{n} star on GitHub",
 };
 
 export function Stars({ rating, className = "", t = STARS_EN, comma = false }: { rating: Rating; className?: string; t?: StarsText; comma?: boolean }) {
@@ -89,33 +86,6 @@ export function Stars({ rating, className = "", t = STARS_EN, comma = false }: {
       <span className="tabular-nums">
         {mean} ({rating.count})
       </span>
-    </span>
-  );
-}
-
-/** A project's GitHub stars: GitHub's mark, a star and how many, as its repository shows them. */
-export function GitHubStars({
-  stars,
-  className = "",
-  t = STARS_EN,
-  numberLocale = "en-US",
-}: {
-  stars: number;
-  className?: string;
-  t?: StarsText;
-  numberLocale?: string;
-}) {
-  const label = format(stars === 1 ? t.githubOne : t.github, { n: stars.toLocaleString(numberLocale) });
-  return (
-    <span className={`inline-flex items-center gap-1 ${className}`} title={label}>
-      <GitHubIcon className="size-3.5 opacity-80" />
-      <span aria-hidden className="text-warning-ink">
-        ★
-      </span>
-      <span aria-hidden className="tabular-nums">
-        {count(stars, numberLocale !== "en-US")}
-      </span>
-      <span className="sr-only">{label}</span>
     </span>
   );
 }

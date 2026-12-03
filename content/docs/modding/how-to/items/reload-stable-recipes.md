@@ -1,8 +1,7 @@
 # Cache reload-stable recipe definitions
 
 Cache recipe **definitions** instead of fetching and parsing files on every
-block-entity tick. Match against live inputs on each tick. You can use the same
-cache pattern for native and wasm mods.
+block-entity tick. Match against live inputs on each tick.
 
 ## Publish after the final server data
 
@@ -12,6 +11,9 @@ table before taking the write lock, then replace the old table in one operation.
 An empty table must replace the old one too: pack overrides and removals matter.
 Tag-only reloads also rebuild the ingredients. A failed engine reload does not fire
 the publication hook, so the previous definitions remain in force.
+One malformed file of a known recipe type refuses the entire engine recipe load,
+not just that file. The error names the file and reason; dedicated startup stops
+with the same error instead of publishing an incomplete set.
 
 A reload listener's prepare/apply phase lets you read your own resources,
 but is too early to cache the final recipe table. Do not move this work into the
@@ -39,16 +41,16 @@ impl Processing {
         self.recipes.write().unwrap().clear();
     }
 
-    fn publish(&self, host: &dyn Host) {
-        let next = host
+    fn publish(&self, context: &dyn ReloadContext) {
+        let next = context
             .recipes_of_type("example:processing")
             .iter()
             .filter_map(|recipe| {
                 Some(Definition {
-                    ingredient: host
+                    ingredient: context
                         .recipe_ingredient(&recipe.json["ingredient"].to_string())
                         .ok()??,
-                    result: host
+                    result: context
                         .recipe_result(&recipe.json["result"].to_string())
                         .ok()??,
                 })
@@ -73,15 +75,15 @@ with the machine Part (for example using `Arc<Processing>`); do not create a new
 cache in the tick. Until publication, the empty table means no recipe can run.
 
 ```rust,ignore
-#[mod_api::horizon_mod]
+#[mod_api::sunrise_mod]
 impl Hooks for Processing {
     fn server_about_to_start(&self, _: &mut dyn ServerHost, _: &mut ServerAboutToStartEvent) {
         self.clear();
     }
 
-    fn tags_updated(&self, host: HostSide<'_>, _: &mut TagsUpdatedEvent) {
-        if let HostSide::Server(host) = host {
-            self.publish(host);
+    fn tags_updated(&self, context: &dyn ReloadContext, event: &mut TagsUpdatedEvent) {
+        if matches!(event.cause, TagsUpdateCause::ServerDataLoad { .. }) {
+            self.publish(context);
         }
     }
 
@@ -109,5 +111,5 @@ Keep capability, pipe, inventory and world reads live too. Caching definitions
 does not authorize a write or reserve output capacity. A blocked machine resets
 progress according to its existing policy.
 
-The [machine sample](https://github.com/arismoko/horizon-machine-sample) demonstrates
+The [machine sample](https://github.com/sunrise-org/sunrise-machine-sample) demonstrates
 the full processing and transfer path.

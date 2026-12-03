@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata, Viewport } from "@/lib/head";
 import { getMessages, OG_LOCALE, type Locale } from "@/components/i18n";
 import { DISCORD_URL, GITHUB_URL } from "@/components/links";
 import en from "@/messages/en.json";
@@ -9,7 +9,7 @@ export const SITE_NAME = "Sunrise";
 export const SITE_TITLE = en.meta.title;
 export const SITE_DESCRIPTION = en.meta.description;
 export const ALTERNATE_NAMES = ["Minecraft Rust Edition", "Sunrise Minecraft", "Sunrise launcher"];
-export const KEYWORDS = [
+const KEYWORDS = [
   "Minecraft Rust Edition",
   "Minecraft in Rust",
   "Minecraft rewritten in Rust",
@@ -19,7 +19,7 @@ export const KEYWORDS = [
   "Minecraft Java Edition 26.3",
   "Minecraft without Java",
   "Minecraft server in Rust",
-  "open source Minecraft client",
+  "source available Minecraft client",
 ];
 export const OPERATING_SYSTEMS = "Windows x64 or ARM64, macOS 12 or later on Apple Silicon or Intel, Linux x86-64";
 export const AUTHOR = { "@type": "Organization", name: "Sunrise", url: "https://github.com/sunrise-org" } as const;
@@ -27,7 +27,7 @@ export const SAME_AS = [GITHUB_URL, "https://github.com/sunrise-org", ...(DISCOR
 
 export const absolute = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
-export function fitDescription(text: string, max = 160) {
+function fitDescription(text: string, max = 160) {
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;
   const sentence = clean.slice(0, max).match(/^.*[.!?](?=\s)/)?.[0];
@@ -35,7 +35,7 @@ export function fitDescription(text: string, max = 160) {
   return `${clean.slice(0, max - 1).replace(/[\s,;:]+\S*$/, "")}…`;
 }
 
-export const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Sunrise: Minecraft: Java Edition 26.3, rebuilt in Rust" };
+export const OG_IMAGE = { url: "/opengraph-image?v=3", width: 1200, height: 630, alt: "Sunrise: Minecraft: Java Edition, rebuilt in Rust" };
 
 type PageSeo = {
   title: string;
@@ -91,6 +91,6 @@ export function rootMetadata(locale: Locale): Metadata {
 }
 
 export const VIEWPORT: Viewport = {
-  themeColor: "#170c19",
+  themeColor: "#2c2427",
   colorScheme: "dark",
 };

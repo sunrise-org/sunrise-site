@@ -3,6 +3,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import type { DesktopOs, LauncherBuild, LauncherTarget } from "@/components/github-releases";
 import { DOWNLOAD_URL } from "@/components/links";
+import { liveLauncher, useLive } from "@/lib/live";
 
 function detect(): DesktopOs | null {
   const ua = navigator.userAgent;
@@ -58,7 +59,7 @@ function useLauncherTarget(os: DesktopOs | null): LauncherTarget | null {
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`;
 
 export function LauncherLink({
-  build,
+  build: prerendered,
   os,
   className,
   children,
@@ -68,6 +69,7 @@ export function LauncherLink({
   className?: string;
   children: ReactNode;
 }) {
+  const build = useLive(prerendered, liveLauncher);
   const detected = useDesktopOs();
   // The processor is this computer's: a link to another system's launcher keeps that system's default build.
   const target = useLauncherTarget(os && os !== detected ? null : (os ?? detected));
@@ -80,7 +82,8 @@ export function LauncherLink({
 }
 
 // `label` is "Launcher {version}" in the page's language.
-export function LauncherMeta({ build, label, dot }: { build: LauncherBuild | null; label: string; dot: ReactNode }) {
+export function LauncherMeta({ build: prerendered, label, dot }: { build: LauncherBuild | null; label: string; dot: ReactNode }) {
+  const build = useLive(prerendered, liveLauncher);
   const detected = useDesktopOs();
   const target = useLauncherTarget(detected);
   if (!build) return null;

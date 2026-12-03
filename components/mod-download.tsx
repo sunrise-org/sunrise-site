@@ -3,33 +3,42 @@
 import { Fragment, useId, useState, type ReactNode } from "react";
 import { CopyCommand } from "@/components/hub-tools";
 import { ChevronDownIcon, DownloadIcon } from "@/components/icons";
+import { useTakedown } from "@/components/mod-file-link";
 
 export function ModDownload({
+  id,
+  sha256,
   name,
   url,
   fileName,
   size,
   version,
   command,
-  signed,
   byHand,
 }: {
+  id: string;
+  sha256: string;
   name: string;
   url: string;
   fileName: string;
   size: string;
   version: string;
   command: string;
-  signed: boolean;
   byHand: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const panel = useId();
+  const takedown = useTakedown(id, sha256);
 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        {url && (
+        {takedown && (
+          <p className="rounded-xl bg-danger-ink/10 px-4 py-3 text-[14px] text-danger-ink">
+            This file was taken down{takedown.reason ? `: ${takedown.reason}` : ""}. The launcher won&apos;t install it.
+          </p>
+        )}
+        {url && !takedown && (
           <a
             href={url}
             className="inline-flex h-11 items-center gap-2.5 rounded-[10px] bg-brand px-5 text-[15px] font-medium text-white transition-colors outline-none hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-accent"
@@ -79,7 +88,7 @@ export function ModDownload({
             <div>
               <h2 className="text-sm font-medium text-foreground">In the launcher</h2>
               <p className="mt-1">
-                Open Mods, pick Sunrise beside Modrinth, find {name} and press Install. It checks the file&apos;s checksum{signed ? " and signature" : ""} first.
+                Open Mods, pick Sunrise beside Modrinth, find {name} and press Install. It checks the file&apos;s checksum and signature first.
               </p>
             </div>
             <div>

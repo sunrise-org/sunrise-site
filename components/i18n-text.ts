@@ -11,7 +11,7 @@ export type Locale = (typeof LOCALES)[number];
 export const TRANSLATED_PATHS = ["/", "/releases", "/mods", "/faq"];
 
 // A page's English path from its path in any language: "/es" → "/", "/es/releases" → "/releases".
-export function englishPath(pathname: string): string {
+function englishPath(pathname: string): string {
   const [, first, ...rest] = pathname.split("/");
   return LOCALES.includes(first as Locale) && first !== "en" ? `/${rest.join("/")}` : pathname;
 }
@@ -33,21 +33,6 @@ export function switchPath(target: Locale, pathname: string): string {
 // "{n} new" with { n: 3 } → "3 new".
 export function format(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (all, name: string) => (name in values ? String(values[name]) : all));
-}
-
-// Like format, but each value stays its own text node, as JSX's `{a} text {b}` renders: the browser shapes text
-// node by node, so joining them into one string moves glyphs by a fraction of a pixel.
-export function formatParts(text: string, values: Record<string, string | number>): (string | number)[] {
-  const out: (string | number)[] = [];
-  let last = 0;
-  for (const m of text.matchAll(/\{(\w+)\}/g)) {
-    if (!(m[1] in values)) continue;
-    if (m.index > last) out.push(text.slice(last, m.index));
-    out.push(values[m[1]]);
-    last = m.index + m[0].length;
-  }
-  if (last < text.length) out.push(text.slice(last));
-  return out;
 }
 
 type Tag = (chunks: string) => ReactNode;

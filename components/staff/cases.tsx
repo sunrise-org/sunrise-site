@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { api, when, type People } from "@/components/staff/api";
 import { BADGE, CARD, Empty } from "@/components/staff/ui";
 
-// The Moderation dashboard's Cases tab: Kira's numbered cases (#mod-actions) and the appeals, with their status.
-// Kira's side: GET /staff/api/mod/cases (src/features/modcases.js); no appeal answers here, they are in #mod-mail.
+// The Moderation dashboard's Cases tab: GET /staff/api/mod/cases, the numbered cases and the appeals, with their status.
 
 type Case = {
   n: number;
@@ -30,7 +29,7 @@ const discordUrl = (u?: string | null) => (u && /^https:\/\/discord\.com\/channe
 
 function Who({ id, people, fallback }: { id?: string | null; people: People; fallback?: string | null }) {
   if (!id) return <span className="text-muted">unknown</span>;
-  if (id === "kira") return <span>Kira (automatic)</span>;
+  if (id === "kira") return <span>Automatic</span>;
   return <span>{people[id] ?? fallback ?? id}</span>;
 }
 
@@ -53,8 +52,7 @@ export function Cases() {
   return (
     <div className="space-y-6">
       <p className="text-[15px] text-muted">
-        Every timeout, quarantine, ban, unban and kick, by a mod or by Kira, as Kira posts it in #mod-actions. Appeals are decided in their #mod-mail
-        thread by a mod who didn&apos;t act.
+        Every timeout, quarantine, ban, unban and kick, by a mod or automatic. Appeals are decided by a mod who didn&apos;t act.
       </p>
       <section className={CARD}>
         <h2 className="font-display text-lg font-semibold text-foreground">Open appeals ({open.length})</h2>

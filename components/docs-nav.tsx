@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/link";
+import { usePathname } from "@/lib/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import type { DocIndexEntry } from "@/components/docs-data";
 import { DocsSearch } from "@/components/docs-search";
@@ -16,12 +16,11 @@ type DocsNavProps = { groups: DocsNavGroup[]; index: DocIndexEntry[] };
 const PARTS: Record<string, string> = {
   Overview: "What Sunrise is, what it can do and who makes it.",
   Play: "Install, play, add mods and host a server.",
-  Modding: "Make a mod: one folder, one .hmod file.",
+  Modding: "Make a mod: one folder, one .smod file.",
   API: "Formats, commands and the server and launcher APIs.",
 };
 
-// The current path is runtime data: reading it outside <Suspense> stops Next.js from rendering /docs/[...slug]
-// (CLIENT_HOOK_DYNAMIC, 500 on every doc page). The fallback is the same nav with no page marked as current.
+// While the path isn't known the nav shows no page as current (the prerender and the browser both know it).
 export function DocsNav(props: DocsNavProps) {
   return (
     <Suspense fallback={<DocsNavView {...props} pathname="" />}>
@@ -103,12 +102,11 @@ function NavGroup({ group, pathname }: { group: DocsNavGroup; pathname: string }
   const [toggled, setToggled] = useState<boolean | null>(null);
   const open = toggled ?? (inside || !group.book);
   const id = `docs-nav-group-${group.section}-${group.group}`.replace(/\W+/g, "-");
-  const label = group.book ? group.group.replace(/^Book: /, "") : group.group;
   return (
     <div className="docs-group" data-inside={inside || undefined}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setToggled(!open)} className="docs-group-head">
         <Chevron open={open} />
-        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <span className="min-w-0 flex-1 truncate">{group.group}</span>
         <span className="docs-group-count">{group.items.length}</span>
       </button>
       <Fold open={open} id={id}>
@@ -189,21 +187,13 @@ function DocsNavView({ groups, index, pathname }: DocsNavProps & { pathname: str
           aria-label="Documentation"
           className={`${open ? "block" : "hidden"} docs-nav-scroll mt-3 lg:block lg:max-h-[calc(100vh-15.5rem)] lg:overflow-y-auto`}
         >
-          <div key={section} className="docs-nav-section pb-1">
+          <div key={section} data-switched={picked ? "" : undefined} className="docs-nav-section pb-1">
             <div className="docs-part-head">
               <p className="docs-part-title">{section}</p>
               {PARTS[section] && <p className="docs-part-blurb">{PARTS[section]}</p>}
             </div>
-            {shown.map((group, i) => (
-              <div key={group.group}>
-                {group.book && !shown[i - 1]?.book && (
-                  <div className="docs-book-divider">
-                    <p className="docs-book-title">Reference book</p>
-                    <p className="docs-part-blurb">Ari&rsquo;s complete mod API book, copied from arismoko/horizon.</p>
-                  </div>
-                )}
-                <NavGroup group={group} pathname={pathname} />
-              </div>
+            {shown.map((group) => (
+              <NavGroup key={group.group} group={group} pathname={pathname} />
             ))}
           </div>
         </nav>

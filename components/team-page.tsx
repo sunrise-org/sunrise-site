@@ -1,10 +1,11 @@
-import Image from "next/image";
-import Link from "next/link";
-import { getSitePulls } from "@/components/contributors";
+import Image from "@/components/image";
+import { GAME_URL } from "@/components/game-repo";
+import { PixelCritter } from "@/components/pixel-critter";
+import Link from "@/components/link";
 import { GitHubIcon } from "@/components/icons";
 import { UPSTREAM_URL } from "@/components/links";
 import { Initial } from "@/components/sunrise-team";
-import { avatarUrl, memberOf, ORIGINAL_SITE_MAKER, profileUrl, SITE_MAKERS, TEAM } from "@/components/team";
+import { avatarUrl, memberOf, profileUrl, SITE_MAKERS, TEAM } from "@/components/team";
 
 const CARD = "team-chip glass-panel flex h-full flex-col rounded-2xl border border-line/60 p-6";
 const LINK_CARD = `${CARD} soft-press focus-visible:outline-2 focus-visible:outline-offset-2`;
@@ -27,24 +28,25 @@ function Detail({ children }: { children: React.ReactNode }) {
   return <span className="mt-4 text-[15px] leading-relaxed text-pretty text-muted">{children}</span>;
 }
 
-export async function TeamPage() {
-  const pulls = await getSitePulls();
+export function TeamPage() {
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-32 pb-24 sm:pt-40 lg:px-10">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-6 pt-32 pb-24 sm:pt-40 lg:px-10">
       <p className="text-sm font-medium text-muted">Sunrise</p>
       <h1 className="mt-4 font-display text-[clamp(2.25rem,6vw,4rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-foreground">
         The <span className="text-accent">team</span>
       </h1>
       <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-muted">
-        Sunrise is a community fork of{" "}
+        Sunrise is a fork of{" "}
         <a href={UPSTREAM_URL} target="_blank" rel="noreferrer" className="sun-link text-accent-ink">
           Horizon
           {NEW_TAB}
         </a>
-        , made to ease development and to ship features that are still in development. These are the people who make it.
+        {" "}under new management, run by its own team with no monetary goal. These are the people who make it.
       </p>
 
-      <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="relative mt-24">
+        <PixelCritter kind="siamese" seed={2} scale={2.5} className="absolute right-6 bottom-[calc(100%-4px)]" />
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {TEAM.map(({ login, name }) => (
           <li key={name}>
             {login ? (
@@ -62,41 +64,37 @@ export async function TeamPage() {
             )}
           </li>
         ))}
-      </ul>
+        </ul>
+      </div>
 
       <h2 className="mt-24 font-display text-[clamp(1.6rem,3vw,2.25rem)] font-semibold tracking-[-0.03em] text-foreground">This site</h2>
       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-pretty text-muted">
-        playsunrise.net is made by Xmilon and Umut. It grew out of the Horizon site, made by Anthony S.
+        playsunrise.net is made by Xmilon and Umut.
       </p>
       <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {SITE_MAKERS.map((login) => {
-          const n = pulls?.[login];
-          return (
+        {SITE_MAKERS.map((login) => (
             <li key={login}>
               <a href={profileUrl(login)} target="_blank" rel="noreferrer" className={LINK_CARD}>
                 <Image src={avatarUrl(login)} alt="" width={72} height={72} className="size-18 rounded-full" />
                 <Name>{memberOf(login)?.name ?? login}</Name>
                 <Handle login={login} />
-                <Detail>{n === undefined ? "Site maker" : `Site maker · ${n} pull request${n === 1 ? "" : "s"} to this site`}</Detail>
+                <Detail>Site maker</Detail>
                 {NEW_TAB}
               </a>
             </li>
-          );
-        })}
-        <li>
-          <a href={ORIGINAL_SITE_MAKER.url} target="_blank" rel="noreferrer" className={LINK_CARD}>
-            <Image src={ORIGINAL_SITE_MAKER.avatar} alt="" width={72} height={72} className="size-18 rounded-full" />
-            <Name>{ORIGINAL_SITE_MAKER.name}</Name>
-            <Detail>Made the original Horizon site, which this one grew out of.</Detail>
-            {NEW_TAB}
-          </a>
-        </li>
+        ))}
       </ul>
 
       <p className="mt-16 text-[15px] leading-relaxed text-muted">
-        Horizon was founded by Ludovic Marie. Everyone who wrote its code is listed under{" "}
-        <Link href="/#contributors" className="sun-link text-accent-ink">
-          Horizon contributors
+        Sunrise grew out of Horizon, founded by Ludovic Marie. Everyone who wrote its code, before the fork and after, is
+        listed under{" "}
+        <a href={`${GAME_URL}/graphs/contributors`} target="_blank" rel="noreferrer" className="sun-link inline-flex items-center gap-1 text-accent-ink">
+          Sunrise contributors
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+        , and the people behind the mod API on{" "}
+        <Link href="/modding-team" className="sun-link text-accent-ink">
+          the modding team
         </Link>
         .
       </p>

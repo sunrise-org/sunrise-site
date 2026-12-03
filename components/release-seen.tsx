@@ -55,7 +55,24 @@ function useSeen() {
 const viewListeners = new Set<() => void>();
 let views: Record<string, number> | null = null;
 let loadingViews = false;
-const counted = new Set<number>();
+// The releases this browser has counted: the server keeps only numbers, so a browser counts each release once itself.
+const COUNTED_KEY = "sunrise:counted-releases";
+const counted = new Set<number>(storedCounted());
+
+function storedCounted(): number[] {
+  try {
+    const list: unknown = JSON.parse(localStorage.getItem(COUNTED_KEY) ?? "[]");
+    return Array.isArray(list) ? list.filter(Number.isSafeInteger) : [];
+  } catch {
+    return [];
+  }
+}
+
+function storeCounted() {
+  try {
+    localStorage.setItem(COUNTED_KEY, JSON.stringify([...counted].slice(-200)));
+  } catch {}
+}
 
 function notifyViews() {
   viewListeners.forEach((onChange) => onChange());
@@ -90,6 +107,7 @@ function countView(id: number) {
     .then((r) => (r.ok ? r.json() : null))
     .then((json) => {
       if (json && Number.isSafeInteger(json.views)) {
+        storeCounted();
         views = { ...views, [id]: json.views };
         notifyViews();
       }
@@ -118,9 +136,25 @@ export function useUnseenCount(ids: number[]) {
   return seen ? ids.filter((id) => !seen.has(id)).length : 0;
 }
 
+// Keeps the header badge (drawn by CSS from <html data-unseen>, set first by public/unseen.js) in step once React knows.
+export function useUnseenBadge(ids: number[]) {
+  const seen = useSeen();
+  useEffect(() => {
+    if (!seen) return;
+    const n = ids.filter((id) => !seen.has(id)).length, root = document.documentElement;
+    if (n > 0) {
+      root.dataset.unseen = n > 9 ? "9+" : String(n);
+      root.style.setProperty("--unseen", String(Math.min(n, 9)));
+    } else {
+      delete root.dataset.unseen;
+      root.style.removeProperty("--unseen");
+    }
+  }, [seen, ids]);
+}
+
 type Filter = "all" | ReleaseKind;
 
-const TABS: Filter[] = ["all", "horizon", "launcher", "nightly"];
+const TABS: Filter[] = ["all", "stable", "nightly", "launcher", "tools"];
 
 export function ReleaseList({ t, entries, children }: { t: ListText; entries: { id: number; kind: ReleaseKind }[]; children: ReactNode }) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -206,7 +240,7 @@ export function ReleaseItem({ id, t, summary, children }: { id: number; t: ListT
       <summary className="flex cursor-pointer list-none items-start gap-4 rounded-md py-5 outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden
-          className={`mt-2 size-2 shrink-0 rounded-full transition-colors ${seen && !isSeen ? "bg-lavender shadow-[0_0_10px_#ff8fc4]" : "bg-lavender"}`}
+          className={`mt-2 size-2 shrink-0 rounded-full transition-colors ${seen && !isSeen ? "bg-lavender shadow-[0_0_10px_#f2a65e]" : "bg-lavender"}`}
         />
         <span className="min-w-0 flex-1">{summary}</span>
         {seen &&

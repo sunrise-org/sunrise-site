@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { startExtras } from "@/components/header-extras";
 import { SunriseMark } from "@/components/icons";

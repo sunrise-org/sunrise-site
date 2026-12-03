@@ -1,0 +1,33 @@
+---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/inter";
+import "@/styles/globals.css";
+import { rootMetadata, SITE_URL, VIEWPORT } from "@/components/site";
+import { getMessages, type Locale } from "@/components/i18n";
+import { headTags, mergeMetadata, NO_VIEWPORT, type Metadata } from "@/lib/head";
+
+// The document around every page; Page.astro and PerfPage.astro add the client script, each its own so their CSS stays apart.
+export interface Props {
+  locale?: Locale;
+  metadata?: Metadata;
+  body: string;
+  // false: the page's metadata stands alone (the perf viewer's own root layout)
+  root?: boolean;
+}
+
+const { locale = "en", metadata, body, root = true } = Astro.props;
+const head = headTags(root ? mergeMetadata(rootMetadata(locale), metadata) : (metadata ?? {}), root ? VIEWPORT : NO_VIEWPORT, `${SITE_URL}/`);
+---
+
+<html lang={locale} class="h-full antialiased">
+  <head>
+    <Fragment set:html={head} />
+    <slot name="head" />
+  </head>
+  <body class="min-h-full flex flex-col">
+    <a class="skip-link" href="#main-content">{getMessages(locale).common.skip}</a>
+    <Fragment set:html={body} />
+    <slot />
+  </body>
+</html>

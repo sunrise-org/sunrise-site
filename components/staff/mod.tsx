@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useCallback, useEffect, useState } from "react";
 import { Applications } from "@/components/staff/applications";
 import { Cases } from "@/components/staff/cases";
@@ -42,7 +42,7 @@ function Stats({ s }: { s: ModStats }) {
   return (
     <div className="space-y-6">
       <p className="text-[15px] text-muted">
-        Kira&apos;s daily counters: counts only, nothing of what was said.{" "}
+        Daily counters: counts only, nothing of what was said.{" "}
         {s.countingSince ? `Counting since ${longDay(s.countingSince)}.` : "Counting starts with the next event."}
       </p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -61,7 +61,7 @@ function Stats({ s }: { s: ModStats }) {
           note={`${fmt(a.accepted30)} accepted, ${fmt(a.declined30)} declined in 30 days`}
         />
       </div>
-      <p className="text-xs text-muted">Counts only: Kira stores no list of who or what.</p>
+      <p className="text-xs text-muted">Counts only: no list of who or what is stored.</p>
       <div className="grid gap-4 lg:grid-cols-2">
         <BarChart title="Reports and mod-mail per week" weeks={w} series={[{ name: "Reports", values: col("reports") }, { name: "Mod-mail", values: col("modmail") }]} />
         <BarChart title="Warnings and timeouts per week" weeks={w} series={[{ name: "Warnings", values: col("warns") }, { name: "Timeouts", values: col("timeouts") }]} />

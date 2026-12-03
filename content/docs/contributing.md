@@ -1,31 +1,30 @@
 # Contribute
 
-Sunrise is open source and takes pull requests. The one rule that shapes everything: **it plays exactly like vanilla.** Wherever vanilla has a feature, vanilla is the specification.
+Sunrise's source is public under [PolyForm Shield 1.0.0](https://github.com/sunrise-org/sunrise/blob/main/LICENSE), and it takes pull requests. The one rule that shapes everything: **it plays exactly like vanilla.** Wherever vanilla has a feature, vanilla is the specification.
 
 Questions, ideas, bugs and feature requests go in [GitHub issues](https://github.com/sunrise-org/sunrise/issues). If you want to take something on, say so in its issue so nobody else starts the same work.
 
 ## The repository
 
-[github.com/sunrise-org/sunrise](https://github.com/sunrise-org/sunrise) holds the game and the launcher, plus the tools, tests and docs that build, check and release them. This website is built in a separate repository; its API pages come from the game's `docs/api/`.
+[github.com/sunrise-org/sunrise](https://github.com/sunrise-org/sunrise) holds the game, plus the tools, tests and docs that build, check and release it. The [launcher](https://github.com/sunrise-org/sunrise-launcher) is a GPUI app in its own repository. [This website](https://github.com/sunrise-org/sunrise-site) is built in a separate repository; its API pages come from the game's `docs/api/`.
 
 - `crates/` is the game, as Rust crates: the client, the server, the world and protocol code, the mod system, the design tokens and more.
-- `launcher/` is the launcher, a GPUI app with its own Cargo workspace.
 - `tools/` holds the parity harness drivers, the parity runner, the release tools and the self-check.
-- `tests/` holds the Python tests, `benchmarks/` the published results and `packaging/` the installers.
+- `tests/` holds the Python tests and `benchmarks/` the published results.
 - `docs/` holds the developer documentation, [indexed here](https://github.com/sunrise-org/sunrise/blob/main/docs/README.md): the native client, the design system, world generation, the parity workflow, the release flow and more.
 
 ## Build it
 
-You need Rust (stable), Python 3.10 or newer, JDK 25 and, on Linux, the ALSA and udev headers (`libasound2-dev libudev-dev`). Sunrise never downloads the game: it prepares its resources from your own copy of Minecraft 26.3.
+You need Rust 1.90 or newer, Python 3.11 or newer, JDK 25 and, on Linux, the ALSA and udev headers (`libasound2-dev libudev-dev`). The [build instructions](https://github.com/sunrise-org/sunrise#build-from-source) explain which Minecraft files you need before running `sunrise-prepare`.
 
 ```sh
 git clone https://github.com/sunrise-org/sunrise.git
 cd sunrise
-cargo run --release -p horizon-prepare -- --prepare --server-jar ~/Downloads/server.jar
-cargo run --release -p horizon-client
+cargo run --release -p sunrise-prepare -- --prepare --server-jar ~/Downloads/server.jar
+cargo run --release -p sunrise-game --bin sunrise-client
 ```
 
-Everything prepared lands in the git-ignored `.local/`. It is derived from the game: never commit it or share it. The launcher is its own workspace: `cd launcher && cargo run`. The website builds with `node build.mjs` in `website/`.
+Prepared files land in the git-ignored `.local/`. Never commit or share them.
 
 ## Parity harnesses
 
@@ -39,17 +38,14 @@ A **harness** is a `tools/test_*_parity.py` script. It drives the same inputs th
 
 ## How pull requests are checked
 
-1. **Self-check first.** Run `python3 tools/pr_ready.py` and paste the block it prints into your pull request. It runs rustfmt, clippy with warnings denied, the tests of the crates you touched, the Python tests, the public-tree check and the harnesses your change can affect.
-2. **`verify`** runs on every pull request on GitHub's Linux runners: the same checks, without the vanilla harnesses. Docs-only changes finish in seconds.
-3. **`parity`** runs the affected harnesses on a maintainer's computer, which holds the game files. It never runs a fork's code on its own: a maintainer reads the change, then adds the `run-parity` label, which runs it once on your current commit.
-4. **Small pull requests.** One change each, under about 500 lines of code where you can. They get reviewed and merged the same day.
-5. **Labels.** `feature` when players get something new, `skip-release` when they see no change, nothing for a fix. We set them if you cannot.
-6. **"Allow edits by maintainers."** Tick it. When something small is left, we push the fix ourselves instead of sending you back.
+1. **Self-check first.** Run `python3 tools/pr_ready.py` and paste the block it prints into your pull request. It runs the checks relevant to your changes and tells you which parity harnesses they affect.
+2. **Push checks:** `format` and `verify-static` run on pull request pushes. Main and rollups also run the lint and unit-test gate. Tests that boot the game and the vanilla parity harnesses run in the daily check on main.
+3. **One concern per pull request.** Split by topic, not line count. Use the template: explain the change, cite the vanilla reference and include screenshots when the change is visible.
 
-Every merge to `main` that players can see is released automatically, so `main` always stays playable. See [the release flow](https://github.com/sunrise-org/sunrise/blob/main/docs/release-flow.md).
+A Nightly is published by the daily run when its checks pass. Stable releases are cut from a Nightly. See [the release flow](https://github.com/sunrise-org/sunrise/blob/main/docs/release-flow.md).
 
 ## What never goes in
 
-Never commit game files, decompiled source or prepared resources. `tools/check_public_tree.py` rejects them, and `git config core.hooksPath .githooks` runs it before every commit. Tracked Java is allowed only under the project's own `dev/horizonlab` namespace.
+Never commit game files, decompiled source or prepared resources. `tools/check_public_tree.py` checks the tree; `git config core.hooksPath .githooks` enables the repository hooks.
 
-[CONTRIBUTING.md](https://github.com/sunrise-org/sunrise/blob/main/CONTRIBUTING.md) is the short version of this page, and the [contributors](/#contributors) are listed on the home page.
+[CONTRIBUTING.md](https://github.com/sunrise-org/sunrise/blob/main/CONTRIBUTING.md) is the short version of this page, and the [contributors](https://github.com/sunrise-org/sunrise/graphs/contributors) are listed on GitHub.
