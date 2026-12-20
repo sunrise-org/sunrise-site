@@ -23,7 +23,7 @@ export default async function DocsIndexPage() {
         <section className="mt-14" aria-labelledby="docs-team">
           <h2 id="docs-team" className="scroll-mt-28 font-display text-2xl font-semibold text-foreground">Meet the Sunrise team</h2>
           <p className="mt-2 text-muted">
-            The modding guides follow <a href={MOD_API_REPO_URL} className="text-accent-ink underline underline-offset-4">Ari’s mod API work</a>.
+            The modding guides cover <a href={MOD_API_REPO_URL} className="text-accent-ink underline underline-offset-4">Sunrise’s mod API</a>.
           </p>
           <SunriseTeam newTab={getMessages("en").common.newTab} />
         </section>
