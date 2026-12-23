@@ -23,8 +23,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseBookRedirects } from "./book-redirects.mjs";
 
-export const CONTENT_ROOT = "frontend/site/content/docs/modding/";
-export const MEDIA_ROOT = "frontend/site/public/media/docs/modding/";
+export const CONTENT_ROOT = "content/docs/modding/";
+export const MEDIA_ROOT = "public/media/docs/modding/";
 export const ROOTS = [CONTENT_ROOT, MEDIA_ROOT];
 export const BOOK_REDIRECTS = `${CONTENT_ROOT}redirects.json`;
 // The docs App's bot account, from the repository variables DOCS_SYNC_APP_SLUG and DOCS_SYNC_BOT_ID.

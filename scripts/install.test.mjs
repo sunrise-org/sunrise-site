@@ -1,16 +1,17 @@
-// public/install.sh and public/install.ps1 against a fake GitHub: the newest launcher@ release by number, its
-// SHA256SUMS signed (SHA256SUMS.sig, Ed25519 over "horizon release <tag>\n" + SHA256SUMS) by a test release key the
+// public/install.sh and public/install.ps1 against a fake GitHub: the release /releases/latest redirects to, its
+// SHA256SUMS signed (SHA256SUMS.sig, Ed25519 over "sunrise-launcher release v<version>\n" + SHA256SUMS) by a test key the
 // scripts are told to trust, the file checked against SHA256SUMS, and a per-user install. A missing, wrongly signed or
 // mismatched release installs nothing. shellcheck and pwsh run when they are installed (SHELLCHECK and PWSH name them
-// otherwise); without them those tests are skipped.
+// otherwise); without them those tests are skipped. scripts/install-endpoints.mjs, the live check, runs against it too.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, before, test } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
+import { checkEndpoints, readInstallers, readSums, versionOf } from "./install-endpoints.mjs";
 
 const here = new URL("../public/", import.meta.url).pathname;
 const SH = join(here, "install.sh");
@@ -40,35 +41,34 @@ const KEYS = rawKey(release.publicKey);
 
 let server, base;
 let wrongSums = false;
-// "good", "stranger" (signed by another key), "otherTag" (signed for launcher@1.9.0), "missing" or "garbage".
+// "good", "stranger" (signed by another key), "otherTag" (signed for v1.9.0), "oldDomain" (as launcher@ releases were), "missing" or "garbage".
 let sigMode = "good";
 const sums = (version) => FILES.map((f) => `${wrongSums ? sha("tampered") : sha(body(version, f))}  ${f}`).join("\n") + "\n";
-const signature = (tag, text, key) => sign(null, Buffer.concat([Buffer.from(`horizon release ${tag}\n`), Buffer.from(text)]), key).toString("base64");
+const signature = (text, key, domain) => sign(null, Buffer.concat([Buffer.from(`${domain}\n`), Buffer.from(text)]), key).toString("base64");
+const REPO = "/sunrise-org/sunrise-launcher";
+const GOOD_LATEST = `${REPO}/releases/tag/v1.10.0`;
+// Where /releases/latest redirects to (null: no such repository), and every path asked for.
+let latest = GOOD_LATEST;
+const requests = [];
 before(async () => {
   server = createServer((req, res) => {
-    const url = new URL(req.url, "http://x");
-    if (url.pathname === "/repos/sunrise-org/sunrise/releases") {
-      // 1.10.0 beats 1.9.0 by number, not by text; a game release with a higher number is not a launcher.
-      const release = (tag) => ({
-        tag_name: tag,
-        draft: false,
-        assets: [...FILES, "SHA256SUMS", "SHA256SUMS.sig"].map((name) => ({ name, browser_download_url: `${base}/dl/${encodeURIComponent(tag)}/${name}` })),
-      });
-      res.setHeader("content-type", "application/json");
-      return res.end(JSON.stringify([release("launcher@1.9.0"), release("v26.3.9"), release("launcher@1.10.0")]));
+    const { pathname } = new URL(req.url, "http://x");
+    requests.push(pathname);
+    if (pathname === `${REPO}/releases/latest` && latest) {
+      res.writeHead(302, { location: latest });
+      return res.end();
     }
-    const m = /^\/dl\/([^/]+)\/(.+)$/.exec(url.pathname);
+    if (latest && pathname === new URL(latest, base).pathname) return res.end("<!doctype html>a release page\n");
+    const m = /^\/sunrise-org\/sunrise-launcher\/releases\/download\/v(1\.9\.0|1\.10\.0)\/([^/]+)$/.exec(pathname);
     if (m) {
-      const version = decodeURIComponent(m[1]).replace(/^launcher@|^v/, "");
-      const tag = decodeURIComponent(m[1]);
-      if (m[2] === "SHA256SUMS") return res.end(sums(version));
-      if (m[2] === "SHA256SUMS.sig") {
-        if (sigMode === "missing") { res.statusCode = 404; return res.end("not found"); }
+      const [, version, name] = m;
+      if (name === "SHA256SUMS") return res.end(sums(version));
+      if (name === "SHA256SUMS.sig" && sigMode !== "missing") {
         if (sigMode === "garbage") return res.end("not a signature\n");
-        const line = sigMode === "stranger" ? signature(tag, sums(version), stranger.privateKey) : signature(sigMode === "otherTag" ? "launcher@1.9.0" : tag, sums(version), release.privateKey);
-        return res.end(`${line}\n`);
+        const domain = { otherTag: "sunrise-launcher release v1.9.0", oldDomain: `horizon release launcher@${version}` }[sigMode] ?? `sunrise-launcher release v${version}`;
+        return res.end(`${signature(sums(version), (sigMode === "stranger" ? stranger : release).privateKey, domain)}\n`);
       }
-      if (FILES.includes(m[2])) return res.end(body(version, m[2]));
+      if (FILES.includes(name)) return res.end(body(version, name));
     }
     res.statusCode = 404;
     res.end("not found");
@@ -76,7 +76,16 @@ before(async () => {
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   base = `http://127.0.0.1:${server.address().port}`;
 });
-after(() => server.close());
+// A test that fails halfway leaves nothing set for the next one.
+beforeEach(() => {
+  wrongSums = false;
+  sigMode = "good";
+  latest = GOOD_LATEST;
+});
+after(() => {
+  server.close();
+  for (const h of homes) rmSync(h, { recursive: true, force: true });
+});
 
 // The scripts run in a child process, so the fake server must answer while it waits.
 const run = (cmd, args, env) =>
@@ -94,20 +103,25 @@ const runAsync = async (cmd, args, env) => {
     child.on("close", (status) => resolve({ status, stdout, stderr }));
   });
 };
-const home = () => mkdtempSync(join(tmpdir(), "sunrise-install-"));
+const homes = [];
+const home = () => {
+  homes.push(mkdtempSync(join(tmpdir(), "sunrise-install-")));
+  return homes.at(-1);
+};
 
-test("install.sh installs the newest launcher@ release's AppImage for this user, with a menu entry", async () => {
+test("install.sh installs the latest release's AppImage for this user, with a menu entry", async () => {
   wrongSums = false;
   sigMode = "good";
   const h = home();
-  const r = await runAsync("sh", [SH], { HOME: h, SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" });
+  const r = await runAsync("sh", [SH], { HOME: h, SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" });
   assert.equal(r.status, 0, r.stderr);
   const bin = join(h, ".local/bin/sunrise-launcher");
-  assert.equal(readFileSync(bin, "utf8"), body("1.10.0", FILES[0]), "1.10.0, not 1.9.0 or the game's v26.3.9");
+  assert.equal(readFileSync(bin, "utf8"), body("1.10.0", FILES[0]), "the release latest redirects to");
   assert.equal(statSync(bin).mode & 0o777, 0o755);
   const desktop = readFileSync(join(h, ".local/share/applications/sunrise-launcher.desktop"), "utf8");
   assert.match(desktop, new RegExp(`Exec="${bin}"`));
   assert.match(desktop, /^Name=Sunrise$/m);
+  assert.match(desktop, /^Comment=Minecraft: Java Edition, rebuilt in Rust$/m, "no version that goes stale");
   assert.match(desktop, /^Icon=net\.playsunrise\.launcher$/m, "its own icon name, not a bare 'sunrise' another app may own");
   assert.match(desktop, /^StartupWMClass=net\.playsunrise\.launcher$/m, "the window groups under the entry");
   const icons = join(h, ".local/share/icons/hicolor");
@@ -124,7 +138,7 @@ test("install.sh run again replaces the old icons, and without icons it still in
   wrongSums = false;
   sigMode = "good";
   const h = home();
-  const env = { HOME: h, SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" };
+  const env = { HOME: h, SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" };
   assert.equal((await runAsync("sh", [SH], env)).status, 0);
   const icons = join(h, ".local/share/icons/hicolor");
   // A size an older release had and this one doesn't.
@@ -147,7 +161,7 @@ test("install.sh run again replaces the old icons, and without icons it still in
 test("install.sh refuses a file that doesn't match the release's SHA256SUMS and installs nothing", async () => {
   wrongSums = true;
   const h = home();
-  const r = await runAsync("sh", [SH], { HOME: h, SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" });
+  const r = await runAsync("sh", [SH], { HOME: h, SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" });
   wrongSums = false;
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /doesn't match the release's SHA256SUMS/);
@@ -155,14 +169,14 @@ test("install.sh refuses a file that doesn't match the release's SHA256SUMS and 
 });
 
 test("install.sh on a Mac checks the disk image in a dry run, and refuses a system there is no build for", async () => {
-  const dry = await runAsync("sh", [SH], { HOME: home(), SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "macos", SUNRISE_ARCH: "arm64", SUNRISE_DRY_RUN: "1" });
+  const dry = await runAsync("sh", [SH], { HOME: home(), SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "macos", SUNRISE_ARCH: "arm64", SUNRISE_DRY_RUN: "1" });
   assert.equal(dry.status, 0, dry.stderr);
   assert.match(dry.stdout, /Downloading Sunrise launcher 1\.10\.0 \(sunrise-launcher-macos-arm64\.dmg\)/);
   assert.match(dry.stdout, /Dry run: downloaded and checked, nothing installed\./);
-  const arm = await runAsync("sh", [SH], { HOME: home(), SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "aarch64" });
+  const arm = await runAsync("sh", [SH], { HOME: home(), SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "aarch64" });
   assert.notEqual(arm.status, 0);
   assert.match(arm.stderr, /x86_64 Linux only/);
-  const intel = await runAsync("sh", [SH], { HOME: home(), SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "macos", SUNRISE_ARCH: "x86_64" });
+  const intel = await runAsync("sh", [SH], { HOME: home(), SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "macos", SUNRISE_ARCH: "x86_64" });
   assert.match(intel.stderr, /Apple Silicon Macs only/);
 });
 
@@ -178,17 +192,17 @@ test("install.sh passes shellcheck as POSIX sh", async (t) => {
   assert.equal(r.status, 0, r.stdout);
 });
 
-test("install.ps1 picks the newest launcher@ release's setup and checks it, and refuses a mismatch", async (t) => {
+test("install.ps1 picks the latest release's setup and checks it, and refuses a mismatch", async (t) => {
   const pwsh = (await tool("pwsh", "PWSH")) ?? null;
   if (!pwsh) return t.skip("pwsh isn't installed");
   const args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", PS1];
   wrongSums = false;
-  const ok = await runAsync(pwsh, args, { HOME: home(), SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_DRY_RUN: "1" });
+  const ok = await runAsync(pwsh, args, { HOME: home(), SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_DRY_RUN: "1" });
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
   assert.match(ok.stdout, /Downloading Sunrise launcher 1\.10\.0 \(sunrise-launcher-setup\.exe\)/);
   assert.match(ok.stdout, new RegExp(`Checked: SHA256 ${sha(body("1.10.0", FILES[2]))}`));
   wrongSums = true;
-  const bad = await runAsync(pwsh, args, { HOME: home(), SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_DRY_RUN: "1" });
+  const bad = await runAsync(pwsh, args, { HOME: home(), SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_DRY_RUN: "1" });
   wrongSums = false;
   assert.notEqual(bad.status, 0);
   assert.match(bad.stdout + bad.stderr, /doesn't match the release's SHA256SUMS/);
@@ -199,21 +213,21 @@ test("install.sh checks the release's signature with OpenSSL and with Perl, and 
   for (const verifier of ["openssl", "perl"]) {
     sigMode = "good";
     const h = home();
-    const ok = await runAsync("sh", [SH], { HOME: h, SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64", SUNRISE_VERIFIER: verifier });
+    const ok = await runAsync("sh", [SH], { HOME: h, SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64", SUNRISE_VERIFIER: verifier });
     assert.equal(ok.status, 0, `${verifier}: ${ok.stderr}`);
     assert.match(ok.stdout, new RegExp(`signed by Sunrise's release key \\(checked with ${verifier === "openssl" ? "OpenSSL" : "Perl"}\\)`));
-    for (const mode of ["stranger", "otherTag", "garbage"]) {
+    for (const mode of ["stranger", "otherTag", "oldDomain", "garbage"]) {
       sigMode = mode;
       const bad = home();
-      const r = await runAsync("sh", [SH], { HOME: bad, SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64", SUNRISE_VERIFIER: verifier });
+      const r = await runAsync("sh", [SH], { HOME: bad, SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64", SUNRISE_VERIFIER: verifier });
       assert.notEqual(r.status, 0, `${verifier} accepted a ${mode} signature`);
-      assert.match(r.stderr, /isn't a valid signature of launcher@1\.10\.0 by Sunrise's release key; nothing was installed/, `${verifier} ${mode}`);
+      assert.match(r.stderr, /isn't a valid signature of v1\.10\.0 by Sunrise's release key; nothing was installed/, `${verifier} ${mode}`);
       assert.equal(existsSync(join(bad, ".local/bin/sunrise-launcher")), false, `${verifier} ${mode} installed`);
     }
   }
   sigMode = "missing";
   const none = home();
-  const r = await runAsync("sh", [SH], { HOME: none, SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" });
+  const r = await runAsync("sh", [SH], { HOME: none, SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" });
   sigMode = "good";
   assert.notEqual(r.status, 0, "no SHA256SUMS.sig, no install");
   assert.match(r.stderr, /couldn't download .*SHA256SUMS\.sig/);
@@ -225,13 +239,107 @@ test("install.ps1 refuses a release signed by another key, for another release, 
   if (!pwsh) return t.skip("pwsh isn't installed");
   const args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", PS1];
   wrongSums = false;
-  for (const mode of ["stranger", "otherTag", "missing"]) {
+  for (const mode of ["stranger", "otherTag", "oldDomain", "missing"]) {
     sigMode = mode;
-    const r = await runAsync(pwsh, args, { HOME: home(), SUNRISE_API: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_DRY_RUN: "1", DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1" });
+    const r = await runAsync(pwsh, args, { HOME: home(), SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_DRY_RUN: "1", DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1" });
     assert.notEqual(r.status, 0, `accepted ${mode}`);
-    assert.match(r.stdout + r.stderr, mode === "missing" ? /couldn't download .*SHA256SUMS\.sig/ : /isn't a valid signature of launcher@1\.10\.0 by Sunrise's release key/, mode);
+    assert.match(r.stdout + r.stderr, mode === "missing" ? /couldn't download .*SHA256SUMS\.sig/ : /isn't a valid signature of v1\.10\.0 by Sunrise's release key/, mode);
   }
   sigMode = "good";
+});
+
+// Addresses that are not exactly this repository's /releases/tag/v<N.N.N>; GitHub sends /releases when there is none.
+const BAD_LATEST = [
+  `${REPO}/releases/tag/launcher@1.10.0`,
+  `${REPO}/releases/tag/v1.10`,
+  `${REPO}/releases/tag/v1.10.0-rc.1`,
+  `${REPO}/releases/tag/v1.10.0/extra`,
+  `${REPO}/releases/tag/v1.10.0?x=1`,
+  `${REPO}/releases`,
+  "/someone/else/releases/tag/v1.10.0",
+  null,
+];
+const LATEST_ERROR = (to) => (to ? /isn't a launcher version \(GitHub sent http.*nothing was installed/ : /couldn't read the latest release of sunrise-org\/sunrise-launcher from GitHub/);
+
+test("install.sh installs nothing when latest leads anywhere but a launcher version of this repository", async () => {
+  for (latest of BAD_LATEST) {
+    requests.length = 0;
+    const h = home();
+    const r = await runAsync("sh", [SH], { HOME: h, SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" });
+    assert.notEqual(r.status, 0, `accepted ${latest}`);
+    assert.match(r.stderr, LATEST_ERROR(latest), String(latest));
+    assert.deepEqual(readdirSync(h), [], `${latest} installed something`);
+    assert.ok(!requests.some((p) => p.includes("/download/")), `${latest} downloaded something`);
+  }
+  latest = GOOD_LATEST;
+});
+
+test("install.ps1 refuses a latest that leads anywhere but a launcher version of this repository", async (t) => {
+  const pwsh = (await tool("pwsh", "PWSH")) ?? null;
+  if (!pwsh) return t.skip("pwsh isn't installed");
+  for (latest of BAD_LATEST) {
+    requests.length = 0;
+    const r = await runAsync(pwsh, ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", PS1], { HOME: home(), SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_DRY_RUN: "1" });
+    assert.notEqual(r.status, 0, `accepted ${latest}`);
+    assert.match(r.stdout + r.stderr, LATEST_ERROR(latest), String(latest));
+    assert.ok(!requests.some((p) => p.includes("/download/")), `${latest} downloaded something`);
+  }
+  latest = GOOD_LATEST;
+});
+
+test("the scripts ask only for the latest release and that exact release's files, never an API", async (t) => {
+  const expected = (file) => [`${REPO}/releases/latest`, GOOD_LATEST, ...[file, "SHA256SUMS", "SHA256SUMS.sig"].map((f) => `${REPO}/releases/download/v1.10.0/${f}`)];
+  requests.length = 0;
+  const env = { HOME: home(), SUNRISE_GITHUB: base, SUNRISE_RELEASE_KEYS: KEYS, SUNRISE_DRY_RUN: "1" };
+  const r = await runAsync("sh", [SH], { ...env, SUNRISE_OS: "linux", SUNRISE_ARCH: "x86_64" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(requests, expected(FILES[0]));
+  for (const script of [SH, PS1]) assert.doesNotMatch(readFileSync(script, "utf8"), /api\.github\.com|SUNRISE_API|\/repos\//);
+  const pwsh = await tool("pwsh", "PWSH");
+  if (!pwsh) return t.diagnostic("pwsh isn't installed: install.ps1's requests weren't checked");
+  requests.length = 0;
+  const ps = await runAsync(pwsh, ["-NoLogo", "-NoProfile", "-NonInteractive", "-File", PS1], env);
+  assert.equal(ps.status, 0, ps.stdout + ps.stderr);
+  assert.deepEqual(requests, expected(FILES[2]));
+});
+
+test("install-endpoints reads what to check out of the installers, and fails when they disagree or change shape", () => {
+  const sh = readFileSync(SH, "utf8"), ps1 = readFileSync(PS1, "utf8");
+  const found = readInstallers(sh, ps1);
+  assert.deepEqual({ ...found, files: [...found.files].sort() }, {
+    github: "https://github.com",
+    repo: "sunrise-org/sunrise-launcher",
+    keys: ["r53xb3cuafGxZSicLz06KC+xXp9NJdPH8snNmXo5pAc="],
+    domain: "sunrise-launcher release v",
+    files: [...FILES].sort(),
+  });
+  assert.throws(() => readInstallers(sh, ps1.replace("'sunrise-org/sunrise-launcher'", "'someone/else'")), /disagree on repo/);
+  assert.throws(() => readInstallers(sh.replace(/^TRUSTED_KEYS=.*$/m, ""), ps1), /install\.sh: couldn't find keys/);
+  assert.equal(versionOf("https://github.com/a/b/releases/tag/v1.2.3", "https://github.com", "a/b"), "1.2.3");
+  for (const url of ["https://github.com/a/b/releases", "https://github.com/a/b/releases/tag/v1.2.3-rc", "https://github.com/a/c/releases/tag/v1.2.3"]) assert.equal(versionOf(url, "https://github.com", "a/b"), null);
+  assert.deepEqual([...readSums(`${"a".repeat(64)}  x.zip\n${"b".repeat(64)} *y.zip\nnot a sum\n`).keys()], ["x.zip", "y.zip"]);
+});
+
+test("install-endpoints passes a good release and names what is wrong with a bad one", async () => {
+  const found = { ...readInstallers(readFileSync(SH, "utf8"), readFileSync(PS1, "utf8")), github: base, keys: [KEYS] };
+  sigMode = "good";
+  const good = await checkEndpoints(found);
+  assert.deepEqual(good.failures, []);
+  assert.equal(good.ok.length, 3 + FILES.length, "latest, SHA256SUMS, its signature and each file");
+  for (const mode of ["stranger", "otherTag", "oldDomain", "garbage", "missing"]) {
+    sigMode = mode;
+    const { failures } = await checkEndpoints(found);
+    assert.equal(failures.length, 1, `${mode}: ${failures}`);
+    assert.match(failures[0], /SHA256SUMS\.sig/, mode);
+  }
+  sigMode = "good";
+  const absent = await checkEndpoints({ ...found, files: ["sunrise-launcher-gone.zip"] });
+  assert.match(absent.failures.join("\n"), /SHA256SUMS doesn't list sunrise-launcher-gone\.zip/);
+  assert.match(absent.failures.join("\n"), /sunrise-launcher-gone\.zip: answered 404/);
+  latest = `${REPO}/releases`;
+  const none = await checkEndpoints(found);
+  latest = GOOD_LATEST;
+  assert.match(none.failures.join("\n"), /isn't a launcher version/);
 });
 
 test("both scripts trust exactly the release key the site publishes in release-keys.txt", () => {

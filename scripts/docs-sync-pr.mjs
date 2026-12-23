@@ -1,14 +1,14 @@
 // Opens the docs-sync PR, or updates the one that is open, as the publish job's last step:
 //   APP_TOKEN=… node scripts/docs-sync-pr.mjs <pushed-sha> <title-file> <body-file>
 // The token comes only from the environment and goes only into the Authorization header of requests to
-// api.github.com for sunrise-org/sunny. A PR is updated only when its head is the branch docs/sync-modding-book of
-// sunrise-org/sunny itself (never a fork's branch of that name), its base is sunny's main, and its head is the commit
+// api.github.com for sunrise-org/sunrise-site. A PR is updated only when its head is the branch docs/sync-modding-book of
+// sunrise-org/sunrise-site itself (never a fork's branch of that name), its base is its main, and its head is the commit
 // this run pushed; only its title and body change, never its reviewers, labels or state. No dependencies: it runs in
 // the publish job, which never installs anything.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-export const REPO = "sunrise-org/sunny";
+export const REPO = "sunrise-org/sunrise-site";
 export const BRANCH = "docs/sync-modding-book";
 export const BASE = "main";
 const API = `https://api.github.com/repos/${REPO}`;

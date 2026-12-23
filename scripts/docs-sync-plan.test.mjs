@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { commitExists, pickTarget, parseDiff, renderBody, tagCommit } from "./docs-sync-plan.mjs";
+import { commitExists, compareLines, fetchReleases, pickTarget, parseDiff, renderBody, tagCommit } from "./docs-sync-plan.mjs";
 
 const SHA = "520fc4882de3abb8ecd8b98293f4d7263bc88181";
 const UNANNOUNCED = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -42,6 +42,7 @@ test("the newest SDK whose commit a Nightly's tag points at wins, whatever order
   assert.equal(target.short, "520fc48");
   assert.equal(target.nightlyDate, "2026-11-19");
   assert.equal(target.nightlyTag, "nightly");
+  assert.equal(target.game, "26.3");
 });
 
 test("an SDK whose Nightly is not out yet waits; without any pair there is no target", () => {
@@ -83,6 +84,69 @@ test("a release titled like a Nightly is not one unless its tag is a Nightly tag
   // A dated Nightly tag dates the pair itself.
   const dated = pickTarget([sdk, { tag_name: "nightly-2026-11-18", name: "x", created_at: "2026-11-19T09:00:00Z" }], tags({ "nightly-2026-11-18": SHA }));
   assert.equal(dated.nightlyDate, "2026-11-18");
+});
+
+// One SDK and one Nightly at the same commit, `day` ordering them against other pairs.
+const pair = (sha, tag, day) => [
+  { tag_name: `sdk-${sha}`, created_at: `2026-12-${day}T01:00:00Z` },
+  { tag_name: tag, created_at: `2026-12-${day}T02:00:00Z` },
+];
+const pick = (...pairs) => {
+  const at = Object.fromEntries(pairs.flatMap(([sha, tag]) => [[`sdk-${sha}`, sha], [tag, sha]]));
+  return pickTarget(pairs.flatMap((p) => pair(...p)), (tag) => at[tag] ?? null);
+};
+const [A, B, C] = ["a", "b", "c"].map((c) => c.repeat(40));
+
+test("a Nightly tag names its Minecraft line and date; the tags without a line are 26.3's", () => {
+  for (const [tag, game, date] of [
+    ["nightly", "26.3", "2026-12-20"],
+    ["nightly-2026-12-19", "26.3", "2026-12-19"],
+    ["nightly-26.4", "26.4", "2026-12-20"],
+    ["nightly-26.4-2026-12-19", "26.4", "2026-12-19"],
+    ["nightly-26.4.1", "26.4.1", "2026-12-20"],
+    ["nightly-26.4.1-2026-12-19", "26.4.1", "2026-12-19"],
+  ])
+    assert.deepEqual(pick([A, tag, "20"]), { sha: A, short: "aaaaaaa", game, nightlyDate: date, nightlyTag: tag }, tag);
+});
+
+test("malformed Nightly tags pair with nothing", () => {
+  for (const tag of ["nightly-26", "nightly-26.4-rc", "nightly-026.4", "nightly-26.04", "nightly-26.4.01", "nightly-26.4.1.2", "nightly-26.4-2026-12", "nightly-26.4-", "nightly-", "nightly-26.4\n"])
+    assert.equal(pick([A, tag, "20"]), null, JSON.stringify(tag));
+});
+
+test("the highest Minecraft line wins even when a lower line's SDK is newer, then the newest SDK in that line", () => {
+  assert.equal(pick([A, "nightly-26.4", "10"], [B, "nightly", "20"]).sha, A);
+  assert.equal(pick([A, "nightly-26.4-2026-12-10", "10"], [B, "nightly-26.4", "12"], [C, "nightly-26.3", "20"]).sha, B);
+  assert.equal(pick([A, "nightly-26.10", "10"], [B, "nightly-26.4.1", "12"], [C, "nightly-26.4", "20"]).game, "26.10");
+  // A higher line whose Nightly has no SDK at its commit is not a pair.
+  const releases = [...pair(A, "nightly", "10"), { tag_name: "nightly-26.4", created_at: "2026-12-20T00:00:00Z" }];
+  assert.equal(pickTarget(releases, (tag) => ({ [`sdk-${A}`]: A, nightly: A, "nightly-26.4": B })[tag] ?? null).game, "26.3");
+  assert.deepEqual(["26.4", "26.10", "26.3", "27.0", "26.4.1"].sort(compareLines), ["26.3", "26.4", "26.4.1", "26.10", "27.0"]);
+});
+
+test("of a rolling and a dated Nightly at one commit, the newer release names the pair", () => {
+  const all = (rolling, dated) => [
+    { tag_name: `sdk-${A}`, created_at: "2026-12-20T00:00:00Z" },
+    { tag_name: "nightly-26.4", created_at: `2026-12-20T${rolling}:00:00Z` },
+    { tag_name: "nightly-26.4-2026-12-20", created_at: `2026-12-20T${dated}:00:00Z` },
+  ];
+  assert.equal(pickTarget(all("05", "04"), () => A).nightlyTag, "nightly-26.4");
+  assert.equal(pickTarget(all("04", "05"), () => A).nightlyTag, "nightly-26.4-2026-12-20");
+});
+
+test("a release list longer than the pages read is said on stderr; a complete one is not", async (t) => {
+  const serve = (total) =>
+    t.mock.method(globalThis, "fetch", async (url) => {
+      const page = Number(new URL(url).searchParams.get("page"));
+      return { ok: true, json: async () => Array.from({ length: Math.max(0, Math.min(100, total - (page - 1) * 100)) }, () => ({})) };
+    });
+  const warned = t.mock.method(console, "error", () => {});
+  serve(499);
+  assert.equal((await fetchReleases("sunrise-org/sunrise")).length, 499);
+  assert.equal(warned.mock.callCount(), 0);
+  serve(600);
+  assert.equal((await fetchReleases("sunrise-org/sunrise")).length, 500);
+  assert.match(warned.mock.calls[0].arguments[0], /^::warning::.*first 5 pages/);
 });
 
 const scratch = mkdtempSync(join(tmpdir(), "docs-sync-plan-"));
@@ -132,7 +196,7 @@ test("a diff line git doesn't write is an error, not a silently dropped page", (
   assert.throws(() => parseDiff("R100\told.md\tnew.md"), /unparsable/);
 });
 
-const target = { sha: SHA, short: "520fc48", nightlyDate: "2026-11-19", nightlyTag: "nightly" };
+const target = { sha: SHA, short: "520fc48", game: "26.3", nightlyDate: "2026-11-19", nightlyTag: "nightly" };
 const diff = {
   pages: { added: ["start/quickstart.md"], removed: [], changed: ["how-to/publish.md"] },
   images: [],
@@ -150,6 +214,12 @@ test("the body opens with the workflow's line and names the commit, the Nightly 
   assert.ok(body.includes("**Pages changed (1):** `how-to/publish.md`"));
   assert.ok(body.includes("**Pages added (1):** `start/quickstart.md`"));
   assert.ok(body.includes("**Pages removed (0):** none"));
+});
+
+test("the body names the Minecraft line of a versioned Nightly", () => {
+  const versioned = { ...target, game: "26.4", nightlyDate: "2026-12-20", nightlyTag: "nightly-26.4" };
+  for (const upToDate of [false, true])
+    assert.ok(renderBody({ repo: "sunrise-org/sunrise", target: versioned, previous: OLD, diff, upToDate }).includes("[Nightly 26.4 2026-12-20](https://github.com/sunrise-org/sunrise/releases/tag/nightly-26.4)"));
 });
 
 test("long lists fold with a count, and images and book-only files get their own rows", () => {

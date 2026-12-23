@@ -3,8 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { Messages } from "@/components/i18n";
 import { CheckIcon, CopyIcon, DownloadIcon } from "@/components/icons";
-import { idFromName, modFiles, NATIVE_GAME, problem, type ModKind, type Problem } from "@/components/mod-template";
-import type { SdkBuild } from "@/components/sdk-builds";
+import { idFromName, modFiles, problem, type ModKind, type Problem } from "@/components/mod-template";
+import type { SdkLine } from "@/components/sdk-builds";
 import { Field } from "@/components/staff/ui";
 import { areaClass, cardClass, inputClass, linkClass, primaryClass } from "@/components/ui-classes";
 import { ThemedSelect } from "@/components/themed-select";
@@ -39,7 +39,7 @@ function Command({ text, label, copy, copied }: { text: string; label: string; c
   );
 }
 
-export function ModGenerator({ t, builds }: { t: Text; builds: SdkBuild[] | null }) {
+export function ModGenerator({ t, builds }: { t: Text; builds: SdkLine[] | null }) {
   const ids = useId();
   const [name, setName] = useState("");
   const [id, setId] = useState("");
@@ -48,21 +48,24 @@ export function ModGenerator({ t, builds }: { t: Text; builds: SdkBuild[] | null
   const [authors, setAuthors] = useState("");
   const [license, setLicense] = useState("");
   const [kind, setKind] = useState<ModKind>("content");
-  const [sunrise, setSunrise] = useState(builds?.[0]?.commit ?? "");
+  const [sunrise, setSunrise] = useState(builds?.[0]?.builds[0].commit ?? "");
   const [shown, setShown] = useState(false);
   const [made, setMade] = useState<{ id: string; key: string } | null>(null);
   const next = useRef<HTMLHeadingElement>(null);
 
+  // The version is the chosen SDK's own, so the two can't disagree.
+  const line = builds?.find((l) => l.builds.some((b) => b.commit === sunrise));
+  const game = line?.game;
   const authorList = authors.split(",").map((a) => a.trim()).filter(Boolean);
-  const wrong = problem({ id, name, kind, sunrise, description, authors: authorList, license });
+  const wrong = problem({ id, name, kind, game, sunrise, description, authors: authorList, license });
   // The steps are for the project as last downloaded: any change after that hides them.
-  const key = JSON.stringify([name, id, description, authors, license, kind, sunrise]);
+  const key = JSON.stringify([name, id, description, authors, license, kind, game, sunrise]);
   const done = made?.key === key ? made.id : null;
   useEffect(() => {
     if (done) next.current?.focus();
   }, [done]);
   const nativeOff = kind === "native" && !builds;
-  const options = (builds ?? []).map((b) => ({
+  const options = (line?.builds ?? []).map((b) => ({
     value: b.commit,
     label: `${b.nightly ? `${t.nightly} (${t.nightlyDefault}) · ` : ""}${b.date} · ${b.short}`,
   }));
@@ -79,7 +82,7 @@ export function ModGenerator({ t, builds }: { t: Text; builds: SdkBuild[] | null
       return;
     }
     if (nativeOff) return;
-    const files = modFiles({ id, name, kind, description: description.trim() || undefined, authors: authorList, license: license || undefined, sunrise })
+    const files = modFiles({ id, name, kind, description: description.trim() || undefined, authors: authorList, license: license || undefined, game, sunrise })
       .map((f) => ({ ...f, path: `${id}/${f.path}` }));
     const url = URL.createObjectURL(new Blob([zip(files)], { type: "application/zip" }));
     const link = document.createElement("a");
@@ -195,11 +198,21 @@ export function ModGenerator({ t, builds }: { t: Text; builds: SdkBuild[] | null
           </div>
         </fieldset>
         {kind === "native" && (
-          <div className="grid gap-5 sm:grid-cols-[10rem_minmax(0,1fr)]">
-            <div>
-              <span className="mb-1.5 block text-[13px] font-medium text-muted">{t.game}</span>
-              <p className="flex h-10 items-center rounded-lg bg-lavender px-3.5 text-[15px] text-foreground">{NATIVE_GAME}</p>
-            </div>
+          <div className={`grid gap-5 ${builds ? "sm:grid-cols-[10rem_minmax(0,1fr)]" : ""}`}>
+            {builds && (
+              <div>
+                <span id={`${ids}-game`} className="mb-1.5 block text-[13px] font-medium text-muted">{t.game}</span>
+                <ThemedSelect
+                  labelledBy={`${ids}-game`}
+                  value={game ?? ""}
+                  onChange={(chosen) => {
+                    // The select also reports a choice that changes nothing; that keeps the chosen SDK.
+                    if (chosen !== game) setSunrise(builds.find((l) => l.game === chosen)!.builds[0].commit);
+                  }}
+                  options={builds.map((l) => ({ value: l.game, label: l.game }))}
+                />
+              </div>
+            )}
             <div id={`${ids}-sunrise`}>
               <span id={`${ids}-sdk`} className="mb-1.5 block text-[13px] font-medium text-muted">{t.sdk}</span>
               {builds ? (

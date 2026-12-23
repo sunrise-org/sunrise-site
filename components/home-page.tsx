@@ -1,6 +1,6 @@
 import { About } from "@/components/about";
 import { Community } from "@/components/community";
-import { getReleases } from "@/components/github-releases";
+import { getReleases, newestStable } from "@/components/github-releases";
 import { Hero } from "@/components/hero";
 import { HomeRoadmap } from "@/components/home-roadmap";
 import { getMessages, type Locale } from "@/components/i18n";
@@ -32,7 +32,7 @@ const SCREENSHOTS = [
 export async function HomePage({ locale }: { locale: Locale }) {
   const { meta } = getMessages(locale);
   const releases = await getReleases();
-  const game = releases?.find((r) => r.kind === "stable");
+  const game = releases ? newestStable(releases) : undefined;
 
   return (
     <main id="main-content" tabIndex={-1}>

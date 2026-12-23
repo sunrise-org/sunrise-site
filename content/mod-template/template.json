@@ -3,7 +3,6 @@
     "repo": "sunrise-org/sunrise",
     "commit": "70d397565afce50f2a6a859c8a138cd0b9270a8d"
   },
-  "game": "26.3",
   "files": {
     "content/block.json": "{\n  \"template\": \"minecraft:amethyst_block\",\n  \"properties\": { \"hardness\": 2.0, \"light\": 7 }\n}\n",
     "content/blockstate.json": "{\n  \"variants\": {\n    \"\": { \"model\": \"{id}:block/glowing_amethyst\" }\n  }\n}\n",

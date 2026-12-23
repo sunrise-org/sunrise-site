@@ -43,60 +43,64 @@ node scripts/compare-heads.mjs http://127.0.0.1:8080 https://playsunrise.net   #
 (`components/mod-template.ts`, `components/zip.ts`). The template text is `content/mod-template/template.json`, copied from
 the tool's crate by `node scripts/sync-mod-template.mjs <checkout> <commit>`; re-run it when the tool's template changes.
 `components/mod-template.test.ts` compares the zip with the real tool's output byte for byte (one content and one native
-mod) when `SUNRISE_MOD_TOOL` names a `cargo-sunrise-mod` built from that commit or newer. The SDK builds the native
-form lists come from the game's releases (`nightly`'s `sdk.json` and the `sdk-<commit>` releases), read when the site is
-built (`components/mod-sdks.ts`), because the page's CSP allows only the site itself.
+mod) when `SUNRISE_MOD_TOOL` names a `cargo-sunrise-mod` built from that commit or newer. The native form
+lists SDK builds by Minecraft version, and the chosen SDK's version goes into the manifest. The list is read when the site
+is built (`components/mod-sdks.ts`), because the page's CSP allows only the site itself: from the game's signed
+`release-index.json`, or, with a warning in the build log, from the newest 25 `sdk-<commit>` releases and the version each
+one's own `sdk.json` names. If that fails too, the build warns and the form offers content mods only.
 
 ## How the modding book stays current
-
-> [!NOTE]
-> The daily sync below still runs from the private repository the site moved out of, and its scripts still name
-> that repository's paths (`frontend/site/`); moving it here is a separate change.
 
 `content/docs/modding` is a copy of Sunrise's own book, `docs/modding/src` in sunrise-org/sunrise, rewritten by
 `scripts/sync-modding-docs.mjs` (its header says what the copy changes). Passing `--generated <dir>` imports the
 generated reference chapters (`API reference`, `Hook notes`, `NeoForge counterparts`) and `sdk-tables.json` exported
 by `tools/modding_export_generated.py --out <dir>` in Sunrise. The daily `.github/workflows/docs-sync.yml`
-keeps it current through one reviewed PR on the fixed branch `docs/sync-modding-book`; it never merges.
+keeps it current through one reviewed PR on the fixed branch `docs/sync-modding-book`; it never merges. It does nothing
+until the repository variable `DOCS_SYNC` is `on` (see "Owner setup" below).
 
 - **Which commit.** `scripts/docs-sync-plan.mjs` takes the newest published `sdk-<sha>` release whose tag points at
   that full commit and for which a published Nightly's tag points at the same commit, in a fresh clone of
   sunrise-org/sunrise (never another repository). It also writes the PR body.
-- **build job** (CI pool, read-only token, no environment, no App key): syncs the book, commits the candidate on the
+- **Which Minecraft line.** A Nightly's tag names its line: `nightly-<minecraft>` or `nightly-<minecraft>-YYYY-MM-DD`
+  (`nightly-26.4`, `nightly-26.4.1-2026-12-20`). The older `nightly` and `nightly-YYYY-MM-DD` are 26.3's. When several
+  lines publish, the book follows the numerically highest line that has such an SDK and Nightly pair (26.10 > 26.4.1 >
+  26.4 > 26.3), then the newest SDK in that line, even if a lower line's SDK is newer. So it never alternates between lines.
+- **build job** (read-only token, no environment, no App key): syncs the book, commits the candidate on the
   run's own commit of main, checks it (`scripts/docs-sync-scope.mjs`, below) and its routes and links
   (`scripts/docs-sync-check.mjs`: every old page and book redirect keeps a page or a redirect, every player doc link
   into the book reaches a page, directly or through a redirect, and the sync adds no link to a missing page or anchor), uploads it as a git bundle, and only then runs npm: lint, typecheck,
   tests and build.
-- **publish job** (deploy runner, `docs-sync` environment): checks out the run's commit of main, verifies the
+- **publish job** (its own fresh runner, `docs-sync` environment): checks out the run's commit of main, verifies the
   bundled candidate with that commit's `scripts/docs-sync-scope.mjs`, and only then mints a token from the docs App
-  (a separate App installed on sunny only, never the `sunrise-sunny` deploy App). Every action in the workflow is
+  (a separate App installed on this repository only, never a deploy App). Every action in the workflow is
   pinned to a full commit SHA. The token
   goes to two commands only: the push, which uses a lease and names its one ref, and `scripts/docs-sync-pr.mjs`. That
-  script updates a PR only when the PR's head is sunny's own `docs/sync-modding-book` at the pushed commit and its
+  script updates a PR only when the PR's head is this repository's own `docs/sync-modding-book` at the pushed commit and its
   base is `main`; a PR it opens must come back at the pushed commit, with a valid number. The job runs no npm and no
   fetched code.
-- **The scope check** runs on the exact candidate commit against the trusted base. The candidate must have that base
-  as its only parent, plain commit headers, the bot's identity and the planned message. It reads git's
-  NUL-delimited, rename-free output, so a move shows both sides. Every side must sit under
-  `frontend/site/content/docs/modding/` or `frontend/site/public/media/docs/modding/`, matched exactly, case
-  included. The paths must be plain ASCII names, every file a regular non-executable file (no symlinks, gitlinks or
-  executables), no two paths may collide case-insensitively, and media the commit adds or changes must be a raster
-  image whose bytes match its type. SVG is refused: the sync keeps the SVGs already reviewed into main and fails on a
-  new or changed one, which then needs a hand-synced, reviewed PR (`--accept-svg <name>` names the SVG a person
-  reviewed). `redirects.json` must parse as the book's redirects. Any git error fails the run.
+- **The scope check** runs on the exact candidate commit against the trusted base. The candidate must have that base as
+  its only parent, plain commit headers, the bot's identity and the planned message. It reads git's NUL-delimited,
+  rename-free output, so a move shows both sides. Every side must sit under `content/docs/modding/` or
+  `public/media/docs/modding/` at the repository root, matched exactly, case included. The paths must be plain ASCII
+  names, every file a regular non-executable file (no symlinks, gitlinks or executables), no two paths may collide
+  case-insensitively, and media the commit adds or changes must be a raster image whose bytes match its type. SVG is
+  refused: the sync keeps the SVGs already reviewed into main and fails on a new or changed one, which then needs a
+  hand-synced, reviewed PR (`--accept-svg <name>` names the SVG a person reviewed). `redirects.json` must parse as the
+  book's redirects. Any git error fails the run.
 - **The book's redirects.** The game's `docs/modding/redirects.json` maps each address its book removed or renamed to
   the page that replaced it, and the game's CI makes the PR that removes a page add its entry. The sync checks it
   against the pages and copies it to `content/docs/modding/redirects.json` (`{}` for a book without one); the build
   serves it next to `scripts/doc-redirects.json` and fails if the two send one address to different places.
 
-Both jobs run only for `schedule` or `workflow_dispatch` on `refs/heads/main` while main is protected. A first step
-checks this case-sensitively.
+Both jobs run on GitHub-hosted runners, each a fresh machine, and only for `schedule` or `workflow_dispatch` on
+`refs/heads/main` while `DOCS_SYNC` is `on`. A first step checks the event, repository and branch case-sensitively, and
+fails if main is not protected.
 
-**Owner setup** (once, by an organization and repository admin). The shared `sunny-deploy` environment, its approval
-rules and the `sunrise-sunny` App stay as they are:
+**Owner setup** for sunrise-org/sunrise-site (once, by an organization and repository admin):
 
-1. Create a new GitHub App for the sync, installed on **sunrise-org/sunny only**, with repository permissions
-   `Contents: write` and `Pull requests: write` and nothing else.
+1. Install the docs sync's own GitHub App on **sunrise-org/sunrise-site**, with repository permissions
+   `Contents: write` and `Pull requests: write` and nothing else. Once the sync's old copy is retired, remove the App
+   from the repository that copy ran in, so this is the only one it can write to.
 2. Create an environment **`docs-sync`** with no required reviewers. Under deployment branches and tags, choose
    *Selected branches and tags* and add only `main`; leave admin bypass off. Put the docs App's key there as the
    secret `DOCS_SYNC_APP_PRIVATE_KEY` and its App id as the variable `DOCS_SYNC_APP_ID`; nothing else.
@@ -105,9 +109,9 @@ rules and the `sunrise-sunny` App stay as they are:
    against the slug.
 4. Add a branch ruleset for `docs/sync-modding-book`: restrict updates, deletions and force pushes, with only the
    docs App as a bypass actor, so nobody else can move the branch.
-5. Keep `main` protected (the jobs refuse to run otherwise), with the docs App on no bypass list for `main` or tags.
-6. Keep the publish runner (`SUNNY_DEPLOY_RUNNER`, default `sunny-deploy`) and its working copy out of reach of
-   untrusted jobs: no pull-request, fork or CI-pool workflow may run on it.
+5. Protect `main` (the jobs refuse to run otherwise), with the docs App on no bypass list for `main` or tags.
+6. Last, after the old copy is retired so the two never run side by side, set the repository variable `DOCS_SYNC` to
+   `on`. Any other value, or none, switches the sync off.
 
 `source.json` records the commit the copy is from. Before syncing, `docs-sync.yml` runs
 `scripts/docs-sync-generated.mjs` against the canonical `sunrise-org/sunrise` clone to read the exact
@@ -156,6 +160,11 @@ scripts/            caddyfile.mjs, the checks (axe, screens, compare-heads), per
   releases list and its view counts, the header's new-release dot, the launcher download links, the mods list and its
   ratings. In the browser, `components/github-api.ts` and `mods-data.ts` read through the site
   service (`/api/github/…`, `/api/registry/index.json`, `/api/mods/ratings`), which caches and allowlists them and checks the index's signature.
+- **Releases** come from the game's signed `release-index.json` (`components/release-index-load.ts`): the build reads it from
+  GitHub, the browser through the site service (`/api/release-index/…`), and both check its signature. Without it they warn
+  and list GitHub's releases instead. A release's notes are read from GitHub when a visitor opens it.
+- **Installers.** `npm run test:install-endpoints` checks that the launcher files `public/install.sh` and `install.ps1`
+  download exist and are signed; CI runs it on its own.
 - Pages are rebuilt with each push to `main`, and every hour (`.github/workflows/deploy.yml`). A mod published after a build
   has no page or share card until the next one; the list and the launcher show it at once.
 

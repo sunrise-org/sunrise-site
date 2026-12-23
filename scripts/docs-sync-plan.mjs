@@ -4,8 +4,10 @@
 // The commit the book follows is the newest published (not draft) release tagged `sdk-<sha>` whose tag, in the clone
 // of the canonical repository, points at that full <sha>, and for which a published Nightly release has a tag pointing
 // at the same full commit: the pages may never describe an SDK that can't be downloaded yet. A Nightly is known by its
-// tag alone, Sunrise's rolling `nightly` or a dated `nightly-YYYY-MM-DD`; release titles prove nothing. The repository is always
-// sunrise-org/sunrise; a source.json naming another one fails.
+// tag alone, the rolling `nightly-<minecraft>` or a dated `nightly-<minecraft>-YYYY-MM-DD`; the older `nightly` and
+// `nightly-YYYY-MM-DD` are Minecraft 26.3's. Release titles prove nothing. When several Minecraft lines publish, the
+// numerically highest line with such a pair wins, and the newest SDK within it, so the book never alternates between
+// lines. The repository is always sunrise-org/sunrise; a source.json naming another one fails.
 // It diffs that commit's docs/modding/src against the commit source.json records and prints the PR body
 // (markdown) to stdout. The body's page lists come from the book's source, and say so: the workflow adds the
 // candidate commit's own file list (docs-sync-scope.mjs --summary). --outputs writes workflow key=value lines
@@ -21,34 +23,47 @@ const CANONICAL = "sunrise-org/sunrise";
 const SRC = "docs/modding/src";
 const API = "https://api.github.com";
 const SDK_TAG = /^sdk-([0-9a-f]{40})$/;
-// Sunrise's Nightly tags: the rolling `nightly` and the dated ones it leaves behind (nightly-2026-11-19).
-const NIGHTLY_TAG = /^nightly(?:-(\d{4}-\d{2}-\d{2}))?$/;
+// The Minecraft line of the Nightly tags that name none.
+const LEGACY_LINE = "26.3";
+// Groups: the Minecraft line (N.N or N.N.N, no leading zeros) and the date, each optional.
+const NIGHTLY_TAG = /^nightly(?:-((?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){1,2}))?(?:-(\d{4}-\d{2}-\d{2}))?$/;
+const MAX_PAGES = 5;
 const DATE = /^(\d{4}-\d{2}-\d{2})T/;
 const TAG_NAME = /^[A-Za-z0-9][A-Za-z0-9._@/-]{0,200}$/;
 const FULL_SHA = /^[0-9a-f]{40}$/;
 
 // releases: [{ tag_name, name, created_at, draft }] as the releases API returns them, any order.
 // tagCommit(tag): the full commit the tag points at in the canonical clone, or null when there is no such tag.
-// The newest sdk-<sha> release whose tag really is <sha> wins; its Nightly is the newest published Nightly whose tag
-// points at that same commit.
+// Each sdk-<sha> release whose tag really is <sha> pairs with the newest published Nightly of a line whose tag points
+// at that same commit. The highest line wins, then the newest SDK in it.
 export function pickTarget(releases, tagCommit) {
   const published = releases.filter((r) => !r.draft && TAG_NAME.test(r.tag_name ?? ""));
   const byAge = [...published].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  const nightlies = byAge.flatMap((r) => {
+    const match = NIGHTLY_TAG.exec(r.tag_name);
+    const released = DATE.exec(r.created_at ?? "")?.[1];
+    // A dated tag carries its date; a rolling one is dated by its release.
+    return match && released ? [{ tag: r.tag_name, game: match[1] ?? LEGACY_LINE, date: match[2] ?? released, commit: tagCommit(r.tag_name) }] : [];
+  });
+  let best = null;
   for (const release of byAge) {
     const sha = SDK_TAG.exec(release.tag_name)?.[1];
     if (!sha || tagCommit(release.tag_name) !== sha) continue;
-    const nightly = byAge.find((r) => NIGHTLY_TAG.test(r.tag_name) && DATE.test(r.created_at ?? "") && tagCommit(r.tag_name) === sha);
-    if (!nightly) continue;
-    return {
-      sha,
-      short: sha.slice(0, 7),
-      // A dated tag carries its date; the rolling one is dated by its release.
-      nightlyDate: NIGHTLY_TAG.exec(nightly.tag_name)[1] ?? DATE.exec(nightly.created_at)[1],
-      nightlyTag: nightly.tag_name,
-    };
+    for (const nightly of nightlies)
+      if (nightly.commit === sha && (!best || compareLines(nightly.game, best.game) > 0))
+        best = { sha, short: sha.slice(0, 7), game: nightly.game, nightlyDate: nightly.date, nightlyTag: nightly.tag };
   }
-  return null;
+  return best;
 }
+
+// Minecraft versions by number, not by text: 26.10 > 26.4.1 > 26.4 > 26.3.
+export function compareLines(a, b) {
+  const [x, y] = [a, b].map((line) => line.split(".").map(Number));
+  return x[0] - y[0] || x[1] - y[1] || (x[2] ?? 0) - (y[2] ?? 0);
+}
+
+// The Nightly as its release names it: the Minecraft line only when the tag carries one.
+const nightlyLabel = (target) => (NIGHTLY_TAG.exec(target.nightlyTag)?.[1] ? `Nightly ${target.game} ${target.nightlyDate}` : `Nightly ${target.nightlyDate}`);
 
 // `git diff --name-status --no-renames` output between two commits of the book, sorted into the pages the site
 // copies, the book's images and files the sync doesn't copy at all.
@@ -76,12 +91,12 @@ export function renderBody({ repo, target, previous, diff, note = "", upToDate =
   const lines = ["> 🤖 Opened by the docs-sync workflow.", ""];
   if (upToDate) {
     lines.push(
-      `The book is already at [${repo}@${target.short}](${home}/tree/${target.sha}/docs/modding) — [Nightly ${target.nightlyDate}](${home}/releases/tag/${target.nightlyTag}); nothing to sync.`,
+      `The book is already at [${repo}@${target.short}](${home}/tree/${target.sha}/docs/modding) — [${nightlyLabel(target)}](${home}/releases/tag/${target.nightlyTag}); nothing to sync.`,
     );
     return `${lines.join("\n")}\n`;
   }
   lines.push(
-    `Syncs the modding book from [${repo}@${target.short}](${home}/tree/${target.sha}/docs/modding) — [Nightly ${target.nightlyDate}](${home}/releases/tag/${target.nightlyTag}), the build whose [Mod SDK](${home}/releases/tag/sdk-${target.sha}) is published.`,
+    `Syncs the modding book from [${repo}@${target.short}](${home}/tree/${target.sha}/docs/modding) — [${nightlyLabel(target)}](${home}/releases/tag/${target.nightlyTag}), the build whose [Mod SDK](${home}/releases/tag/sdk-${target.sha}) is published.`,
     `Last synced at \`${String(previous).slice(0, 7)}\` (\`content/docs/modding/source.json\`).`,
     "",
   );
@@ -99,17 +114,19 @@ export function renderBody({ repo, target, previous, diff, note = "", upToDate =
   return `${lines.join("\n")}\n`;
 }
 
-async function fetchReleases(repo) {
+export async function fetchReleases(repo) {
   const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const releases = [];
-  for (let page = 1; page <= 5; page++) {
+  for (let page = 1; page <= MAX_PAGES; page++) {
     const res = await fetch(`${API}/repos/${repo}/releases?per_page=100&page=${page}`, { headers });
     if (!res.ok) throw new Error(`listing ${repo}'s releases failed: HTTP ${res.status}`);
     const batch = await res.json();
     releases.push(...batch);
-    if (batch.length < 100) break;
+    if (batch.length < 100) return releases;
   }
+  // On stderr: stdout is the PR body.
+  console.error(`::warning::${repo} has at least ${releases.length} releases and only the first ${MAX_PAGES} pages were read; an older Mod SDK or Nightly may be missing from the plan`);
   return releases;
 }
 

@@ -277,10 +277,13 @@
     "kinds": {
       "stable": "Stable",
       "nightly": "Nightly",
+      "dev": "Dev",
       "launcher": "Launcher",
       "tools": "Mod SDK and tools"
     },
     "noNotes": "No notes for this release.",
+    "notesLoading": "Loading the notes…",
+    "notesFailed": "Couldn't load the notes.",
     "downloads": "Downloads",
     "viewOnGitHub": "View on GitHub",
     "list": {
@@ -288,6 +291,7 @@
         "all": "All",
         "stable": "Stable",
         "nightly": "Nightly",
+        "dev": "Dev",
         "launcher": "Launcher",
         "tools": "Mod SDK and tools"
       },

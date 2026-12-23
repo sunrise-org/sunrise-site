@@ -2,36 +2,34 @@
 #
 #   irm https://playsunrise.net/install.ps1 | iex
 #
-# It finds the newest launcher release of sunrise-org/sunrise on GitHub and downloads the per-user setup, the
+# It finds the latest release of sunrise-org/sunrise-launcher on GitHub and downloads the per-user setup, the
 # release's SHA256SUMS and SHA256SUMS.sig. It goes on only when the signature is valid for this release and comes from
 # Sunrise's release key, and the setup matches SHA256SUMS; otherwise it runs nothing. Then it runs the setup, which
 # installs into your user folder without asking for administrator rights, and prints where the launcher went. It
 # sends nothing anywhere: the only requests are to GitHub, for the release.
 #
-# The signature is a raw Ed25519 signature (one base64 line per key) over "horizon release launcher@<version>`n" and
-# then SHA256SUMS, as sunrise-org/sunrise's tools/ci/sign_release.sh writes it. Windows has no Ed25519 check of its
+# The signature is a raw Ed25519 signature (one base64 line per key) over "sunrise-launcher release v<version>`n"
+# and then SHA256SUMS, as sunrise-org/sunrise's tools/ci/sign_release.sh writes it. Windows has no Ed25519 check of its
 # own, so a small one is built in below (C#, compiled by PowerShell's Add-Type; no download, no extra tool).
 #
-# Settings, for testing: SUNRISE_DRY_RUN=1 downloads and checks but runs nothing; SUNRISE_API and SUNRISE_REPO point
-# at another GitHub API and repository, and with SUNRISE_API set, SUNRISE_RELEASE_KEYS replaces the trusted keys.
+# Settings, for testing: SUNRISE_DRY_RUN=1 downloads and checks but runs nothing; SUNRISE_GITHUB and SUNRISE_REPO point
+# at another GitHub and repository, and with SUNRISE_GITHUB set, SUNRISE_RELEASE_KEYS replaces the trusted keys.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 # Sunrise's release signing key: the public half, as published in sunrise-org/sunrise at
 # crates/sunrise-release-sign/release-keys.txt (and in the site's release-keys.txt beside this script).
 $trustedKeys = @('r53xb3cuafGxZSicLz06KC+xXp9NJdPH8snNmXo5pAc=')
-if ($env:SUNRISE_API -and $env:SUNRISE_RELEASE_KEYS) { $trustedKeys = @($env:SUNRISE_RELEASE_KEYS -split '\s+' | Where-Object { $_ }) }
+if ($env:SUNRISE_GITHUB -and $env:SUNRISE_RELEASE_KEYS) { $trustedKeys = @($env:SUNRISE_RELEASE_KEYS -split '\s+' | Where-Object { $_ }) }
 
 function Fail([string]$Message) {
   Write-Host "sunrise: $Message" -ForegroundColor Red
   throw "sunrise: $Message"
 }
 
-$api = if ($env:SUNRISE_API) { $env:SUNRISE_API.TrimEnd('/') } else { 'https://api.github.com' }
-$repo = if ($env:SUNRISE_REPO) { $env:SUNRISE_REPO } else { 'sunrise-org/sunrise' }
+$github = if ($env:SUNRISE_GITHUB) { $env:SUNRISE_GITHUB.TrimEnd('/') } else { 'https://github.com' }
+$repo = if ($env:SUNRISE_REPO) { $env:SUNRISE_REPO } else { 'sunrise-org/sunrise-launcher' }
 $file = 'sunrise-launcher-setup.exe'
-# Downloads only from the release's own address on GitHub (or the test API's).
-$downloadBase = if ($env:SUNRISE_API) { "$api/" } else { "https://github.com/$repo/releases/download/" }
 
 # Windows PowerShell 5.1 still offers old TLS versions by default; GitHub needs TLS 1.2.
 if ($PSVersionTable.PSVersion.Major -lt 6) {
@@ -44,30 +42,21 @@ if ($env:PROCESSOR_ARCHITECTURE -and $env:PROCESSOR_ARCHITECTURE -notin @('AMD64
 }
 
 Write-Host 'Looking for the newest Sunrise launcher...'
+# GitHub sends /releases/latest on to the latest release's own page, .../releases/tag/v<version>: the version is read
+# from that address, and anything else there stops the install.
 try {
-  $releases = Invoke-RestMethod -UseBasicParsing -Uri "$api/repos/$repo/releases?per_page=100" -Headers @{ accept = 'application/vnd.github+json' }
+  $response = (Invoke-WebRequest -UseBasicParsing -Uri "$github/$repo/releases/latest").BaseResponse
 } catch {
-  Fail "couldn't read the releases of $repo from GitHub"
+  Fail "couldn't read the latest release of $repo from GitHub"
 }
-
-# The launcher@ release with the highest version that has the setup. Launcher releases are never GitHub's latest
-# release, so this reads the list instead of /releases/latest.
-$newest = $null
-foreach ($r in $releases) {
-  if ($r.draft -or -not ($r.tag_name -like 'launcher@*')) { continue }
-  $asset = $r.assets | Where-Object { $_.name -eq $file } | Select-Object -First 1
-  $sums = $r.assets | Where-Object { $_.name -eq 'SHA256SUMS' } | Select-Object -First 1
-  $sig = $r.assets | Where-Object { $_.name -eq 'SHA256SUMS.sig' } | Select-Object -First 1
-  if (-not $asset) { continue }
-  $version = $null
-  if (-not [version]::TryParse(($r.tag_name -replace '^launcher@', ''), [ref]$version)) { continue }
-  if (-not $newest -or $version -gt $newest.Version) {
-    $newest = [pscustomobject]@{ Version = $version; Tag = $r.tag_name; Url = $asset.browser_download_url; Sums = $sums.browser_download_url; Sig = $sig.browser_download_url }
-  }
+# Windows PowerShell 5.1 and PowerShell 7 keep the address the redirect ended at in different places.
+$latest = if ($PSVersionTable.PSVersion.Major -lt 6) { $response.ResponseUri.AbsoluteUri } else { $response.RequestMessage.RequestUri.AbsoluteUri }
+if ($latest -cnotmatch ('\A' + [regex]::Escape("$github/$repo/releases/tag/v") + '([0-9]+\.[0-9]+\.[0-9]+)\z')) {
+  Fail "the latest release of $repo isn't a launcher version (GitHub sent $latest); nothing was installed"
 }
-if (-not $newest) { Fail "no launcher release has $file yet" }
-if (-not $newest.Sums) { Fail "the release has no SHA256SUMS, so $file can't be checked; nothing was installed" }
-if (-not $newest.Sig) { Fail "the release has no SHA256SUMS.sig, so its checksums can't be trusted; nothing was installed" }
+$version = $Matches[1]
+# Downloads only from this exact release's own address, so a release published meanwhile can't mix its files in.
+$downloadBase = "$github/$repo/releases/download/v$version/"
 
 function Get-File([string]$Url, [string]$Path) {
   if (-not $Url.StartsWith($downloadBase)) { Fail "refusing to download from $Url" }
@@ -83,11 +72,11 @@ New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
   $setup = Join-Path $tmp $file
   $sumsPath = Join-Path $tmp 'SHA256SUMS'
-  Write-Host "Downloading Sunrise launcher $($newest.Version) ($file)..."
-  Get-File $newest.Url $setup
-  Get-File $newest.Sums $sumsPath
+  Write-Host "Downloading Sunrise launcher $version ($file)..."
+  Get-File "$downloadBase$file" $setup
+  Get-File "${downloadBase}SHA256SUMS" $sumsPath
   $sigPath = Join-Path $tmp 'SHA256SUMS.sig'
-  Get-File $newest.Sig $sigPath
+  Get-File "${downloadBase}SHA256SUMS.sig" $sigPath
 
   # The signature first: SHA256SUMS is trusted only once Sunrise's key has signed it for exactly this release.
   $ed25519 = @'
@@ -147,7 +136,7 @@ try {
   if (-not ('SunriseEd25519' -as [type])) {
     if ($PSVersionTable.PSEdition -eq 'Desktop') { Add-Type -TypeDefinition $ed25519 -ReferencedAssemblies System.Numerics } else { Add-Type -TypeDefinition $ed25519 }
   }
-  $message = [Text.Encoding]::UTF8.GetBytes("horizon release $($newest.Tag)`n") + [IO.File]::ReadAllBytes($sumsPath)
+  $message = [Text.Encoding]::UTF8.GetBytes("sunrise-launcher release v$version`n") + [IO.File]::ReadAllBytes($sumsPath)
   $signed = $false
   foreach ($line in Get-Content -LiteralPath $sigPath) {
     if (-not $line.Trim()) { continue }
@@ -156,7 +145,7 @@ try {
       if ([SunriseEd25519]::Verify([Convert]::FromBase64String($key), $message, $signature)) { $signed = $true }
     }
   }
-  if (-not $signed) { Fail "SHA256SUMS.sig isn't a valid signature of $($newest.Tag) by Sunrise's release key; nothing was installed" }
+  if (-not $signed) { Fail "SHA256SUMS.sig isn't a valid signature of v$version by Sunrise's release key; nothing was installed" }
   Write-Host "Checked: SHA256SUMS is signed by Sunrise's release key"
 
   $want = $null
@@ -182,9 +171,9 @@ try {
   $entry = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
     Where-Object { $_.DisplayName -like '*Sunrise*' } | Select-Object -First 1
   if ($entry -and $entry.InstallLocation) {
-    Write-Host "Installed Sunrise launcher $($newest.Version) to $($entry.InstallLocation)"
+    Write-Host "Installed Sunrise launcher $version to $($entry.InstallLocation)"
   } else {
-    Write-Host "Installed Sunrise launcher $($newest.Version) for this user."
+    Write-Host "Installed Sunrise launcher $version for this user."
   }
   Write-Host 'Start it from the Start menu: Sunrise.'
 } finally {
