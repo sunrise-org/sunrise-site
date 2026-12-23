@@ -1,6 +1,6 @@
 // Checks a synced modding book against the one it replaces, before a sync PR is opened:
 //   node scripts/docs-sync-check.mjs <base-commit>
-// <base-commit> is the sunny commit the sync started from; the new book is content/docs/modding on disk. It fails when
+// <base-commit> is the commit of main the sync started from; the new book is content/docs/modding on disk. It fails when
 // - a page or a book redirect of the old book has neither a page nor a redirect now (it prints the lines to add), or
 //   a player doc's link into the book (playerLinks) reaches no page, or
 // - the new book has a link problem the old one didn't (components/modding-docs.ts's `problems`: a link to a page
@@ -93,10 +93,10 @@ function filesAt(commit) {
   const files = {};
   for (const path of git("ls-tree", "-r", "-z", "--name-only", commit, "--", DIR).split("\0").filter(Boolean)) {
     const name = path.slice(path.indexOf(`${DIR}/`) + DIR.length + 1);
-    if (name.endsWith(".md")) files[name] = git("show", `${commit}:frontend/site/${DIR}/${name}`);
+    if (name.endsWith(".md")) files[name] = git("show", `${commit}:${DIR}/${name}`);
   }
-  const redirects = parseBookRedirects(git("show", `${commit}:frontend/site/${DIR}/redirects.json`), `${DIR}/redirects.json at ${commit}`);
-  return { files, source: JSON.parse(git("show", `${commit}:frontend/site/${DIR}/source.json`)), redirects: siteRedirects(redirects) };
+  const redirects = parseBookRedirects(git("show", `${commit}:${DIR}/redirects.json`), `${DIR}/redirects.json at ${commit}`);
+  return { files, source: JSON.parse(git("show", `${commit}:${DIR}/source.json`)), redirects: siteRedirects(redirects) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

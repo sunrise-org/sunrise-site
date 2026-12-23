@@ -117,8 +117,9 @@ function countView(id: number) {
 
 export function ReleaseViews({ id, t, numberLocale }: { id: number; t: ListText; numberLocale: string }) {
   const all = useSyncExternalStore(subscribeViews, () => views, () => null);
-  if (!all) return null;
-  const n = all[id] ?? 0;
+  // No number for a release without one: the site service counts only some of the listed releases.
+  const n = all?.[id];
+  if (n === undefined) return null;
   return (
     <>
       <span aria-hidden className="mx-2 text-muted">
@@ -154,7 +155,7 @@ export function useUnseenBadge(ids: number[]) {
 
 type Filter = "all" | ReleaseKind;
 
-const TABS: Filter[] = ["all", "stable", "nightly", "launcher", "tools"];
+const TABS: Filter[] = ["all", "stable", "nightly", "dev", "launcher", "tools"];
 
 export function ReleaseList({ t, entries, children }: { t: ListText; entries: { id: number; kind: ReleaseKind }[]; children: ReactNode }) {
   const [filter, setFilter] = useState<Filter>("all");
@@ -210,15 +211,18 @@ export function ReleaseList({ t, entries, children }: { t: ListText; entries: { 
   );
 }
 
-export function ReleaseItem({ id, t, summary, children }: { id: number; t: ListText; summary: ReactNode; children: ReactNode }) {
+export function ReleaseItem({ id, t, summary, children }: { id: number; t: ListText; summary: ReactNode; children: (opened: boolean) => ReactNode }) {
   const seen = useSeen();
   const isSeen = seen?.has(id) ?? false;
   const ref = useRef<HTMLDetailsElement>(null);
+  const [opened, setOpened] = useState(false);
 
   useEffect(() => {
     const openFromHash = () => {
       if (ref.current && window.location.hash === `#release-${id}`) ref.current.open = true;
     };
+    // Opened before React was here to hear it: tell onToggle now.
+    if (ref.current?.open) ref.current.dispatchEvent(new Event("toggle"));
     openFromHash();
     window.addEventListener("hashchange", openFromHash);
     return () => window.removeEventListener("hashchange", openFromHash);
@@ -230,6 +234,7 @@ export function ReleaseItem({ id, t, summary, children }: { id: number; t: ListT
       id={`release-${id}`}
       data-seen={isSeen || undefined}
       onToggle={(e) => {
+        setOpened(e.currentTarget.open);
         if (e.currentTarget.open) {
           markSeen([id]);
           countView(id);
@@ -258,7 +263,7 @@ export function ReleaseItem({ id, t, summary, children }: { id: number; t: ListT
       </summary>
 
       <div className="pb-8 pl-6">
-        {children}
+        {children(opened)}
         {isSeen && (
           <button
             type="button"

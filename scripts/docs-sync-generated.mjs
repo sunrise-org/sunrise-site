@@ -7,7 +7,7 @@
 // published `sdk-<sha>` commit and publishes them to the orphan branch `modding-book-generated`
 // alongside `source-commit` (the 40-char SDK commit SHA). That branch lives in `sunrise-org/sunrise`
 // under the same `contents: write` trust boundary as `main` and `sdk-<sha>` releases, and every sync
-// PR on `sunny` is still reviewed before merge.
+// PR on `sunrise-site` is still reviewed before merge.
 //
 // Because `docs-sync.yml` already clones `sunrise-org/sunrise` bloblessly, this script needs no extra
 // token, API call, or zip tool: it refuses a pre-existing `--out` path (callers such as `docs-sync.yml`

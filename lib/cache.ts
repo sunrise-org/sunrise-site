@@ -8,6 +8,8 @@ export function cached<A extends unknown[], R>(name: string, load: (...args: A) 
     if (!answer) {
       answer = load(...args);
       answers.set(key, answer);
+      // A failure isn't an answer: the next call tries again.
+      answer.catch(() => answers.delete(key));
     }
     return answer;
   };

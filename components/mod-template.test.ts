@@ -8,9 +8,11 @@ import { idFromName, modFiles, problem, RESERVED_IDS } from "./mod-template.ts";
 import { crc32, zip } from "./zip.ts";
 
 // The generated project is the tool's own: set SUNRISE_MOD_TOOL to a `cargo-sunrise-mod` built from the commit in
-// content/mod-template/template.json (or newer with the same template). The native case fetches the pinned SDK.
+// content/mod-template/template.json (or newer with the same template). The native case fetches the pinned SDK;
+// SUNRISE_MOD_BUILD pins another, with its Minecraft version in SUNRISE_MOD_GAME.
 const TOOL = process.env.SUNRISE_MOD_TOOL;
 const BUILD = process.env.SUNRISE_MOD_BUILD ?? "94256510f74e6843754e0a93fd9e4da7e45b1056";
+const GAME = process.env.SUNRISE_MOD_GAME ?? "26.3";
 
 // Every file under dir by path, with folders as null; `.sunrise/` (fetched later by the tool) left out.
 function tree(dir: string, base = ""): Record<string, string | null> {
@@ -46,7 +48,7 @@ for (const c of CASES) {
       const id = idFromName(c.name);
       const made = join(scratch, "tool", id);
       execFileSync(TOOL!, ["sunrise-mod", "new", made, "--name", c.name, ...c.args], { stdio: "pipe" });
-      const files = modFiles({ id, name: c.name, kind: c.kind, sunrise: BUILD });
+      const files = modFiles({ id, name: c.name, kind: c.kind, game: GAME, sunrise: BUILD });
       extract(zip(files.map((f) => ({ ...f, path: `${id}/${f.path}` }))), scratch, join(scratch, "zip"));
       assert.deepEqual(tree(join(scratch, "zip", id)), tree(made));
     } finally {
@@ -74,8 +76,27 @@ test("ids and names the tool would refuse are refused", () => {
   assert.equal(problem({ id: "a".repeat(65), name: "x", kind: "content" }), "id");
   assert.equal(problem({ id: "ok_1", name: 'say "hi"', kind: "content" }), "name");
   assert.equal(problem({ id: "ok_1", name: "a\nb", kind: "content" }), "name");
-  assert.equal(problem({ id: "ok_1", name: "x", kind: "native", sunrise: "nightly" }), "sunrise");
-  assert.equal(problem({ id: "ok_1", name: "x", kind: "native", sunrise: BUILD }), null);
+  assert.equal(problem({ id: "ok_1", name: "x", kind: "native", game: GAME, sunrise: "nightly" }), "sunrise");
+  assert.equal(problem({ id: "ok_1", name: "x", kind: "native", game: GAME, sunrise: BUILD }), null);
+});
+
+test("the manifest names the chosen SDK's Minecraft version", () => {
+  const sunrise = "a".repeat(40);
+  for (const game of ["26.4", "26.4.1"]) {
+    const files = modFiles({ id: "ok_1", name: "x", kind: "native", game, sunrise });
+    const manifest = files.find((f) => f.path === "sunrise-mod.toml")!.text!;
+    assert.ok(manifest.endsWith(`\n[native]\ngame = "${game}"\nsunrise = "${sunrise}"\n`), manifest);
+    assert.ok(files.every((f) => !f.text?.includes("26.3")));
+  }
+});
+
+test("a native mod without a real Minecraft version is refused", () => {
+  const native = { id: "ok_1", name: "x", kind: "native", sunrise: BUILD } as const;
+  for (const game of [undefined, "", "26", "26.4-pre1", "26.4.1.2", "nightly", " 26.4"]) {
+    assert.equal(problem({ ...native, game }), "sunrise", String(game));
+    assert.throws(() => modFiles({ ...native, game }));
+  }
+  assert.equal(problem({ id: "ok_1", name: "x", kind: "content" }), null);
 });
 
 test("lone surrogates in any text are refused", () => {

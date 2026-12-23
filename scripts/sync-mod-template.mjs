@@ -1,7 +1,7 @@
-// Copies the project template `cargo sunrise-mod new` writes (crates/cargo-sunrise-mod/template, the release
-// workflow in author_release.rs and the native `game` in main.rs) of a game checkout into
-// content/mod-template/template.json, at one commit. The mod generator (components/mod-template.ts) fills it the way
-// the tool does; components/mod-template.test.ts checks the result against the real tool.
+// Copies the project template `cargo sunrise-mod new` writes (crates/cargo-sunrise-mod/template and the release
+// workflow in author_release.rs) of a game checkout into content/mod-template/template.json, at one commit. The mod
+// generator (components/mod-template.ts) fills it the way the tool does; components/mod-template.test.ts checks the
+// result against the real tool. A native mod's Minecraft version is not here: it comes from the chosen SDK.
 //   node scripts/sync-mod-template.mjs <checkout> <commit> [owner/repo]
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -30,8 +30,6 @@ const uses = need(/const DEFAULT_WORKFLOW: &str = "([^"]*)";/.exec(release), "DE
 const body = need(/format!\(\s*"\{CALLER_MARK\}\\\n([\s\S]*?)"\n\s*\)/.exec(release), "caller body");
 files["sunrise-release.yml"] = mark + body.replace("{prefix}", "").replace("{{}}", "{}").replace("{uses}", uses).replace("{path}", ".");
 
-const game = need(/game = \\"([^"\\]+)\\"/.exec(show(`${CRATE}/src/main.rs`)), "native game");
-
 const sorted = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
-writeFileSync(join(import.meta.dirname, "..", "content", "mod-template", "template.json"), `${JSON.stringify({ source: { repo, commit }, game, files: sorted }, null, 2)}\n`);
-console.log(`mod template from ${repo}@${commit}: ${Object.keys(files).length} files, game ${game}`);
+writeFileSync(join(import.meta.dirname, "..", "content", "mod-template", "template.json"), `${JSON.stringify({ source: { repo, commit }, files: sorted }, null, 2)}\n`);
+console.log(`mod template from ${repo}@${commit}: ${Object.keys(files).length} files`);

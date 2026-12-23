@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { DownloadIcon, ExternalLinkIcon, MoonIcon } from "@/components/icons";
-import { RELEASES_URL, type Release, type ReleaseKind } from "@/components/github-releases";
-import { stableNumber } from "@/components/release-kind";
+import { getReleaseNotes, RELEASES_URL, type Release, type ReleaseKind } from "@/components/github-releases";
+import { gameOf, stableNumber } from "@/components/release-kind";
 import type { Messages } from "@/components/i18n";
 import { format, rich } from "@/components/i18n-text";
 import { ReleaseItem, ReleaseList, ReleaseViews } from "@/components/release-seen";
@@ -20,6 +21,7 @@ function Dot() {
 
 const KINDS: { kind: ReleaseKind; chip: string }[] = [
   { kind: "stable", chip: "bg-brand/25 text-accent-ink ring-1 ring-accent/40 ring-inset" },
+  { kind: "dev", chip: "bg-lavender text-muted" },
   { kind: "launcher", chip: "bg-lavender text-muted" },
   { kind: "tools", chip: "bg-lavender/60 text-muted" },
   {
@@ -30,12 +32,11 @@ const KINDS: { kind: ReleaseKind; chip: string }[] = [
 
 function KindChip({ kind, tag, t }: { kind: ReleaseKind; tag: string; t: T }) {
   const { chip } = KINDS.find((k) => k.kind === kind)!;
-  const number = kind === "stable" && stableNumber(tag);
+  const label = [t.kinds[kind], gameOf(tag), stableNumber(tag)].filter(Boolean).join(" · ");
   return (
     <span className={`inline-flex w-fit items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${chip}`}>
       {kind === "nightly" && <MoonIcon fill="currentColor" strokeWidth={0} className="size-3 text-warning-ink" />}
-      {t.kinds[kind]}
-      {number && ` · ${number}`}
+      {label}
     </span>
   );
 }
@@ -76,14 +77,35 @@ function ReleaseSummary({ release, numberLocale, t }: { release: Release; number
   );
 }
 
-function ReleaseBody({ release, t, newTab }: { release: Release; t: T; newTab: string }) {
+function Notes({ html, t }: { html: string; t: T }) {
+  if (!html) return <p className="text-[15px] text-muted">{t.noNotes}</p>;
+  return <div className="release-notes" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+// Reads one release's notes when it is mounted, so only an opened release mounts it.
+function FetchedNotes({ tag, t }: { tag: string; t: T }) {
+  const [notes, setNotes] = useState<{ html: string | null }>();
+  useEffect(() => {
+    let current = true;
+    void getReleaseNotes(tag).then((html) => {
+      if (current) setNotes({ html });
+    });
+    return () => {
+      current = false;
+    };
+  }, [tag]);
+  if (notes && notes.html !== null) return <Notes html={notes.html} t={t} />;
+  return (
+    <p role="status" className="text-[15px] text-muted">
+      {notes ? t.notesFailed : t.notesLoading}
+    </p>
+  );
+}
+
+function ReleaseBody({ release, opened, t, newTab }: { release: Release; opened: boolean; t: T; newTab: string }) {
   return (
     <>
-      {release.notesHtml ? (
-        <div className="release-notes" dangerouslySetInnerHTML={{ __html: release.notesHtml }} />
-      ) : (
-        <p className="text-[15px] text-muted">{t.noNotes}</p>
-      )}
+      {release.notesHtml !== null ? <Notes html={release.notesHtml} t={t} /> : opened && <FetchedNotes tag={release.tag} t={t} />}
 
       {release.assets.length > 0 && (
         <div className="mt-7">
@@ -97,7 +119,7 @@ function ReleaseBody({ release, t, newTab }: { release: Release; t: T; newTab: s
                 >
                   <DownloadIcon className="size-4 shrink-0" />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{a.name}</span>
-                  <span className="shrink-0 text-muted">{fileSize(a.size)}</span>
+                  {a.size !== undefined && <span className="shrink-0 text-muted">{fileSize(a.size)}</span>}
                 </a>
               </li>
             ))}
@@ -119,7 +141,7 @@ function ReleaseBody({ release, t, newTab }: { release: Release; t: T; newTab: s
   );
 }
 
-// The page's changelog: the releases at build time, then GitHub's newest through the site service.
+// The page's changelog: the releases at build time, then the newest through the site service.
 export function ReleasesLive({ releases: prerendered, numberLocale, t, newTab }: { releases: Release[] | null; numberLocale: string; t: T; newTab: string }) {
   const releases = useLive(prerendered, liveReleases);
   return (
@@ -139,7 +161,7 @@ export function ReleasesLive({ releases: prerendered, numberLocale, t, newTab }:
             {releases.map((r) => (
               <li key={r.id} data-kind={r.kind} className="border-b border-line">
                 <ReleaseItem id={r.id} t={t.list} summary={<ReleaseSummary release={r} numberLocale={numberLocale} t={t} />}>
-                  <ReleaseBody release={r} t={t} newTab={newTab} />
+                  {(opened) => <ReleaseBody release={r} opened={opened} t={t} newTab={newTab} />}
                 </ReleaseItem>
               </li>
             ))}

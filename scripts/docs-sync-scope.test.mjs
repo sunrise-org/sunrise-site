@@ -6,8 +6,8 @@ import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { botIdentity, checkCommit, commitMessage, inertMedia, parseRawDiff, safeRelative, verify } from "./docs-sync-scope.mjs";
 
-const PAGE = "frontend/site/content/docs/modding/start/quickstart.md";
-const REDIRECTS = "frontend/site/content/docs/modding/redirects.json";
+const PAGE = "content/docs/modding/start/quickstart.md";
+const REDIRECTS = "content/docs/modding/redirects.json";
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" role="img"><title id="t">A</title><path d="M0 0L10 10" fill="none"/></svg>\n';
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16)]);
 const BOT = botIdentity("sunny-docs-sync", "123456789");
@@ -39,10 +39,10 @@ function repo(change, { as = String(BOT), message = MESSAGE } = {}) {
   };
   git("init", "-q", "-b", "main");
   put(PAGE, "# Quickstart\n");
-  put("frontend/site/content/docs/modding/source.json", "{}\n");
+  put("content/docs/modding/source.json", "{}\n");
   put(REDIRECTS, "{}\n");
-  put("frontend/site/public/media/docs/modding/mod-kinds.svg", SVG);
-  put("frontend/site/package.json", "{}\n");
+  put("public/media/docs/modding/mod-kinds.svg", SVG);
+  put("package.json", "{}\n");
   put(".github/workflows/ci.yml", "on: push\n");
   git("add", "-A");
   git("commit", "-q", "-m", "base");
@@ -58,11 +58,11 @@ const problems = (r, opts = { identity: BOT, message: MESSAGE }) => verify(r.dir
 test("a page edit and a new image inside the two folders pass, and the summary lists them", () => {
   const r = repo(({ put }) => {
     put(PAGE, "# Quickstart\n\nNew.\n");
-    put("frontend/site/public/media/docs/modding/cover.png", PNG);
+    put("public/media/docs/modding/cover.png", PNG);
   });
   const { problems, diff } = verify(r.dir, r.base, r.candidate, { identity: BOT, message: MESSAGE });
   assert.deepEqual(problems, []);
-  assert.deepEqual(diff.map((e) => `${e.status} ${e.path}`), [`M ${PAGE}`, "A frontend/site/public/media/docs/modding/cover.png"]);
+  assert.deepEqual(diff.map((e) => `${e.status} ${e.path}`), [`M ${PAGE}`, "A public/media/docs/modding/cover.png"]);
 });
 
 test("the book's redirects.json may change, but only to plain addresses in canonical form, and may not go", () => {
@@ -84,18 +84,21 @@ test("a path outside the folders fails, even next to good ones", () => {
 });
 
 test("a move out of the folders fails on its source side, a move in fails on its origin", () => {
-  const out = repo(({ git }) => git("mv", PAGE, "frontend/site/quickstart.md"));
+  const out = repo(({ git }) => git("mv", PAGE, "quickstart.md"));
   const text = problems(out).join("\n");
-  assert.match(text, /"frontend\/site\/quickstart\.md" is outside/);
-  const into = repo(({ git }) => git("mv", "frontend/site/package.json", "frontend/site/content/docs/modding/package.md"));
-  assert.match(problems(into).join("\n"), /"frontend\/site\/package\.json" is outside/);
+  assert.match(text, /"quickstart\.md" is outside/);
+  const into = repo(({ git }) => git("mv", "package.json", "content/docs/modding/package.md"));
+  assert.match(problems(into).join("\n"), /"package\.json" is outside/);
 });
 
 test("case tricks on the roots fail: the roots compare exactly", () => {
   for (const path of [
-    "frontend/site/Content/docs/modding/x.md",
-    "frontend/site/content/docs/Modding/x.md",
-    "Frontend/site/public/media/docs/modding/x.png",
+    "Content/docs/modding/x.md",
+    "content/docs/Modding/x.md",
+    "Public/media/docs/modding/x.png",
+    "public/media/Docs/modding/x.png",
+    // The roots are anchored at the repository root: the same folders deeper down are not the book.
+    "site/content/docs/modding/x.md",
   ]) {
     const r = repo(({ put }) => put(path, path.endsWith(".png") ? PNG : "# x\n"));
     assert.match(problems(r).join("\n"), /is outside/, path);
@@ -103,12 +106,12 @@ test("case tricks on the roots fail: the roots compare exactly", () => {
 });
 
 test("two names that fold together on a case-insensitive disk fail", () => {
-  const r = repo(({ put }) => put("frontend/site/content/docs/modding/start/QuickStart.md", "# x\n"));
+  const r = repo(({ put }) => put("content/docs/modding/start/QuickStart.md", "# x\n"));
   assert.match(problems(r).join("\n"), /collide on a case-insensitive/);
 });
 
 test("a symlink fails, inside the folders or replacing a page", () => {
-  const added = repo(({ dir }) => symlinkSync("../../../../../.github", join(dir, "frontend/site/content/docs/modding/up.md")));
+  const added = repo(({ dir }) => symlinkSync("../../../.github", join(dir, "content/docs/modding/up.md")));
   assert.match(problems(added).join("\n"), /new side has mode 120000/);
   const replaced = repo(({ dir }) => {
     rmSync(join(dir, PAGE));
@@ -119,7 +122,7 @@ test("a symlink fails, inside the folders or replacing a page", () => {
 
 test("a gitlink and an executable fail", () => {
   const sub = repo(({ git }) => {
-    git("update-index", "--add", "--cacheinfo", `160000,${git("rev-parse", "HEAD")},frontend/site/content/docs/modding/sub.md`);
+    git("update-index", "--add", "--cacheinfo", `160000,${git("rev-parse", "HEAD")},content/docs/modding/sub.md`);
     return true;
   });
   assert.match(problems(sub).join("\n"), /mode 160000/);
@@ -132,10 +135,10 @@ test("a gitlink and an executable fail", () => {
 
 test("unsafe names fail: dot-files, dot segments, spaces, non-ASCII, other file kinds in the book folder", () => {
   for (const path of [
-    "frontend/site/content/docs/modding/.gitattributes",
-    "frontend/site/content/docs/modding/a b.md",
-    "frontend/site/content/docs/modding/café.md",
-    "frontend/site/content/docs/modding/page.html",
+    "content/docs/modding/.gitattributes",
+    "content/docs/modding/a b.md",
+    "content/docs/modding/café.md",
+    "content/docs/modding/page.html",
   ]) {
     const r = repo(({ put }) => put(path, "x\n"));
     assert.ok(problems(r).length, path);
@@ -150,11 +153,11 @@ test("unsafe names fail: dot-files, dot segments, spaces, non-ASCII, other file 
 
 test("media that isn't inert fails: HTML in images, a PNG that isn't one", () => {
   for (const [name, data] of [
-    ["frontend/site/public/media/docs/modding/x.html", "<script>alert(1)</script>"],
-    ["frontend/site/public/media/docs/modding/x.png", "<svg onload=alert(1)>"],
+    ["public/media/docs/modding/x.html", "<script>alert(1)</script>"],
+    ["public/media/docs/modding/x.png", "<svg onload=alert(1)>"],
     // Inherited Object properties as extensions: the allowlist checks its own entries only.
-    ["frontend/site/public/media/docs/modding/x.constructor", "<svg onload=alert(1)>"],
-    ["frontend/site/public/media/docs/modding/x.tostring", "<svg onload=alert(1)>"],
+    ["public/media/docs/modding/x.constructor", "<svg onload=alert(1)>"],
+    ["public/media/docs/modding/x.tostring", "<svg onload=alert(1)>"],
   ]) {
     const r = repo(({ put }) => put(name, data));
     assert.ok(problems(r).length, name);
@@ -168,14 +171,14 @@ test("SVG is refused when the commit adds or changes one, however plain; an SVG 
     '<svg xmlns="http://www.w3.org/2000/svg" xmlns:h="http://www.w3.org/1999/xhtml"><h:script>alert(1)</h:script></svg>',
     '<svg xmlns="http://www.w3.org/2000/svg"><a href="&#106;avascript:alert(1)"><text>x</text></a></svg>',
   ]) {
-    const added = repo(({ put }) => put("frontend/site/public/media/docs/modding/new.svg", data));
+    const added = repo(({ put }) => put("public/media/docs/modding/new.svg", data));
     assert.match(problems(added).join("\n"), /accepts no new or changed SVG/);
   }
-  const changed = repo(({ put }) => put("frontend/site/public/media/docs/modding/mod-kinds.svg", SVG.replace("A", "B")));
+  const changed = repo(({ put }) => put("public/media/docs/modding/mod-kinds.svg", SVG.replace("A", "B")));
   assert.match(problems(changed).join("\n"), /accepts no new or changed SVG/);
   const kept = repo(({ put }) => put(PAGE, "# changed\n"));
   assert.deepEqual(problems(kept), []);
-  const removed = repo(({ git }) => git("rm", "-q", "frontend/site/public/media/docs/modding/mod-kinds.svg"));
+  const removed = repo(({ git }) => git("rm", "-q", "public/media/docs/modding/mod-kinds.svg"));
   assert.deepEqual(problems(removed), []);
 });
 

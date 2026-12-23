@@ -1,23 +1,22 @@
 // The project `cargo sunrise-mod new` writes, filled in the browser. The text is the tool's own template
 // (content/mod-template/template.json, copied from the game by scripts/sync-mod-template.mjs); the fill rules are
 // those of `new` in the tool's main.rs. components/mod-template.test.ts runs the real tool and compares every byte.
+import { COMMIT, GAME_VERSION } from "./sdk-builds.ts";
 import template from "../content/mod-template/template.json" with { type: "json" };
 
 export type ModKind = "content" | "native";
-export type ModProject = { id: string; name: string; kind: ModKind; description?: string; authors?: string[]; license?: string; sunrise?: string };
+export type ModProject = { id: string; name: string; kind: ModKind; description?: string; authors?: string[]; license?: string; game?: string; sunrise?: string };
 export type Problem = "id" | "reserved" | "name" | "description" | "authors" | "license" | "sunrise";
 // text null: an empty folder.
 export type ModFile = { path: string; text: string | null };
 
 export const TEMPLATE_SOURCE = template.source;
-export const NATIVE_GAME = template.game;
 export const ID_PATTERN = /^[a-z0-9_]{1,64}$/;
 
 // Ids the registry reserves for the site's own pages; keep in step with the registry's list (sunrise#2886).
 export const RESERVED_IDS = ["account", "edit", "generator", "index", "mine", "policy", "registry-page", "submit"];
 
 const FILES: Record<string, string> = template.files;
-const COMMIT = /^[0-9a-f]{40}$/;
 // The manifest names a mod's display name as a TOML string: `new` writes it through toml_edit, which keeps a plain
 // "..." for these and quotes anything else another way, so those names are refused rather than written differently.
 const PLAIN_NAME = /^[^"\\\p{Cc}]+$/u;
@@ -31,14 +30,14 @@ export function idFromName(name: string): string {
 const broken = (text: string) => !text.isWellFormed();
 
 /** Why the project can't be written, or null. The id rule is the manifest's: `[a-z0-9_]`, 1 to 64 characters. */
-export function problem({ id, name, kind, sunrise, description, authors, license }: Pick<ModProject, "id" | "name" | "kind" | "sunrise" | "description" | "authors" | "license">): Problem | null {
+export function problem({ id, name, kind, game, sunrise, description, authors, license }: Pick<ModProject, "id" | "name" | "kind" | "game" | "sunrise" | "description" | "authors" | "license">): Problem | null {
   if (!ID_PATTERN.test(id)) return "id";
   if (RESERVED_IDS.includes(id)) return "reserved";
   if (!PLAIN_NAME.test(name) || broken(name)) return "name";
   if (broken(description ?? "")) return "description";
   if ((authors ?? []).some(broken)) return "authors";
   if (broken(license ?? "")) return "license";
-  if (kind === "native" && !COMMIT.test(sunrise ?? "")) return "sunrise";
+  if (kind === "native" && !(GAME_VERSION.test(game ?? "") && COMMIT.test(sunrise ?? ""))) return "sunrise";
   return null;
 }
 
@@ -66,7 +65,7 @@ export function modFiles(project: ModProject): ModFile[] {
   if (authors.length || license) {
     manifest = manifest.replace("authors = []\n", () => `authors = [${authors.map(tomlString).join(", ")}]\n${license}`);
   }
-  if (native) manifest += `\n[native]\ngame = ${tomlString(NATIVE_GAME)}\nsunrise = ${tomlString(project.sunrise!)}\n`;
+  if (native) manifest += `\n[native]\ngame = ${tomlString(project.game!)}\nsunrise = ${tomlString(project.sunrise!)}\n`;
 
   const files: ModFile[] = native
     ? [

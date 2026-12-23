@@ -12,6 +12,7 @@
     "perf:import": "node scripts/perf-assets.mjs import",
     "perf:check": "node scripts/perf-assets.mjs verify",
     "test": "node --experimental-strip-types --test \"lib/perf/**/*.test.ts\" lib/jiggle.test.ts lib/news.test.ts \"components/*.test.ts\" \"islands/*.test.mjs\" \"scripts/*.test.mjs\" \"art/*.test.ts\"",
+    "test:install-endpoints": "node scripts/install-endpoints.mjs",
     "screens": "node scripts/screens.mjs",
     "axe": "node scripts/axe.mjs"
   },

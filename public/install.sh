@@ -3,7 +3,7 @@
 #
 #   curl -fsSL https://playsunrise.net/install.sh | sh
 #
-# It finds the newest launcher release of sunrise-org/sunrise on GitHub and downloads the file for this system, the
+# It finds the latest release of sunrise-org/sunrise-launcher on GitHub and downloads the file for this system, the
 # release's SHA256SUMS and SHA256SUMS.sig. It goes on only when the signature is valid for this release and comes from
 # Sunrise's release key, and the file matches SHA256SUMS; otherwise it installs nothing. Then it installs per user:
 #   Linux: the AppImage as ~/.local/bin/sunrise-launcher, with a menu entry in ~/.local/share/applications and its
@@ -11,13 +11,13 @@
 #   macOS: the app from the disk image into /Applications when that is writable, else ~/Applications.
 # It never asks for sudo and sends nothing anywhere: the only requests are to GitHub, for the release.
 #
-# The signature is a raw Ed25519 signature (one base64 line per key) over "horizon release launcher@<version>\n" and
-# then SHA256SUMS, as sunrise-org/sunrise's tools/ci/sign_release.sh writes it and the launcher itself checks it.
+# The signature is a raw Ed25519 signature (one base64 line per key) over "sunrise-launcher release v<version>\n"
+# and then SHA256SUMS, as sunrise-org/sunrise's tools/ci/sign_release.sh writes it and the launcher itself checks it.
 # It is checked with OpenSSL 3 where that is installed (most Linux systems), else with the small Perl check below,
 # which needs only Perl's own modules (macOS ships Perl; its own openssl, LibreSSL, can't check Ed25519).
 #
-# Settings, for testing: SUNRISE_DRY_RUN=1 downloads and checks but installs nothing; SUNRISE_API and SUNRISE_REPO
-# point at another GitHub API and repository, and with SUNRISE_API set, SUNRISE_RELEASE_KEYS replaces the trusted
+# Settings, for testing: SUNRISE_DRY_RUN=1 downloads and checks but installs nothing; SUNRISE_GITHUB and SUNRISE_REPO
+# point at another GitHub and repository, and with SUNRISE_GITHUB set, SUNRISE_RELEASE_KEYS replaces the trusted
 # keys; SUNRISE_OS (linux, macos) and SUNRISE_ARCH override what uname says; SUNRISE_VERIFIER (openssl, perl) picks
 # the signature check.
 set -eu
@@ -27,10 +27,11 @@ set -eu
 # trust the same key for their own updates.
 TRUSTED_KEYS="r53xb3cuafGxZSicLz06KC+xXp9NJdPH8snNmXo5pAc="
 
-API="${SUNRISE_API:-https://api.github.com}"
-REPO="${SUNRISE_REPO:-sunrise-org/sunrise}"
+GITHUB="${SUNRISE_GITHUB:-https://github.com}"
+GITHUB="${GITHUB%/}"
+REPO="${SUNRISE_REPO:-sunrise-org/sunrise-launcher}"
 DRY_RUN="${SUNRISE_DRY_RUN:-}"
-if [ -n "${SUNRISE_API:-}" ] && [ -n "${SUNRISE_RELEASE_KEYS:-}" ]; then TRUSTED_KEYS="$SUNRISE_RELEASE_KEYS"; fi
+if [ -n "${SUNRISE_GITHUB:-}" ] && [ -n "${SUNRISE_RELEASE_KEYS:-}" ]; then TRUSTED_KEYS="$SUNRISE_RELEASE_KEYS"; fi
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'sunrise: %s\n' "$*" >&2; exit 1; }
@@ -71,10 +72,21 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-# Downloads only from the release's own address on GitHub (or the test API's).
-download_base="https://github.com/$REPO/releases/download/"
 proto="=https"
-if [ -n "${SUNRISE_API:-}" ]; then download_base="$API/"; proto="=https,http"; fi
+if [ -n "${SUNRISE_GITHUB:-}" ]; then proto="=https,http"; fi
+
+# GitHub sends /releases/latest on to the latest release's own page, .../releases/tag/v<version>: the version is read
+# from that address, and anything else there stops the install.
+say "Looking for the newest Sunrise launcher..."
+latest="$(curl -fsSL --proto "$proto" --proto-redir "$proto" --retry 2 -o /dev/null -w '%{url_effective}' "$GITHUB/$REPO/releases/latest")" \
+  || fail "couldn't read the latest release of $REPO from GitHub"
+version="${latest#"$GITHUB/$REPO/releases/tag/v"}"
+if [ "$version" = "$latest" ] || ! printf '%s\n' "$version" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+'; then
+  fail "the latest release of $REPO isn't a launcher version (GitHub sent $latest); nothing was installed"
+fi
+
+# Downloads only from this exact release's own address, so a release published meanwhile can't mix its files in.
+download_base="$GITHUB/$REPO/releases/download/v$version/"
 fetch() {
   case "$1" in
     "$download_base"*) ;;
@@ -83,32 +95,13 @@ fetch() {
   curl -fsSL --proto "$proto" --proto-redir "$proto" --retry 2 -o "$2" "$1" || fail "couldn't download $1"
 }
 
-say "Looking for the newest Sunrise launcher..."
-curl -fsSL --proto "$proto" -H 'accept: application/vnd.github+json' "$API/repos/$REPO/releases?per_page=100" -o "$tmp/releases.json" \
-  || fail "couldn't read the releases of $REPO from GitHub"
-
-# Every download of this file in a launcher@ release, as "version url"; the highest version wins. Launcher releases
-# are never GitHub's latest release, so this reads the list instead of /releases/latest.
-# POSIX tools only (grep -E, sed -E), so the same lines run on GNU and on macOS.
-file_re="$(printf '%s' "$file" | sed 's/\./\\./g')"
-grep -o '"browser_download_url": *"[^"]*"' "$tmp/releases.json" \
-  | sed -E 's/^"browser_download_url": *"//; s/"$//' \
-  | grep -E "/launcher(%40|@)[0-9][0-9.]*/$file_re\$" \
-  | sed -E "s#^(.*/launcher(%40|@)([0-9][0-9.]*)/$file_re)\$#\\3 \\1#" \
-  | sort -t. -k1,1n -k2,2n -k3,3n \
-  | tail -n 1 >"$tmp/newest" || true
-version="$(cut -d' ' -f1 <"$tmp/newest")"
-url="$(cut -d' ' -f2 <"$tmp/newest")"
-if [ -z "$version" ] || [ -z "$url" ]; then fail "no launcher release has $file yet"; fi
-sums_url="${url%/*}/SHA256SUMS"
-
 say "Downloading Sunrise launcher $version ($file)..."
-fetch "$url" "$tmp/$file"
-fetch "$sums_url" "$tmp/SHA256SUMS"
-fetch "$sums_url.sig" "$tmp/SHA256SUMS.sig"
+fetch "$download_base$file" "$tmp/$file"
+fetch "${download_base}SHA256SUMS" "$tmp/SHA256SUMS"
+fetch "${download_base}SHA256SUMS.sig" "$tmp/SHA256SUMS.sig"
 
 # The signature first: SHA256SUMS is trusted only once Sunrise's key has signed it for exactly this release.
-{ printf 'horizon release launcher@%s\n' "$version"; cat "$tmp/SHA256SUMS"; } >"$tmp/message"
+{ printf 'sunrise-launcher release v%s\n' "$version"; cat "$tmp/SHA256SUMS"; } >"$tmp/message"
 verified=""
 verify_openssl() {
   command -v openssl >/dev/null 2>&1 || return 1
@@ -213,7 +206,7 @@ if [ -z "$verified" ]; then
   if ! command -v openssl >/dev/null 2>&1 && ! command -v perl >/dev/null 2>&1; then
     fail "checking the release's signature needs OpenSSL 3 or Perl, and neither is installed; nothing was installed"
   fi
-  fail "SHA256SUMS.sig isn't a valid signature of launcher@$version by Sunrise's release key; nothing was installed"
+  fail "SHA256SUMS.sig isn't a valid signature of v$version by Sunrise's release key; nothing was installed"
 fi
 say "Checked: SHA256SUMS is signed by Sunrise's release key (checked with $verified)"
 
@@ -263,7 +256,7 @@ if [ "$os" = linux ]; then
   fi
   mv -f "$tmp/$file" "$target"
   {
-    printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Sunrise' 'Comment=Minecraft: Java Edition 26.3, rebuilt in Rust'
+    printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Sunrise' 'Comment=Minecraft: Java Edition, rebuilt in Rust'
     printf 'Exec="%s"\n' "$target"
     if [ "$icons" -gt 0 ]; then printf 'Icon=%s\n' "$icon"; fi
     printf 'StartupWMClass=%s\n' "$icon"

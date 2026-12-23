@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getLauncherRelease, getReleases, launcherBuild, type LauncherBuild, type Release } from "@/components/github-releases";
+import { badgeIds, getLauncherRelease, getReleases, launcherBuild, type LauncherBuild, type Release } from "@/components/github-releases";
 import { getCollections, getModRatings, getMods } from "@/components/mods-data";
 import { summarize, type ModCollection, type ModSummary, type Ratings } from "@/components/mods-logic";
 
@@ -23,7 +23,10 @@ export function useLive<T>(initial: T, load: () => Promise<T | null>): T {
 // The loaders below run in the browser against the site service; each is read once per page however many islands ask.
 export const liveReleases = (): Promise<Release[] | null> => getReleases();
 
-export const liveReleaseIds = async (): Promise<number[] | null> => (await getReleases())?.map((r) => r.id) ?? null;
+export async function liveReleaseIds(): Promise<number[] | null> {
+  const releases = await getReleases();
+  return releases && badgeIds(releases);
+}
 
 export const liveLauncher = async (): Promise<LauncherBuild | null> => launcherBuild(await getLauncherRelease());
 
